@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useSt
 // Перемикач бачать усі учні. Назви тем: classic = One UI, next = Liquid Glass.
 export const SWITCH_FOR_ALL = true;
 const KEY = 'ui:version';
-const VALID = ['classic', 'next', 'grad'];
+const VALID = ['classic', 'next', 'grad', 'grad2'];
 
 // Тема за замовчуванням залежить від системи: Apple (iPhone, iPad, Mac) — Liquid Glass, Android та інші — One UI.
 // Діє, поки учень сам не вибрав тему (вибір зберігається і має перевагу).
@@ -77,9 +77,13 @@ export function UiProvider({ children }) {
   useLayoutEffect(() => {
     const el = document.documentElement;
     // «Градієнт» — це One UI + шар градієнтів і нижня панель у стилі iOS (html[data-skin="grad"])
-    el.dataset.ui = ui === 'grad' ? 'classic' : ui;
-    if (ui === 'grad') el.dataset.skin = 'grad';
+    // 'grad2' — те саме, але нижня панель як у Liquid Glass (капсула з «бульбашкою»)
+    const grad = ui === 'grad' || ui === 'grad2';
+    el.dataset.ui = grad ? 'classic' : ui;
+    if (grad) el.dataset.skin = 'grad';
     else delete el.dataset.skin;
+    if (ui === 'grad2') el.dataset.tabs = 'glass';
+    else delete el.dataset.tabs;
     const meta = document.querySelector('meta[name="theme-color"]');
     const mq = window.matchMedia('(prefers-color-scheme: light)');
     const sync = () => {

@@ -23,6 +23,7 @@ export default function TabBar() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { ui } = useUi();
+  const glassBar = ui === 'next' || ui === 'grad2';
   const [adding, setAdding] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [editing] = useEditing();
@@ -65,7 +66,7 @@ export default function TabBar() {
       suppress.current = false;
       return;
     }
-    if (ui !== 'next' || i === cur || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    if (!glassBar || i === cur || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
     goTo(i);
   };
@@ -78,7 +79,7 @@ export default function TabBar() {
     return (w - 24) / 4 + 4;
   };
   const onDown = (e) => {
-    if (ui !== 'next' || cur < 0 || e.button > 0) return;
+    if (!glassBar || cur < 0 || e.button > 0) return;
     const tab = e.target.closest && e.target.closest('.tab');
     if (!tab || !tab.classList.contains('active')) return;
     dr.current = { x: e.clientX, id: e.pointerId, moved: false };
@@ -148,8 +149,8 @@ export default function TabBar() {
   const showAdd = !!user && (pathname === '/' || pathname === '/schedule');
   return (
     <>
-    <nav ref={nav} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} className={'tabbar' + (ui === 'next' ? ' glass' : '')} aria-label={t('nav.tabs')} style={{ '--i': Math.max(cur, 0) }} data-none={cur < 0 ? '1' : undefined}>
-      {ui === 'next' && <span className="tab-bubble" aria-hidden="true" />}
+    <nav ref={nav} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} className={'tabbar' + (glassBar ? ' glass' : '')} aria-label={t('nav.tabs')} style={{ '--i': Math.max(cur, 0) }} data-none={cur < 0 ? '1' : undefined}>
+      {glassBar && <span className="tab-bubble" aria-hidden="true" />}
       {TABS.map((x, i) => {
         const active = i === cur;
         return (

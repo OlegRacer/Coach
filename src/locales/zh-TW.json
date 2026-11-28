@@ -871,5 +871,6 @@
   "students.calK": "活動係數",
   "students.calGoal": "依目標調整",
   "students.calSource": "Mifflin–St Jeor 公式。身體資料來自學員問卷。",
-  "ui.grad": "漸層"
+  "ui.grad": "漸層",
+  "ui.grad2": "漸層＋氣泡"
 }
