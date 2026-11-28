@@ -24,13 +24,13 @@ export default function SectionTile({ section, size = 32, className = '' }) {
   const url = iconUrl(section.icon, light);
   if (url) {
     return (
-      <span className={'tile-icon has-img ' + className}>
+      <span className={'tile-icon has-img ' + className} style={{ '--sc': section.color }}>
         <img src={url} alt="" draggable={false} />
       </span>
     );
   }
   return (
-    <span className={'tile-icon ' + className} style={{ background: section.color }}>
+    <span className={'tile-icon ' + className} style={{ background: section.color, '--sc': section.color }}>
       <Icon name={section.icon} size={size} />
     </span>
   );

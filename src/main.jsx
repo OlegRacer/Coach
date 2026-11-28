@@ -13,6 +13,7 @@ import './styles.css';
 import './oneui.css';
 import './motion.css';
 import './soft.css';
+import './grad.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

@@ -870,5 +870,6 @@
   "students.calCalc": "Calculation",
   "students.calK": "Activity factor",
   "students.calGoal": "Goal adjustment",
-  "students.calSource": "Mifflin–St Jeor formula. Body data from the student's questionnaire."
+  "students.calSource": "Mifflin–St Jeor formula. Body data from the student's questionnaire.",
+  "ui.grad": "Gradient"
 }

@@ -12,7 +12,7 @@ export default function UiSwitch() {
     <div className="stack">
       <span className="muted small">{t('ui.title')}</span>
       <div className="chips" role="group" aria-label={t('ui.title')}>
-        {['classic', 'next'].map((v) => (
+        {['classic', 'next', 'grad'].map((v) => (
           <button type="button" key={v} className={'chip' + (ui === v ? ' active' : '')} aria-pressed={ui === v} onClick={() => setUi(v)}>
             {t(`ui.${v}`)}
           </button>

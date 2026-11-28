@@ -1,0 +1,40 @@
+/* Тема «Градієнт»: One UI + кольорові градієнти + нижня панель як в iOS. Діє лише при html[data-skin="grad"]. */
+html[data-skin="grad"] { --g-a: var(--m-primary, #bcdd8f); --g-k: 30%; }
+html[data-skin="grad"][data-theme="light"] { --g-k: 22%; }
+
+/* Сяйво зверху кожної сторінки, що тане у фон */
+html[data-skin="grad"] .page {
+  background:
+    radial-gradient(110% 340px at 50% 0%, color-mix(in srgb, var(--g-a) var(--g-k), transparent) 0%, color-mix(in srgb, #8ec5ff 10%, transparent) 55%, transparent 100%) top / 100% 420px no-repeat;
+}
+
+/* Плитки розділів і рядки списків: підсвітка кута кольором розділу */
+html[data-skin="grad"] .tile, html[data-skin="grad"] .list-item { position: relative; overflow: hidden; isolation: isolate; }
+html[data-skin="grad"] .tile::before, html[data-skin="grad"] .list-item::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(90% 110% at 0% 0%, var(--sc, var(--g-a)) 0%, transparent 75%); opacity: 0.3;
+}
+html[data-skin="grad"][data-theme="light"] .tile::before, html[data-skin="grad"][data-theme="light"] .list-item::before { opacity: 0.22; }
+html[data-skin="grad"] .tile:has(.tile-icon[style*="--sc"])::before { background: radial-gradient(90% 110% at 0% 0%, var(--sc, var(--g-a)) 0%, transparent 75%); }
+/* у рядках без іконки розділу — спільний акцент */
+html[data-skin="grad"] .list-item::before { background: linear-gradient(100deg, var(--g-a) 0%, transparent 60%); opacity: 0.16; }
+
+/* Нижня панель у стилі iOS: на всю ширину, напівпрозора з розмиттям, тонка лінія, іконка над підписом, активна — акцентним кольором */
+html[data-skin="grad"] .tabbar {
+  left: 0; right: 0; bottom: 0; transform: none; width: auto; max-width: none; margin: 0; border-radius: 0;
+  height: calc(49px + env(safe-area-inset-bottom)); padding: 6px 4px env(safe-area-inset-bottom);
+  background: color-mix(in srgb, var(--m-surface, #000) 72%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px);
+  border-top: 0.5px solid color-mix(in srgb, var(--m-on-surface, #fff) 18%, transparent); box-shadow: none;
+}
+html[data-skin="grad"] .tab { gap: 2px; border-radius: 0; background: none !important; color: color-mix(in srgb, var(--m-on-surface, #fff) 55%, transparent); }
+html[data-skin="grad"] .tab-ic { width: auto; height: auto; background: none !important; }
+html[data-skin="grad"] .tab-ic svg { width: 25px; height: 25px; }
+html[data-skin="grad"] .tab-label { font-size: 10px; line-height: 12px; font-weight: 500; letter-spacing: 0.1px; color: inherit; }
+html[data-skin="grad"] .tab.active, html[data-skin="grad"] .tab.active .tab-ic, html[data-skin="grad"] .tab.active .tab-label { color: var(--m-primary, #bcdd8f); background: none; font-weight: 500; }
+html[data-skin="grad"] .page { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+html[data-skin="grad"] .tab-add { bottom: calc(49px + env(safe-area-inset-bottom) + 16px); }
+@media (min-width: 600px) {
+  html[data-skin="grad"] .tabbar { width: auto; left: 0; right: 0; border-radius: 0; height: calc(49px + env(safe-area-inset-bottom)); bottom: 0; }
+  html[data-skin="grad"] .tab-add { bottom: calc(49px + env(safe-area-inset-bottom) + 16px); }
+}
