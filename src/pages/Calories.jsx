@@ -49,6 +49,12 @@ export default function Calories() {
       if (m && m.cal_level && LEVELS.some((l) => l.id === m.cal_level)) setLevel(m.cal_level);
     });
   }, [user]);
+  // рівень, збережений в анкеті, має пріоритет; якщо його там ще немає — дописуємо відомий
+  useEffect(() => {
+    if (!user || !details) return;
+    if (details.cal_level && LEVELS.some((l) => l.id === details.cal_level)) setLevel(details.cal_level);
+    else if (level && LEVELS.some((l) => l.id === level)) supabase.from('student_details').upsert({ student_id: user.id, cal_level: level }).then(() => {}, () => {});
+  }, [details && details.cal_level]); // eslint-disable-line react-hooks/exhaustive-deps
   const pickLevel = (id) => {
     setLevel(id);
     try {
@@ -57,6 +63,8 @@ export default function Calories() {
       /* ignore */
     }
     supabase.auth.updateUser({ data: { cal_level: id } }).catch(() => {});
+    // і в анкеті — щоб тренер бачив активність учня
+    if (user) supabase.from('student_details').upsert({ student_id: user.id, cal_level: id }).then(() => refreshDetails && refreshDetails(), () => {});
   };
 
   const save = async () => {

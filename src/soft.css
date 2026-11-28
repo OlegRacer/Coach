@@ -503,3 +503,30 @@ html[data-tour] .tabbar, html[data-tour] .tab-add { translate: 0 0 !important; o
 .cal-num { font-size: 1.6rem; white-space: nowrap; }
 .cal-val { white-space: nowrap; }
 .cal-top > .muted, .row.between > span:first-child { min-width: 0; }
+
+/* Учні: картка списку + екран учня з вкладками */
+.student-head > .icon, .student-head > svg:last-child { align-self: center; color: var(--muted); flex: none; }
+.sd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.sd-chip { font-size: 12px; border-radius: 999px; padding: 3px 10px; background: var(--card-2); color: var(--text, #e8e9ec); }
+.sd-chip.kc { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); font-weight: 600; }
+.sd-chip.dim { color: var(--muted); }
+.sd-back { align-self: flex-start; width: auto; padding-inline: 14px; display: inline-flex; gap: 4px; align-items: center; }
+.sd-top { display: flex; gap: 12px; align-items: center; }
+.sd-tabs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--card-2); }
+.sd-tab { flex: 1; min-height: 36px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; }
+.sd-tab.on { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); font-weight: 600; }
+.sd-box { background: var(--card-2); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.sd-lbl { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.sd-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.sd-grid > div, .sd-nums > div { display: flex; flex-direction: column; gap: 2px; }
+.sd-k { font-size: 11px; color: var(--muted); }
+.sd-nums { display: flex; gap: 20px; flex-wrap: wrap; }
+.sd-big { font-size: 28px; line-height: 1; color: var(--accent); }
+.sd-big.warm { font-size: 22px; color: #f0c987; align-self: flex-start; }
+.sd-steps { display: flex; gap: 4px; }
+.sd-steps i { flex: 1; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--muted) 30%, transparent); }
+.sd-steps i.on { background: var(--accent); }
+.sd-line { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+.sd-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sd-actions .btn-small { width: auto; display: inline-flex; gap: 6px; align-items: center; }
+.sd-actions .armed { border-color: var(--accent); color: var(--accent); }

@@ -853,5 +853,22 @@
   "cal.lv.extra": "Very high",
   "cal.lv.extra.d": "Heavy physical work and daily workouts",
   "cal.disclaimer": "This is an estimate using the Mifflin–St Jeor equation, not medical advice. If you are pregnant, ill or have special conditions, consult a doctor.",
-  "cal.dayTitle": "Daily needs"
+  "cal.dayTitle": "Daily needs",
+  "students.tabProfile": "Profile",
+  "students.tabCal": "Calories",
+  "students.tabManage": "Manage",
+  "students.blkForm": "Questionnaire",
+  "students.blkGoals": "Goals & limitations",
+  "students.age": "Age",
+  "students.calNoData": "Calories: no questionnaire data",
+  "students.calDay": "Daily needs",
+  "students.calKeep": "maintenance",
+  "students.cal.lose": "for weight loss",
+  "students.cal.gain": "for muscle gain",
+  "students.calActivity": "Student's activity",
+  "students.calNoLevel": "The student hasn't picked an activity level in the Calories tile yet",
+  "students.calCalc": "Calculation",
+  "students.calK": "Activity factor",
+  "students.calGoal": "Goal adjustment",
+  "students.calSource": "Mifflin–St Jeor formula. Body data from the student's questionnaire."
 }

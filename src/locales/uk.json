@@ -849,5 +849,22 @@
   "cal.lv.extra": "Дуже висока",
   "cal.lv.extra.d": "Важка фізична робота й щоденні тренування",
   "cal.disclaimer": "Це орієнтовний розрахунок за формулою Міффліна — Сан Жеора, а не медична рекомендація. При вагітності, хворобах чи особливих станах проконсультуйтеся з лікарем.",
-  "cal.dayTitle": "Денна норма"
+  "cal.dayTitle": "Денна норма",
+  "students.tabProfile": "Профіль",
+  "students.tabCal": "Калорії",
+  "students.tabManage": "Керування",
+  "students.blkForm": "Анкета",
+  "students.blkGoals": "Мета та обмеження",
+  "students.age": "Вік",
+  "students.calNoData": "Калорії: немає даних анкети",
+  "students.calDay": "Потреба на день",
+  "students.calKeep": "підтримка",
+  "students.cal.lose": "з метою схуднення",
+  "students.cal.gain": "з метою набору",
+  "students.calActivity": "Активність учня",
+  "students.calNoLevel": "Учень ще не обрав активність у плитці «Калорії»",
+  "students.calCalc": "Розрахунок",
+  "students.calK": "Коефіцієнт активності",
+  "students.calGoal": "Корекція за метою",
+  "students.calSource": "Формула Міффліна — Сан Жеора. Дані тіла з анкети учня."
 }

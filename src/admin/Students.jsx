@@ -8,6 +8,7 @@ import { avatarUrl } from '../lib/image.js';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { ConfirmButton } from './ContentCommon.jsx';
+import { LEVELS, bodyOf, complete, bmr, round10 } from '../lib/calories.js';
 
 const NEW_DAYS = 3;
 const IDLE_DAYS = 60; // не заходив стільки днів і не має чинного доступу → «неактивний'
@@ -39,6 +40,7 @@ export default function Students() {
   const [filter, setFilter] = useState('all');
   const [roleErr, setRoleErr] = useState(false);
   const [ownerErr, setOwnerErr] = useState('');
+  const [tab, setTab] = useState('profile');
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
@@ -144,6 +146,22 @@ export default function Students() {
   );
   const admins = (rows || []).filter((r) => r.role === 'admin');
 
+  // Калорії учня за формулою Міффліна — Сан Жеора (дані з анкети, активність — як обрав сам учень)
+  const calOf = (det) => {
+    const b = bodyOf(det);
+    if (!complete(b)) return null;
+    const base = bmr(b);
+    const lv = LEVELS.find((l) => l.id === (det && det.cal_level));
+    const tdee = lv ? base * lv.k : 0;
+    const goals = (det && det.goals) || [];
+    let goal = null;
+    if (tdee && goals.includes('lose_weight')) goal = { k: 'lose', v: Math.max(round10(tdee * 0.85), round10(base)) };
+    else if (tdee && goals.includes('muscle')) goal = { k: 'gain', v: round10(tdee * 1.1) };
+    return { base, lv, tdee, goal, age: new Date().getFullYear() - b.year, b };
+  };
+  const num = (n) => Math.round(n).toLocaleString(locale);
+  const detOf = (s) => (Array.isArray(s.student_details) ? s.student_details[0] : s.student_details);
+
   if (!ready) return <main className="page" />;
 
   if (!isAdmin) {
@@ -151,6 +169,139 @@ export default function Students() {
       <main className="page">
         <TopBar title={t('students.title')} />
         <p className="muted">{t('students.noAccess')}</p>
+      </main>
+    );
+  }
+
+  const current = open ? students.concat(allStudents).find((x) => x.id === open) : null;
+  if (current) {
+    const s = current;
+    const det = detOf(s);
+    const filled = det && det.completed_at;
+    const fullName = filled ? [det.first_name, det.last_name].filter(Boolean).join(' ') : '';
+    const cal = calOf(det);
+    const myStudios = studios.filter((g) => stLinks.some((l) => l.student_id === s.id && l.studio_id === g.id));
+    const myClasses = classes.filter((x) => classLinks.some((l) => l.student_id === s.id && l.class_id === x.id));
+    const tabs = [['profile', t('students.tabProfile')], ['cal', t('students.tabCal')], ['manage', t('students.tabManage')]];
+    const goalsList = (det && det.goals) || [];
+    return (
+      <main className="page">
+        <TopBar title={t('students.title')} />
+        <button type="button" className="btn-ghost btn-small sd-back" onClick={() => { setOpen(null); setTab('profile'); }}>
+          <Icon name="back" size={16} /> {t('students.title')}
+        </button>
+        <div className="card stack sd">
+          <div className="sd-top">
+            <span className="avatar small-av" aria-hidden="true">
+              {(det && det.photo_path) || s.avatar_url ? <img src={det && det.photo_path ? avatarUrl(det.photo_path) : s.avatar_url} alt="" referrerPolicy="no-referrer" /> : <Icon name="user" size={22} />}
+            </span>
+            <div className="student-main">
+              <div className="row">
+                <span className="list-title">{fullName || s.full_name || s.email}</span>
+                {isNew(s.created_at) && <span className="badge-new">{t('students.new')}</span>}
+                {isIdle(s) && <span className="badge-idle">{t('students.idleBadge', { n: idleDays(s) })}</span>}
+              </div>
+              <span className="muted small">{s.provider}{s.email ? ` · ${s.email}` : ''}</span>
+            </div>
+          </div>
+          <div className="sd-tabs" role="tablist">
+            {tabs.map(([id, label]) => (
+              <button type="button" role="tab" key={id} aria-selected={tab === id} className={'sd-tab' + (tab === id ? ' on' : '')} onClick={() => setTab(id)}>{label}</button>
+            ))}
+          </div>
+
+          {tab === 'profile' && (
+            <>
+              {!filled && <p className="muted small">{t('students.noDetails')}</p>}
+              {det && (cal || det.gender) && (
+                <div className="sd-box">
+                  <div className="sd-lbl">{t('students.blkForm')}</div>
+                  <div className="sd-grid">
+                    <div><span className="sd-k">{t('ob.gender.label')}</span><b>{det.gender ? t(`ob.gender.${det.gender}`) : '—'}</b></div>
+                    <div><span className="sd-k">{t('ob.height')}</span><b>{det.height_cm ? det.height_cm : '—'}</b></div>
+                    <div><span className="sd-k">{t('ob.weight')}</span><b>{det.weight_kg ? det.weight_kg : '—'}</b></div>
+                    <div><span className="sd-k">{t('students.age')}</span><b>{det.birth_year ? new Date().getFullYear() - det.birth_year : '—'}</b></div>
+                  </div>
+                </div>
+              )}
+              {(goalsList.length > 0 || (det && det.limitations)) && (
+                <div className="sd-box">
+                  <div className="sd-lbl">{t('students.blkGoals')}</div>
+                  {goalsList.length > 0 && <div className="sd-chips">{goalsList.map((g) => <span className="sd-chip" key={g}>{t(`ob.goal.${g}`)}</span>)}</div>}
+                  {det.limitations && <p className="small"><b>{t('students.limitations')}:</b> {det.limitations}</p>}
+                </div>
+              )}
+              {(det && (det.studio_other || myStudios.length > 0 || myClasses.length > 0)) && (
+                <div className="sd-box">
+                  <div className="sd-lbl">{t('students.studios')}</div>
+                  <div className="sd-chips">
+                    {det.studio_other ? <span className="sd-chip">{t('ob.studio.other')}</span> : myStudios.map((g) => <span className="sd-chip" key={g.id}>{g.name}</span>)}
+                    {!det.studio_other && myClasses.map((x) => <span className="sd-chip" key={x.id}>{x.name}</span>)}
+                  </div>
+                </div>
+              )}
+              <p className="muted small">{t('students.registered', { date: fmt(s.created_at) })}<br />{t('students.lastSeen', { date: fmt(s.last_seen_at) })}</p>
+              {det && det.consent_at && <p className="muted small">{t('students.consent', { date: fmt(det.consent_at) })}</p>}
+            </>
+          )}
+
+          {tab === 'cal' && (
+            <>
+              {!cal && <p className="muted small">{t('students.calNoData')}</p>}
+              {cal && (
+                <>
+                  <div className="sd-box">
+                    <div className="sd-lbl">{cal.tdee ? t('students.calDay') : t('cal.baseTitle')}</div>
+                    <div className="sd-nums">
+                      <div><b className="sd-big">{num(cal.tdee || cal.base)}</b><span className="sd-k">{t('cal.unit')} · {cal.tdee ? t('students.calKeep') : t('cal.baseTitle')}</span></div>
+                      {cal.goal && <div><b className="sd-big warm">{num(cal.goal.v)}</b><span className="sd-k">{t('cal.unit')} · {t(`students.cal.${cal.goal.k}`)}</span></div>}
+                    </div>
+                  </div>
+                  <div className="sd-box">
+                    <div className="sd-lbl">{t('students.calActivity')}{cal.lv ? ` · ${LEVELS.indexOf(cal.lv) + 1} / ${LEVELS.length}` : ''}</div>
+                    <div className="sd-steps">{LEVELS.map((l, i) => <i key={l.id} className={cal.lv && i <= LEVELS.indexOf(cal.lv) ? 'on' : ''} />)}</div>
+                    {cal.lv ? (
+                      <>
+                        <b>{t(`cal.lv.${cal.lv.id}`)} · ×{cal.lv.k}</b>
+                        <span className="muted small">{t(`cal.lv.${cal.lv.id}.d`)}</span>
+                      </>
+                    ) : (
+                      <span className="muted small">{t('students.calNoLevel')}</span>
+                    )}
+                  </div>
+                  <div className="sd-box">
+                    <div className="sd-lbl">{t('students.calCalc')}</div>
+                    <div className="sd-line"><span>{t('cal.base')}</span><b>{num(cal.base)}</b></div>
+                    {cal.lv && <div className="sd-line"><span>{t('students.calK')}</span><b>×{cal.lv.k}</b></div>}
+                    {cal.goal && <div className="sd-line"><span>{t('students.calGoal')}</span><b>{cal.goal.k === 'lose' ? '−15%' : '+10%'}</b></div>}
+                  </div>
+                  <p className="muted small">{t('students.calSource')}</p>
+                </>
+              )}
+            </>
+          )}
+
+          {tab === 'manage' && (
+            <div className="stack">
+              {armed === s.id + ':on' && <p className="small warn">{t('students.makeAdminConfirm')}</p>}
+              <div className="sd-actions">
+                <button type="button" className="btn-danger btn-small" onClick={() => setAccessOpen(accessOpen === s.id ? null : s.id)}>{t('students.openAccess')}</button>
+                <button type="button" className="btn-ghost btn-small" onClick={() => setStudioOpen(studioOpen === s.id ? null : s.id)}>{t('students.studios')}</button>
+                <button type="button" className="btn-ghost btn-small" onClick={() => setNoteOpen(noteOpen === s.id ? null : s.id)}>{t('students.note')}{notes[s.id] ? ' •' : ''}</button>
+                {isOwner && (
+                  <button type="button" className={'btn-ghost btn-small' + (armed === s.id + ':on' ? ' armed' : '')} onClick={() => setRole(s.id, true)}>
+                    <Icon name="shield" size={16} /> {t('students.makeAdmin')}
+                  </button>
+                )}
+              </div>
+              {accessOpen === s.id && <AccessPanel student={s} rows={accessRows.filter((r) => r.student_id === s.id)} onChanged={load} />}
+              {studioOpen === s.id && <StudioEditor student={s} studios={studios} classes={classes} links={stLinks} classLinks={classLinks} other={det && det.studio_other} onChanged={load} />}
+              <TrainerPicker student={s} trainers={trainers} mine={myTrainerIds(s.id)} onChanged={load} />
+              {noteOpen === s.id && <NotePanel student={s} note={notes[s.id]} onChanged={load} />}
+              <ConfirmButton label={t('students.deleteAccount')} confirmLabel={t('students.deleteConfirm')} onConfirm={() => deleteStudents([s])} />
+            </div>
+          )}
+        </div>
       </main>
     );
   }
@@ -185,10 +336,11 @@ export default function Students() {
           const det = Array.isArray(raw) ? raw[0] : raw;
           const filled = det && det.completed_at;
           const fullName = filled ? [det.first_name, det.last_name].filter(Boolean).join(' ') : '';
-          const expanded = open === s.id;
+          const cal = calOf(det);
+          const tn = trainers.filter((x) => myTrainerIds(s.id).includes(x.id)).map((x) => x.name);
           return (
-            <div key={s.id} className={'student' + (expanded ? ' expanded' : '')}>
-              <button type="button" className="student-head" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : s.id)}>
+            <div key={s.id} className="student">
+              <button type="button" className="student-head" onClick={() => { setOpen(s.id); setTab('profile'); }}>
                 <span className="avatar small-av" aria-hidden="true">
                   {(det && det.photo_path) || s.avatar_url ? <img src={det && det.photo_path ? avatarUrl(det.photo_path) : s.avatar_url} alt="" referrerPolicy="no-referrer" /> : <Icon name="user" size={22} />}
                 </span>
@@ -202,71 +354,14 @@ export default function Students() {
                     {s.provider}
                     {s.email ? ` · ${s.email}` : ''}
                   </span>
-                  <span className="muted small">{t('students.registered', { date: fmt(s.created_at) })}</span>
-                  <span className="muted small">{t('students.lastSeen', { date: fmt(s.last_seen_at) })}</span>
-                  {myTrainerIds(s.id).length > 0 && (
-                    <span className="small">{t('students.trainers')}: {trainers.filter((x) => myTrainerIds(s.id).includes(x.id)).map((x) => x.name).join(', ')}</span>
-                  )}
+                  <div className="sd-chips">
+                    {cal ? <span className="sd-chip kc">{num(cal.tdee || cal.base)} {t('cal.unit')}</span> : <span className="sd-chip dim">{t('students.calNoData')}</span>}
+                    {cal && cal.lv && <span className="sd-chip">{t(`cal.lv.${cal.lv.id}`)}</span>}
+                    {tn.map((n) => <span className="sd-chip" key={n}>{n}</span>)}
+                  </div>
                 </div>
+                <Icon name="chevron" size={18} />
               </button>
-              {expanded && isOwner && (
-                <button
-                  type="button"
-                  className={'admin-btn' + (armed === s.id + ':on' ? ' armed' : '')}
-                  aria-label={t('students.makeAdmin')}
-                  title={t('students.makeAdmin')}
-                  onClick={() => setRole(s.id, true)}
-                >
-                  <Icon name="shield" size={20} />
-                </button>
-              )}
-              {expanded && (
-                <div className="student-details">
-                  {armed === s.id + ':on' && <p className="small warn">{t('students.makeAdminConfirm')}</p>}
-                  {!filled && <p className="muted small">{t('students.noDetails')}</p>}
-                  {filled && (
-                    <>
-                      {det.gender && (
-                        <p className="small"><b>{t('ob.gender.label')}:</b> {t(`ob.gender.${det.gender}`)}</p>
-                      )}
-                      {(det.height_cm || det.weight_kg || det.birth_year) && (
-                        <p className="small"><b>{t('students.body')}:</b> {[det.height_cm && `${det.height_cm} cm`, det.weight_kg && `${det.weight_kg} kg`, det.birth_year && `${det.birth_year}`].filter(Boolean).join(' · ')}</p>
-                      )}
-                      {(det.studio_other || stLinks.some((l) => l.student_id === s.id)) && (
-                        <p className="small"><b>{t('ob.studio.label')}:</b> {det.studio_other ? t('ob.studio.other') : studios.filter((g) => stLinks.some((l) => l.student_id === s.id && l.studio_id === g.id)).map((g) => g.name).join(', ')}</p>
-                      )}
-                      {!det.studio_other && classLinks.some((l) => l.student_id === s.id) && (
-                        <p className="small"><b>{t('ob.classes.label')}:</b> {classes.filter((x) => classLinks.some((l) => l.student_id === s.id && l.class_id === x.id)).map((x) => x.name).join(', ')}</p>
-                      )}
-                      {det.goals && det.goals.length > 0 && (
-                        <p className="small"><b>{t('students.goals')}:</b> {det.goals.map((g) => t(`ob.goal.${g}`)).join(', ')}</p>
-                      )}
-                      {det.limitations && (
-                        <p className="small"><b>{t('students.limitations')}:</b> {det.limitations}</p>
-                      )}
-                      <p className="muted small">{t('students.consent', { date: fmt(det.consent_at) })}</p>
-                    </>
-                  )}
-                  <button type="button" className="btn-danger" onClick={() => setAccessOpen(accessOpen === s.id ? null : s.id)}>
-                    {t('students.openAccess')}
-                  </button>
-                  {accessOpen === s.id && (
-                    <AccessPanel student={s} rows={accessRows.filter((r) => r.student_id === s.id)} onChanged={load} />
-                  )}
-                  <button type="button" className="btn-ghost" onClick={() => setStudioOpen(studioOpen === s.id ? null : s.id)}>
-                    {t('students.studios')}
-                  </button>
-                  {studioOpen === s.id && (
-                    <StudioEditor student={s} studios={studios} classes={classes} links={stLinks} classLinks={classLinks} other={det && det.studio_other} onChanged={load} />
-                  )}
-                  <TrainerPicker student={s} trainers={trainers} mine={myTrainerIds(s.id)} onChanged={load} />
-                  <button type="button" className="btn-ghost" onClick={() => setNoteOpen(noteOpen === s.id ? null : s.id)}>
-                    {t('students.note')}{notes[s.id] ? ' •' : ''}
-                  </button>
-                  {noteOpen === s.id && <NotePanel student={s} note={notes[s.id]} onChanged={load} />}
-                  <ConfirmButton label={t('students.deleteAccount')} confirmLabel={t('students.deleteConfirm')} onConfirm={() => deleteStudents([s])} />
-                </div>
-              )}
             </div>
           );
         })}

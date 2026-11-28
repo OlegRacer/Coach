@@ -853,5 +853,22 @@
   "cal.lv.extra": "非常高",
   "cal.lv.extra.d": "重體力工作且每天運動",
   "cal.disclaimer": "這是依 Mifflin–St Jeor 公式的估算，並非醫療建議。懷孕、生病或有特殊狀況請諮詢醫師。",
-  "cal.dayTitle": "每日需求"
+  "cal.dayTitle": "每日需求",
+  "students.tabProfile": "資料",
+  "students.tabCal": "熱量",
+  "students.tabManage": "管理",
+  "students.blkForm": "問卷",
+  "students.blkGoals": "目標與限制",
+  "students.age": "年齡",
+  "students.calNoData": "熱量：沒有問卷資料",
+  "students.calDay": "每日需求",
+  "students.calKeep": "維持體重",
+  "students.cal.lose": "減重目標",
+  "students.cal.gain": "增肌目標",
+  "students.calActivity": "學員活動量",
+  "students.calNoLevel": "學員尚未在「熱量」中選擇活動量",
+  "students.calCalc": "計算",
+  "students.calK": "活動係數",
+  "students.calGoal": "依目標調整",
+  "students.calSource": "Mifflin–St Jeor 公式。身體資料來自學員問卷。"
 }
