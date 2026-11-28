@@ -72,3 +72,17 @@ html[data-tabs="glass"] .tabbar, html[data-tabs="glass"] .tabbar .tab { -webkit-
 html[data-tabs="glass"] .tab-add { width: 52px; height: 52px; border-radius: 50%; color: var(--gl-text); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 68px + 12px); }
 html[data-tabs="glass"] .page { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
 @media (min-width: 720px) { html[data-tabs="glass"] .tabbar { width: min(calc(100% - 32px), 520px); } }
+
+/* Дні тижня в розкладі: м'який градієнт зверху вниз; сьогодні — насичений градієнт акценту; вибраний день — кільце */
+html[data-skin="grad"] .day {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--g-a) 20%, var(--m-surface-high, #2a2a2d)) 0%, var(--m-surface-high, #2a2a2d) 100%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--g-a) 22%, transparent);
+}
+html[data-skin="grad"][data-ui][data-theme] .day.today {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--g-a) 92%, #fff) 0%, color-mix(in srgb, var(--g-a) 70%, #2c3a14) 100%);
+  color: #1b2410; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 16px color-mix(in srgb, var(--g-a) 28%, transparent);
+}
+html[data-skin="grad"][data-ui] .day.today .day-name { color: #1b2410 !important; }
+html[data-skin="grad"] .day.today .dot.on { background: #1b2410; }
+html[data-skin="grad"] .day.sel:not(.today) { box-shadow: inset 0 0 0 2px var(--g-a); }
+html[data-skin="grad"] .day.today.sel { box-shadow: 0 0 0 2px var(--m-surface-container, #1c1c1e), 0 0 0 4px var(--g-a); }
