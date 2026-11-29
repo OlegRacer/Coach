@@ -5,9 +5,7 @@ import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useContent } from '../lib/content.jsx';
 import { supabase } from '../lib/supabase.js';
-import { LEVELS, bmr, bodyOf, complete, round10 } from '../lib/calories.js';
-
-const GOALS = ['lose_weight', 'muscle', 'mobility', 'recovery', 'maintain'];
+import { LEVELS, CAL_GOALS, bmr, bodyOf, complete, round10, goalValue, readCalGoal } from '../lib/calories.js';
 
 // Вертикальна карусель: видно один пункт. onSettle(i) — коли прокрутка зупинилась на пункті (за потреби); marks — які крапки підсвічені.
 function VCar({ count, index, initial, onSettle, marks, label, children }) {
@@ -112,15 +110,24 @@ export default function Calories() {
     if (user) supabase.from('student_details').upsert({ student_id: user.id, cal_level: id }).then(() => refreshDetails && refreshDetails(), () => {});
   };
 
-  // мета: ті самі значення, що в анкеті (student_details.goals)
-  const [goalsSel, setGoalsSel] = useState(null);
-  const curGoals = goalsSel || (details && details.goals) || [];
-  const toggleGoal = (g) => {
-    const next = curGoals.includes(g) ? curGoals.filter((x) => x !== g) : [...curGoals, g];
-    setGoalsSel(next);
-    if (user) supabase.from('student_details').upsert({ student_id: user.id, goals: next, updated_at: new Date().toISOString() }).then(() => refreshDetails && refreshDetails(), () => {});
+  // мета в калоріях (схуднення / підтримка / набір): коефіцієнт до норми; зберігаємо в акаунті, з анкетою не пов'язана
+  const [goal, setGoal] = useState(readCalGoal);
+  useEffect(() => {
+    if (!user) return;
+    supabase.auth.getSession().then(({ data }) => {
+      const m = data && data.session && data.session.user && data.session.user.user_metadata;
+      if (m && CAL_GOALS.some((g) => g.id === m.cal_goal)) {
+        setGoal(m.cal_goal);
+        try { localStorage.setItem('cal-goal', m.cal_goal); } catch { /* ignore */ }
+      }
+    });
+  }, [user]);
+  const pickGoal = (id) => {
+    setGoal(id);
+    try { localStorage.setItem('cal-goal', id); } catch { /* ignore */ }
+    window.dispatchEvent(new Event('cal-goal'));
+    supabase.auth.updateUser({ data: { cal_goal: id } }).catch(() => {});
   };
-  useEffect(() => { setGoalsSel(null); }, [details && details.goals && details.goals.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = async () => {
     const h = num(height, 80, 250);
@@ -148,10 +155,8 @@ export default function Calories() {
   const base = ok ? bmr(body) : 0;
   const lv = LEVELS.find((l) => l.id === level);
   const tdee = lv && ok ? base * lv.k : 0;
-  const goals = curGoals;
-  const rows = [];
-  if (tdee && goals.includes('lose_weight')) rows.push({ k: 'lose', v: Math.max(round10(tdee * 0.85), round10(base)) });
-  if (tdee && goals.includes('muscle')) rows.push({ k: 'gain', v: round10(tdee * 1.1) });
+  const target = tdee ? goalValue(tdee, base, goal) : 0;
+  const gIdx = CAL_GOALS.findIndex((g) => g.id === goal);
 
   return (
     <main className="page">
@@ -181,8 +186,8 @@ export default function Calories() {
           <section className="card stack">
             <h2 className="h2">{tdee > 0 ? t('cal.dayTitle') : t('cal.baseTitle')}</h2>
             <div className="row between cal-top">
-              <span className="muted">{tdee > 0 ? t('cal.maintain') : t('cal.baseHint')}</span>
-              <b className="cal-num">{fmt(tdee > 0 ? tdee : base)} {t('cal.unit')}</b>
+              <span className="muted">{tdee > 0 ? t(`cal.goalLabel.${goal}`) : t('cal.baseHint')}</span>
+              <b className="cal-num">{fmt(tdee > 0 ? target : base)} {t('cal.unit')}</b>
             </div>
             {tdee > 0 && <span className="muted small">{t('cal.base')}: {fmt(base)} {t('cal.unit')}</span>}
             <button type="button" className="btn-ghost btn-small" onClick={() => setEditing(true)}>{t('cal.edit')}</button>
@@ -209,12 +214,16 @@ export default function Calories() {
 
           <section className="card stack">
             <h2 className="h2">{t('cal.goalsTitle')}</h2>
-            <VCar count={GOALS.length} index={-1} initial={Math.max(0, GOALS.findIndex((g) => curGoals.includes(g)))} label={t('cal.goalsTitle')} marks={GOALS.map((g) => curGoals.includes(g))}>
+            <VCar count={CAL_GOALS.length} index={gIdx} label={t('cal.goalsTitle')} onSettle={(i) => CAL_GOALS[i] && CAL_GOALS[i].id !== goal && pickGoal(CAL_GOALS[i].id)}>
               {(i) => {
-                const g = GOALS[i];
+                const g = CAL_GOALS[i];
                 return (
-                  <button type="button" className={'also-row chat-pick' + (curGoals.includes(g) ? ' on' : '')} onClick={() => toggleGoal(g)} aria-pressed={curGoals.includes(g)}>
-                    <b>{t(`ob.goal.${g}`)}</b>
+                  <button type="button" className={'also-row chat-pick' + (goal === g.id ? ' on' : '')} onClick={() => pickGoal(g.id)} aria-pressed={goal === g.id}>
+                    <span>
+                      <b>{t(`cal.g.${g.id}`)}</b>
+                      <br />
+                      <span className="muted small">{t(`cal.g.${g.id}.d`)}</span>
+                    </span>
                   </button>
                 );
               }}
@@ -233,10 +242,10 @@ export default function Calories() {
                 <span>{t('cal.maintain')}</span>
                 <b className="cal-val">{fmt(tdee)} {t('cal.unit')}</b>
               </div>
-              {rows.map((r) => (
-                <div className="row between" key={r.k}>
-                  <span>{t(`cal.goal.${r.k}`)}</span>
-                  <b className="cal-val">{fmt(r.v)} {t('cal.unit')}</b>
+              {['lose', 'gain'].map((k) => (
+                <div className="row between" key={k}>
+                  <span>{t(`cal.goal.${k}`)}</span>
+                  <b className="cal-val">{fmt(goalValue(tdee, base, k))} {t('cal.unit')}</b>
                 </div>
               ))}
             </section>

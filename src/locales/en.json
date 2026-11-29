@@ -887,5 +887,14 @@
   "wd.water": "Water",
   "cal.swipeHint": "Scroll up or down to change your activity",
   "cal.goalsTitle": "Your goal",
-  "cal.goalsHint": "Scroll and tap to choose. You can pick several. Changes update your questionnaire too."
+  "cal.goalsHint": "Your goal adjusts the target: lose −15%, gain +10%.",
+  "cal.g.lose": "Lose weight",
+  "cal.g.lose.d": "Target minus 15%",
+  "cal.g.maintain": "Maintain weight",
+  "cal.g.maintain.d": "Target unchanged",
+  "cal.g.gain": "Gain mass",
+  "cal.g.gain.d": "Target plus 10%",
+  "cal.goalLabel.lose": "To lose weight",
+  "cal.goalLabel.maintain": "At your activity (maintain weight)",
+  "cal.goalLabel.gain": "To gain mass"
 }

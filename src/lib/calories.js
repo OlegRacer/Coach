@@ -23,3 +23,24 @@ export function bmr(b) {
   return 10 * b.weight + 6.25 * b.height - 5 * age + (b.gender === 'male' ? 5 : -161);
 }
 export const round10 = (n) => Math.round(n / 10) * 10;
+
+// Мета в калоріях: коефіцієнт до денної норми (не пов'язана з анкетою)
+export const CAL_GOALS = [
+  { id: 'lose', k: 0.85 },
+  { id: 'maintain', k: 1 },
+  { id: 'gain', k: 1.1 }
+];
+export const readCalGoal = () => {
+  try {
+    const g = localStorage.getItem('cal-goal');
+    return CAL_GOALS.some((x) => x.id === g) ? g : 'maintain';
+  } catch {
+    return 'maintain';
+  }
+};
+// норма з урахуванням цілі; для схуднення не опускаємось нижче базового обміну
+export const goalValue = (tdee, base, goal) => {
+  const k = (CAL_GOALS.find((x) => x.id === goal) || CAL_GOALS[1]).k;
+  const v = tdee * k;
+  return round10(goal === 'lose' ? Math.max(v, base) : v);
+};

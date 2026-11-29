@@ -887,5 +887,14 @@
   "wd.water": "飲水",
   "cal.swipeHint": "上下滑動以更改活動量",
   "cal.goalsTitle": "你的目標",
-  "cal.goalsHint": "滑動並點選即可選擇，可複選。更改也會更新問卷。"
+  "cal.goalsHint": "目標會調整每日目標：減重 −15%，增肌 +10%。",
+  "cal.g.lose": "減重",
+  "cal.g.lose.d": "目標減 15%",
+  "cal.g.maintain": "維持體重",
+  "cal.g.maintain.d": "目標不變",
+  "cal.g.gain": "增重",
+  "cal.g.gain.d": "目標加 10%",
+  "cal.goalLabel.lose": "減重用",
+  "cal.goalLabel.maintain": "依你的活動量（維持體重）",
+  "cal.goalLabel.gain": "增重用"
 }

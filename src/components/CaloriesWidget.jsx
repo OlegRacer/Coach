@@ -1,9 +1,10 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { supabase } from '../lib/supabase.js';
-import { LEVELS, bmr, bodyOf, complete, round10 } from '../lib/calories.js';
+import { LEVELS, bmr, bodyOf, complete, goalValue, readCalGoal } from '../lib/calories.js';
 
 // Іконки рівнів активності (від найменшої до найбільшої)
 const LV_ICON = {
@@ -41,7 +42,14 @@ export default function CaloriesWidget() {
   };
 
   const base = ok ? bmr(body) : 0;
-  const value = ok ? round10(lv ? base * lv.k : base) : 0;
+  const [goal, setGoal] = useState(readCalGoal);
+  useEffect(() => {
+    const on = () => setGoal(readCalGoal());
+    window.addEventListener('cal-goal', on);
+    window.addEventListener('focus', on);
+    return () => { window.removeEventListener('cal-goal', on); window.removeEventListener('focus', on); };
+  }, []);
+  const value = ok ? (lv ? goalValue(base * lv.k, base, goal) : goalValue(base, base, 'maintain')) : 0;
   return (
     <section className="card cw-card cw-cal" aria-label={t('cw.title')}>
       <div className="cw-head">
