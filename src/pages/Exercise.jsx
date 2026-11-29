@@ -90,7 +90,7 @@ export default function Exercise() {
       )}
 
       {videos.length > 0 && (
-        <section className="stack">
+        <section className="stack ex-video">
           <h2 className="h2 section-title">{t('exercise.video')}</h2>
           {videos.length > 1 && (
             <div className="chips">
