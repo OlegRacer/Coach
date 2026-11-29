@@ -108,14 +108,14 @@ export default function WaterWidget() {
       )}
       <div className="cw-glasses">
         <button type="button" className="cw-gl add" aria-label={t('water.add', { n: glass })} onClick={() => change(glass)}>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 5h10l-1 14H7zM19 4v6M16 7h6" /></svg>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="5" width="8" height="3.600" rx="1.200" /><path d="M10.800 5V3.500h2.400V5" /><path className="bd" d="M8.6 8.6C7.4 9.8 7 10.6 7 11.7c0 1.2.8 2 1.200 2.800.3.6.3 1.200.3 2V19a1.500 1.500 0 0 0 1.500 1.500h4A1.500 1.500 0 0 0 15.500 19v-2.500c0-.8 0-1.400.3-2 .4-.8 1.200-1.600 1.200-2.800 0-1.100-.4-1.900-1.600-3.100" /><path d="M20 2.500v5M17.500 5h5" /></svg>
         </button>
         {[0, 1, 2, 3, 4].map((i) => {
           const full = ml >= (i + 1) * unit - 1;
           const part = !full && ml > i * unit;
           return (
             <button type="button" key={i} className={'cw-gl' + (full ? ' full' : part ? ' part' : '')} aria-label={t('water.remove', { n: glass })} onClick={() => change(-glass)} disabled={ml <= 0}>
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 4h12l-1.500 16h-9zM7 10c3 1.500 7-1.500 10 0" /></svg>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="5" width="8" height="3.600" rx="1.200" /><path d="M10.800 5V3.500h2.400V5" /><path className="bd" d="M8.6 8.6C7.4 9.8 7 10.6 7 11.7c0 1.2.8 2 1.200 2.800.3.6.3 1.200.3 2V19a1.500 1.500 0 0 0 1.500 1.500h4A1.500 1.500 0 0 0 15.500 19v-2.500c0-.8 0-1.400.3-2 .4-.8 1.200-1.600 1.200-2.800 0-1.100-.4-1.900-1.600-3.100" /></svg>
             </button>
           );
         })}
