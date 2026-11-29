@@ -102,3 +102,13 @@ html[data-skin="grad"][data-theme="light"]::before { display: none; }
 /* Світла тема: плитки й рядки білі */
 html[data-skin="grad"][data-theme="light"] .tile, html[data-skin="grad"][data-theme="light"] .list-item { background: #fff; }
 html[data-skin="grad"][data-theme="light"] .tile:active, html[data-skin="grad"][data-theme="light"] .list-item:active { background: #ecefe6; }
+
+/* Темна тема: активний день — яскравий верх, до половини темнішає донизу (варіант A) */
+html[data-skin="grad"][data-ui][data-theme="dark"] .day.today { background: linear-gradient(180deg, #c6e49c 0%, #a9cf78 45%, #4d6330 100%); color: #16200b; }
+html[data-skin="grad"][data-ui][data-theme="dark"] .day.today .day-name { color: #16200b !important; }
+
+/* Темна тема: градієнт плиток іде знизу вгору */
+html[data-skin="grad"][data-theme="dark"] .tile::before,
+html[data-skin="grad"][data-theme="dark"] .tile:has(.tile-icon[style*="--sc"])::before {
+  background: linear-gradient(0deg, var(--sc, var(--g-a)) 0%, transparent 75%); opacity: 0.32;
+}
