@@ -4,6 +4,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import EditFab from '../components/EditFab.jsx';
 import ScheduleWidget from '../components/ScheduleWidget.jsx';
+import CaloriesWidget from '../components/CaloriesWidget.jsx';
+import WaterWidget from '../components/WaterWidget.jsx';
 import useOnline from '../lib/useOnline.js';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
@@ -47,11 +49,11 @@ export default function NextHome() {
   const [dragId, setDragId] = useState(null);
   const last = useRef(0);
 
-  const allIds = ['schedule', 'schedule:mine', ...sections.map((x) => 'sec:' + x.id)];
+  const allIds = ['schedule', 'schedule:mine', 'calories', 'water', ...sections.map((x) => 'sec:' + x.id)];
   const ids = orderIds(allIds, w.order);
   const shown = ids.filter((id) => !w.isHidden(id));
   const hiddenIds = ids.filter((id) => w.isHidden(id));
-  const label = (id) => (id === 'schedule' ? t('wd.schedFull') : id === 'schedule:mine' ? t('home.schedule') : L((sections.find((x) => 'sec:' + x.id === id) || {}).title));
+  const label = (id) => (id === 'schedule' ? t('wd.schedFull') : id === 'schedule:mine' ? t('home.schedule') : id === 'calories' ? t('wd.cal') : id === 'water' ? t('wd.water') : L((sections.find((x) => 'sec:' + x.id === id) || {}).title));
 
   useEffect(() => () => setEditing(false), [setEditing]);
 
@@ -190,6 +192,11 @@ export default function NextHome() {
               <ScheduleWidget mineOnly={id === 'schedule:mine'} />
               {handle(id)}
             </div>
+          ) : id === 'calories' || id === 'water' ? (
+            <div key={id} data-wid={id} className={'nh-w span2' + (dragId === id ? ' drag' : '')}>
+              {id === 'calories' ? <CaloriesWidget /> : <WaterWidget />}
+              {handle(id)}
+            </div>
           ) : (
             (() => {
               const x = sections.find((s) => 'sec:' + s.id === id);
@@ -240,11 +247,11 @@ export default function NextHome() {
                       }}
                     >
                       <span className="wd-row-icon" style={x ? { background: x.color, color: '#101214' } : undefined}>
-                        <Icon name={x ? x.icon : 'calendar'} size={28} />
+                        <Icon name={x ? x.icon : id === 'water' ? 'heart' : id === 'calories' ? 'target' : 'calendar'} size={28} />
                       </span>
                       <span className="wd-row-text">
                         <b>{label(id)}</b>
-                        <span className="muted">{x ? L(x.hint) : id === 'schedule:mine' ? t('wd.schedMineSub') : t('wd.scheduleSub')}</span>
+                        <span className="muted">{x ? L(x.hint) : id === 'calories' || id === 'water' ? '' : id === 'schedule:mine' ? t('wd.schedMineSub') : t('wd.scheduleSub')}</span>
                       </span>
                       <span className="wd-row-add" aria-hidden="true">
                         <Icon name="plus" size={22} />

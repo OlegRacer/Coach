@@ -870,5 +870,19 @@
   "students.calCalc": "計算",
   "students.calK": "活動係數",
   "students.calGoal": "依目標調整",
-  "students.calSource": "Mifflin–St Jeor 公式。身體資料來自學員問卷。"
+  "students.calSource": "Mifflin–St Jeor 公式。身體資料來自學員問卷。",
+  "cw.title": "熱量",
+  "cw.open": "開啟計算",
+  "cw.unitDay": "大卡／天",
+  "cw.activity": "活動量",
+  "cw.pickLevel": "請選擇活動量",
+  "cw.noData": "填寫身高、體重與出生年份即可計算 ›",
+  "water.title": "飲水",
+  "water.of": "毫升／{goal}",
+  "water.ml": "毫升",
+  "water.glassSize": "杯子容量",
+  "water.add": "加一杯 {n} 毫升",
+  "water.remove": "減一杯 {n} 毫升",
+  "wd.cal": "熱量",
+  "wd.water": "飲水"
 }

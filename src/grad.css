@@ -134,3 +134,41 @@ html[data-skin="grad"][data-theme] .list-item:has(.ex-thumb)::before {
 html[data-skin="grad"][data-theme="light"] .list-item:has(.ex-thumb)::before { background: linear-gradient(270deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0) 65%); }
 html[data-skin="grad"] .ex-video { border-radius: 28px; padding: 12px; background: linear-gradient(0deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 100%); }
 html[data-skin="grad"][data-theme="light"] .ex-video { background: linear-gradient(0deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0) 100%); }
+
+/* ===== Калорії / Вода: великі плитки на головній ===== */
+.home-sched { display: flex; flex-direction: column; gap: 12px; }
+.cw-card { position: relative; overflow: hidden; isolation: isolate; border-radius: 32px; padding: 18px; display: flex; flex-direction: column; gap: 12px; --cw: 188,221,143; }
+.cw-water { --cw: 120,180,255; }
+.cw-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60%; z-index: -1; pointer-events: none; background: linear-gradient(0deg, rgba(var(--cw), .22), transparent); }
+html[data-theme="light"] .cw-card { background: #fff; }
+html[data-theme="light"] .cw-card::after { height: 55%; background: linear-gradient(0deg, rgba(0,0,0,.07), transparent); }
+.cw-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cw-title { margin: 0; font-size: 22px; font-weight: 700; }
+.cw-round { width: 40px; height: 40px; border-radius: 50%; border: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.1); color: var(--text); text-decoration: none; cursor: pointer; }
+html[data-theme="light"] .cw-round { background: #eceee8; }
+.cw-num { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.cw-num b { font-size: 52px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.cw-num span { font-size: 16px; font-weight: 600; color: var(--muted); }
+.cw-hint { margin: 0; font-size: 13px; color: var(--muted); }
+.cw-levels, .cw-glasses, .cw-chips { display: flex; gap: 6px; }
+.cw-lv, .cw-gl { flex: 1; min-width: 0; height: 54px; border: 0; border-radius: 27px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.cw-lv { background: linear-gradient(180deg, #3a4030, #2a2a2d); color: #d5d8cf; }
+.cw-lv.on { background: linear-gradient(180deg, #c6e49c, #a9cf78 45%, #4d6330); color: #16200b; }
+html[data-theme="light"] .cw-lv { background: #e9f1dd; color: #4b5a37; }
+html[data-theme="light"] .cw-lv.on { background: #6da53a; color: #fff; }
+.cw-gl { background: #111; color: #a8a8ad; }
+.cw-gl.add { color: #fff; }
+.cw-gl.full { background: linear-gradient(180deg, #a6d1ff, #4f8fd8 60%, #2c5a96); color: #07203d; }
+.cw-gl.part { background: linear-gradient(180deg, #1d2a3b, #111); color: #8ec0ff; }
+.cw-gl:disabled { cursor: default; }
+html[data-theme="light"] .cw-gl { background: #eef0ea; color: #6a6e66; }
+html[data-theme="light"] .cw-gl.add { color: #111; }
+html[data-theme="light"] .cw-gl.full { background: #4f8fd8; color: #fff; }
+html[data-theme="light"] .cw-gl.part { background: #dbe9fa; color: #2c5a96; }
+.cw-empty { color: var(--muted); font-size: 14px; text-decoration: none; padding: 8px 0; }
+.cw-picker { display: flex; flex-direction: column; gap: 8px; }
+.cw-chips { flex-wrap: wrap; }
+.cw-chip { border: 0; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; background: rgba(255,255,255,.1); color: var(--text); cursor: pointer; }
+.cw-chip.on { background: #4f8fd8; color: #fff; }
+html[data-theme="light"] .cw-chip { background: #eceee8; }
+html[data-theme="light"] .cw-chip.on { background: #4f8fd8; color: #fff; }
