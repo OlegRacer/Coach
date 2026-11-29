@@ -23,7 +23,7 @@ export default function TabBar() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { ui } = useUi();
-  const glassBar = ui === 'next' || ui === 'grad2';
+  const glassBar = ui === 'next';
   const [adding, setAdding] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [editing] = useEditing();
