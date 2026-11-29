@@ -179,3 +179,12 @@ html[data-theme="light"] .cw-chip.on { background: #4f8fd8; color: #fff; }
 html[data-theme="light"] .cw-gl.part .bd { fill: rgba(79,143,216,.3); }
 .cw-pair { display: flex; flex-direction: column; gap: 12px; }
 @media (min-width: 720px) { .cw-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; } }
+
+/* Широкий екран: «Мій розклад» і «Тренери» — окремі плитки, градієнт у кожній, а не смугою між ними */
+@media (min-width: 720px) {
+  html[data-skin="grad"][data-theme] .card.widget::after { content: none !important; }
+  html[data-skin="grad"] .widget-page { position: relative; isolation: isolate; }
+  html[data-skin="grad"] .widget-page::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; z-index: -1; pointer-events: none; }
+  html[data-skin="grad"][data-theme="dark"] .widget-page::after { background: linear-gradient(0deg, color-mix(in srgb, var(--g-a) 22%, transparent) 0%, transparent 100%); }
+  html[data-skin="grad"][data-theme="light"] .widget-page::after { background: linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0%, rgba(0, 0, 0, 0) 100%); }
+}
