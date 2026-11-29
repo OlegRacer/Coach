@@ -91,7 +91,26 @@ export default function ScheduleWidget({ mineOnly = false }) {
     };
     el.addEventListener('touchstart', start, { passive: true });
     el.addEventListener('touchend', end, { passive: true });
-    return () => { el.removeEventListener('touchstart', start); el.removeEventListener('touchend', end); };
+    // поворот екрана / зміна ширини: ширина сторінки змінилась, а scrollLeft лишився старим, тому «застрягає» посередині. Притискаємо до поточної сторінки.
+    let raf = 0;
+    const resnap = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        raf = requestAnimationFrame(() => {
+          cancelAnimationFrame(anim.current);
+          el.scrollLeft = el.scrollWidth > el.clientWidth * 1.2 ? pageRef.current * el.clientWidth : 0;
+        });
+      });
+    };
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resnap) : null;
+    if (ro) ro.observe(el);
+    window.addEventListener('orientationchange', resnap);
+    window.addEventListener('resize', resnap);
+    return () => {
+      el.removeEventListener('touchstart', start); el.removeEventListener('touchend', end);
+      cancelAnimationFrame(raf); if (ro) ro.disconnect();
+      window.removeEventListener('orientationchange', resnap); window.removeEventListener('resize', resnap);
+    };
   }, []);
 
   const next = mine.length ? nextOccurrence(mine) : null;
