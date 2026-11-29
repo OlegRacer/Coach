@@ -107,8 +107,9 @@ html[data-skin="grad"][data-theme="light"] .tile:active, html[data-skin="grad"][
 html[data-skin="grad"][data-ui][data-theme="dark"] .day.today { background: linear-gradient(180deg, #c6e49c 0%, #a9cf78 45%, #4d6330 100%); color: #16200b; }
 html[data-skin="grad"][data-ui][data-theme="dark"] .day.today .day-name { color: #16200b !important; }
 
-/* Темна тема: градієнт плиток іде знизу вгору */
-html[data-skin="grad"][data-theme="dark"] .tile::before,
-html[data-skin="grad"][data-theme="dark"] .tile:has(.tile-icon[style*="--sc"])::before {
-  background: linear-gradient(0deg, var(--sc, var(--g-a)) 0%, transparent 75%); opacity: 0.32;
+/* Темна тема: картка «Мій розклад» — градієнт знизу вгору (нижня половина) */
+html[data-skin="grad"][data-theme="dark"] .card.widget { position: relative; overflow: hidden; isolation: isolate; }
+html[data-skin="grad"][data-theme="dark"] .card.widget::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; z-index: -1; pointer-events: none;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--g-a) 22%, transparent) 0%, transparent 100%);
 }
