@@ -5,6 +5,7 @@ import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useContent } from '../lib/content.jsx';
 import { supabase } from '../lib/supabase.js';
+import { MACRO_ICON } from '../lib/macroIcons.jsx';
 import { LEVELS, CAL_GOALS, bmr, bodyOf, complete, round10, goalValue, readCalGoal, macros } from '../lib/calories.js';
 
 // Вертикальна карусель: видно один пункт. onSettle(i) — коли прокрутка зупинилась на пункті (за потреби); marks — які крапки підсвічені.
@@ -50,11 +51,6 @@ function VCar({ count, index, initial, onSettle, marks, label, children }) {
   );
 }
 
-const MACRO_ICON = {
-  protein: <><circle cx="14.500" cy="9.500" r="6" /><path d="M10.300 13.700L6.200 17.800" /><circle cx="5" cy="18.200" r="1.500" /><circle cx="6.600" cy="19.800" r="1.500" /></>,
-  fat: <path d="M12 3.500c3.500 4.200 5.500 6.800 5.500 9.800a5.500 5.500 0 0 1-11 0c0-3 2-5.600 5.500-9.800z" />,
-  carbs: <path d="M12 21V8M12 8c0-2.500-1.500-4-3.500-4.500M12 8c0-2.500 1.500-4 3.500-4.500M12 13c0-2.200-1.500-3.500-4-3.800M12 13c0-2.200 1.500-3.500 4-3.800M12 18c0-2-1.500-3.200-4-3.500M12 18c0-2 1.500-3.200 4-3.500" />
-};
 
 const num = (v, lo, hi) => {
   const n = parseFloat(String(v).replace(',', '.'));
