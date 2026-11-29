@@ -75,8 +75,10 @@ export default function Home() {
       {!(ui === 'next' && widgets.isHidden('schedule')) && (
       <div className="home-sched">
         <ScheduleWidget />
-        {!(ui === 'next' && widgets.isHidden('calories')) && <CaloriesWidget />}
-        {!(ui === 'next' && widgets.isHidden('water')) && <WaterWidget />}
+        <div className="cw-pair">
+          {!(ui === 'next' && widgets.isHidden('calories')) && <CaloriesWidget />}
+          {!(ui === 'next' && widgets.isHidden('water')) && <WaterWidget />}
+        </div>
       </div>
       )}
       <div className="home-sections stack">
