@@ -196,3 +196,11 @@ html[data-ui][data-theme="light"] .edit-fab, html[data-ui][data-theme="light"] .
 html[data-ui] .tiles .edit-fab { width: 38px; height: 38px; }
 html[data-ui] a.icon-btn[href*="edit="] { border-radius: 50%; border: 0; box-shadow: none; background: rgba(255, 255, 255, 0.1); }
 html[data-ui][data-theme="light"] a.icon-btn[href*="edit="] { background: #eceee8; }
+
+/* Сторінка вправи: м'який градієнт знизу екрана вгору */
+html[data-skin="grad"] .ex-page { position: relative; isolation: isolate; }
+html[data-skin="grad"] .ex-page::after {
+  content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 55vh; z-index: -1; pointer-events: none;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--g-a) 38%, transparent) 0%, color-mix(in srgb, var(--g-a) 12%, transparent) 45%, transparent 100%);
+}
+html[data-skin="grad"][data-theme="light"] .ex-page::after { background: linear-gradient(0deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.03) 45%, transparent 100%); }
