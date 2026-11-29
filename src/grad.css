@@ -117,3 +117,12 @@ html[data-skin="grad"]::before {
   -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent);
 }
 html[data-skin="grad"][data-tab-root] .topbar .back { display: none; }
+
+/* Світла тема: плитки — світло-салатові, а градієнт у них білий */
+html[data-skin="grad"][data-theme="light"] .tile { background: #dcebc6; }
+html[data-skin="grad"][data-theme="light"] .tile::before { background: radial-gradient(95% 115% at 0% 0%, #fff 0%, rgba(255, 255, 255, 0) 75%); opacity: 0.9; }
+html[data-skin="grad"][data-theme="light"] .tile:has(.tile-icon[style*="--sc"])::before { background: radial-gradient(95% 115% at 0% 0%, #fff 0%, rgba(255, 255, 255, 0) 75%); }
+html[data-skin="grad"][data-theme="light"] .tile:active { background: #cfe2b4; }
+html[data-skin="grad"][data-theme="light"] .list-item { background: #dcebc6; }
+html[data-skin="grad"][data-theme="light"] .list-item::before { background: linear-gradient(100deg, #fff 0%, rgba(255, 255, 255, 0) 70%); opacity: 0.95; }
+html[data-skin="grad"][data-theme="light"] .list-item:active { background: #cfe2b4; }
