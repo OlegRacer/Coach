@@ -884,5 +884,8 @@
   "water.add": "加一瓶 {n} 毫升",
   "water.remove": "減一瓶 {n} 毫升",
   "wd.cal": "熱量",
-  "wd.water": "飲水"
+  "wd.water": "飲水",
+  "cal.swipeHint": "上下滑動以更改活動量",
+  "cal.goalsTitle": "你的目標",
+  "cal.goalsHint": "在此更改也會更新問卷。"
 }

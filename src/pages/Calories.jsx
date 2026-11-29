@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import TopBar from '../components/TopBar.jsx';
 import Locked from '../components/Locked.jsx';
 import { useAuth } from '../auth/index.jsx';
@@ -6,6 +6,8 @@ import { useI18n } from '../i18n/index.jsx';
 import { useContent } from '../lib/content.jsx';
 import { supabase } from '../lib/supabase.js';
 import { LEVELS, bmr, bodyOf, complete, round10 } from '../lib/calories.js';
+
+const GOALS = ['lose_weight', 'muscle', 'mobility', 'recovery', 'maintain'];
 
 const num = (v, lo, hi) => {
   const n = parseFloat(String(v).replace(',', '.'));
@@ -67,6 +69,45 @@ export default function Calories() {
     if (user) supabase.from('student_details').upsert({ student_id: user.id, cal_level: id }).then(() => refreshDetails && refreshDetails(), () => {});
   };
 
+  // вертикальна карусель активності: видно один стан, інші ховаються; вибір — прокруткою або тапом на крапку
+  const carRef = useRef(null);
+  const settle = useRef(null);
+  const progScroll = useRef(false);
+  const [idx, setIdx] = useState(0);
+  const goIdx = (i, smooth = true) => {
+    const el = carRef.current;
+    if (!el) return;
+    progScroll.current = true;
+    el.scrollTo({ top: i * el.clientHeight, behavior: smooth ? 'smooth' : 'auto' });
+    clearTimeout(settle.current);
+    settle.current = setTimeout(() => { progScroll.current = false; }, 450);
+  };
+  const onCarScroll = () => {
+    const el = carRef.current;
+    if (!el) return;
+    const i = Math.max(0, Math.min(LEVELS.length - 1, Math.round(el.scrollTop / el.clientHeight)));
+    setIdx(i);
+    if (progScroll.current) return;
+    clearTimeout(settle.current);
+    settle.current = setTimeout(() => {
+      if (LEVELS[i] && LEVELS[i].id !== level) pickLevel(LEVELS[i].id);
+    }, 160);
+  };
+  useEffect(() => {
+    const i = LEVELS.findIndex((l) => l.id === level);
+    if (i >= 0 && i !== idx) { setIdx(i); goIdx(i, false); }
+  }, [level, ok, editing]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // мета: ті самі значення, що в анкеті (student_details.goals)
+  const [goalsSel, setGoalsSel] = useState(null);
+  const curGoals = goalsSel || (details && details.goals) || [];
+  const toggleGoal = (g) => {
+    const next = curGoals.includes(g) ? curGoals.filter((x) => x !== g) : [...curGoals, g];
+    setGoalsSel(next);
+    if (user) supabase.from('student_details').upsert({ student_id: user.id, goals: next, updated_at: new Date().toISOString() }).then(() => refreshDetails && refreshDetails(), () => {});
+  };
+  useEffect(() => { setGoalsSel(null); }, [details && details.goals && details.goals.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const save = async () => {
     const h = num(height, 80, 250);
     const w = num(weight, 20, 400);
@@ -93,7 +134,7 @@ export default function Calories() {
   const base = ok ? bmr(body) : 0;
   const lv = LEVELS.find((l) => l.id === level);
   const tdee = lv && ok ? base * lv.k : 0;
-  const goals = (details && details.goals) || [];
+  const goals = curGoals;
   const rows = [];
   if (tdee && goals.includes('lose_weight')) rows.push({ k: 'lose', v: Math.max(round10(tdee * 0.85), round10(base)) });
   if (tdee && goals.includes('muscle')) rows.push({ k: 'gain', v: round10(tdee * 1.1) });
@@ -135,17 +176,39 @@ export default function Calories() {
 
           <section className="card stack">
             <h2 className="h2">{t('cal.activityTitle')}</h2>
-            <div className="stack">
-              {LEVELS.map((l) => (
-                <button type="button" key={l.id} className={'also-row chat-pick' + (level === l.id ? ' on' : '')} onClick={() => pickLevel(l.id)} aria-pressed={level === l.id}>
-                  <span>
-                    <b>{t(`cal.lv.${l.id}`)}</b>
-                    <br />
-                    <span className="muted small">{t(`cal.lv.${l.id}.d`)}</span>
-                  </span>
+            <div className="cal-car-wrap">
+              <div className="cal-car" ref={carRef} onScroll={onCarScroll}>
+                {LEVELS.map((l) => (
+                  <div className="cal-car-item" key={l.id}>
+                    <button type="button" className={'also-row chat-pick' + (level === l.id ? ' on' : '')} onClick={() => pickLevel(l.id)} aria-pressed={level === l.id}>
+                      <span>
+                        <b>{t(`cal.lv.${l.id}`)}</b>
+                        <br />
+                        <span className="muted small">{t(`cal.lv.${l.id}.d`)}</span>
+                      </span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <div className="cal-dots" role="group" aria-label={t('cal.activityTitle')}>
+                {LEVELS.map((l, i) => (
+                  <button type="button" key={l.id} className={'cal-dot' + (i === idx ? ' on' : '')} aria-label={t(`cal.lv.${l.id}`)} onClick={() => goIdx(i)} />
+                ))}
+              </div>
+            </div>
+            <span className="muted small">{t('cal.swipeHint')}</span>
+          </section>
+
+          <section className="card stack">
+            <h2 className="h2">{t('cal.goalsTitle')}</h2>
+            <div className="chips">
+              {GOALS.map((g) => (
+                <button type="button" key={g} className={'chip' + (curGoals.includes(g) ? ' active' : '')} aria-pressed={curGoals.includes(g)} onClick={() => toggleGoal(g)}>
+                  {t(`ob.goal.${g}`)}
                 </button>
               ))}
             </div>
+            <span className="muted small">{t('cal.goalsHint')}</span>
           </section>
 
           {tdee > 0 && (

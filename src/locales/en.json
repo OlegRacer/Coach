@@ -884,5 +884,8 @@
   "water.add": "Add a {n} ml bottle",
   "water.remove": "Remove a {n} ml bottle",
   "wd.cal": "Calories",
-  "wd.water": "Water"
+  "wd.water": "Water",
+  "cal.swipeHint": "Scroll up or down to change your activity",
+  "cal.goalsTitle": "Your goal",
+  "cal.goalsHint": "Changing this also updates your questionnaire."
 }
