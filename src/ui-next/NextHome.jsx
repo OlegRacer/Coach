@@ -193,7 +193,7 @@ export default function NextHome() {
               {handle(id)}
             </div>
           ) : id === 'calories' || id === 'water' ? (
-            <div key={id} data-wid={id} className={'nh-w span2' + (dragId === id ? ' drag' : '')}>
+            <div key={id} data-wid={id} className={'nh-w cw-half' + (dragId === id ? ' drag' : '')}>
               {id === 'calories' ? <CaloriesWidget /> : <WaterWidget />}
               {handle(id)}
             </div>

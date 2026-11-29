@@ -80,6 +80,17 @@ html[data-ui] .wd-row-add { flex: none; width: 48px; height: 48px; border-radius
   html[data-ui] .nh-grid .span2 { grid-column: 1 / -1; }
 }
 
+/* Калорії і вода: на широкому екрані — дві плитки поряд (сітка з 60 колонок, щоб ділилась на 3/4/5/6 і навпіл) */
+html[data-ui] .nh-grid .cw-half { grid-column: 1 / -1; }
+@media (min-width: 720px) {
+  html[data-ui] .nh-grid { grid-template-columns: repeat(60, minmax(0, 1fr)); }
+  html[data-ui] .nh-grid > .nh-w { grid-column: span 20; }
+  html[data-ui] .nh-grid > .nh-w.span2 { grid-column: 1 / -1; }
+  html[data-ui] .nh-grid > .nh-w.cw-half { grid-column: span 30; }
+}
+@media (min-width: 900px) { html[data-ui] .nh-grid > .nh-w { grid-column: span 15; } html[data-ui] .nh-grid > .nh-w.span2 { grid-column: 1 / -1; } html[data-ui] .nh-grid > .nh-w.cw-half { grid-column: span 30; } }
+@media (min-width: 1130px) { html[data-ui] .nh-grid > .nh-w { grid-column: span 12; } html[data-ui] .nh-grid > .nh-w.span2 { grid-column: 1 / -1; } html[data-ui] .nh-grid > .nh-w.cw-half { grid-column: span 30; } }
+
 
 /* Віджет «лише мій розклад»: одна колонка без тренерів */
 @media (min-width: 720px) {
