@@ -896,5 +896,11 @@
   "cal.g.gain.d": "目標加 10%",
   "cal.goalLabel.lose": "減重用",
   "cal.goalLabel.maintain": "依你的活動量（維持體重）",
-  "cal.goalLabel.gain": "增重用"
+  "cal.goalLabel.gain": "增重用",
+  "cal.macroTitle": "每日三大營養素",
+  "cal.gram": "克",
+  "cal.macro.protein": "蛋白質",
+  "cal.macro.fat": "脂肪",
+  "cal.macro.carbs": "碳水",
+  "cal.macroHint": "蛋白質依體重與目標，脂肪約佔熱量 28%，其餘為碳水。"
 }

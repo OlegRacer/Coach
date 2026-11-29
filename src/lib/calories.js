@@ -44,3 +44,20 @@ export const goalValue = (tdee, base, goal) => {
   const v = tdee * k;
   return round10(goal === 'lose' ? Math.max(v, base) : v);
 };
+
+// БЖВ на день: білки за вагою (залежно від цілі), жири ~28% калорій, решта — вуглеводи. Білки/вуглеводи 4 ккал/г, жири 9 ккал/г.
+const PROT_PER_KG = { lose: 2.0, maintain: 1.6, gain: 1.8 };
+export function macros(kcal, weight, goal) {
+  const p = Math.round(weight * (PROT_PER_KG[goal] || 1.6));
+  const f = Math.round((kcal * 0.28) / 9);
+  const c = Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4));
+  const tot = p * 4 + f * 9 + c * 4 || 1;
+  let pp = Math.round((p * 4 * 100) / tot);
+  let fp = Math.round((f * 9 * 100) / tot);
+  const cp = Math.max(0, 100 - pp - fp);
+  return [
+    { id: 'protein', g: p, pct: pp },
+    { id: 'fat', g: f, pct: fp },
+    { id: 'carbs', g: c, pct: cp }
+  ];
+}

@@ -896,5 +896,11 @@
   "cal.g.gain.d": "Target plus 10%",
   "cal.goalLabel.lose": "To lose weight",
   "cal.goalLabel.maintain": "At your activity (maintain weight)",
-  "cal.goalLabel.gain": "To gain mass"
+  "cal.goalLabel.gain": "To gain mass",
+  "cal.macroTitle": "Macros per day",
+  "cal.gram": "g",
+  "cal.macro.protein": "Protein",
+  "cal.macro.fat": "Fat",
+  "cal.macro.carbs": "Carbs",
+  "cal.macroHint": "Protein by body weight and goal, fat about 28% of calories, the rest carbs."
 }

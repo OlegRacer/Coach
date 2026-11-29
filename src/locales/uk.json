@@ -892,5 +892,11 @@
   "cal.g.gain.d": "Норма плюс 10%",
   "cal.goalLabel.lose": "Для схуднення",
   "cal.goalLabel.maintain": "З вашою активністю (підтримка ваги)",
-  "cal.goalLabel.gain": "Для набору маси"
+  "cal.goalLabel.gain": "Для набору маси",
+  "cal.macroTitle": "БЖВ на день",
+  "cal.gram": "г",
+  "cal.macro.protein": "Білки",
+  "cal.macro.fat": "Жири",
+  "cal.macro.carbs": "Вуглеводи",
+  "cal.macroHint": "Білки — за вагою і ціллю, жири — близько 28% калорій, решта — вуглеводи."
 }
