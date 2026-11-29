@@ -166,7 +166,7 @@ export default function Calories() {
   const gIdx = CAL_GOALS.findIndex((g) => g.id === goal);
 
   return (
-    <main className="page">
+    <main className="page cal-page">
       <TopBar title={t('cal.title')} />
 
       {(!ok || editing) && (
@@ -216,7 +216,6 @@ export default function Calories() {
                 );
               }}
             </VCar>
-            <span className="muted small">{t('cal.swipeHint')}</span>
           </section>
 
           <section className="card stack">
@@ -235,7 +234,6 @@ export default function Calories() {
                 );
               }}
             </VCar>
-            <span className="muted small">{t('cal.goalsHint')}</span>
           </section>
 
           {mac.length > 0 && (

@@ -545,7 +545,7 @@ html[data-tour] .tabbar, html[data-tour] .tab-add { translate: 0 0 !important; o
 
 /* Калорії: БЖВ */
 .macro-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.macro { --mc: 169,207,120; border-radius: 24px; padding: 14px 12px 14px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; background: rgba(var(--mc), .1); border: 1px solid rgba(var(--mc), .28); min-width: 0; }
+.macro { --mc: 169,207,120; border-radius: 24px; padding: 14px 12px 14px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; background: #111; min-width: 0; }
 .macro-fat { --mc: 255,210,122; }
 .macro-carbs { --mc: 142,197,255; }
 .macro-ic { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--mc), .2); color: rgb(var(--mc)); }
@@ -554,4 +554,12 @@ html[data-tour] .tabbar, html[data-tour] .tab-add { translate: 0 0 !important; o
 .macro-g span { font-size: 14px; font-weight: 600; opacity: .7; }
 .macro-name { font-size: 13px; color: var(--muted); }
 html[data-theme="light"] .macro-ic { color: color-mix(in srgb, rgb(var(--mc)) 55%, #000); }
-html[data-theme="light"] .macro { background: rgba(var(--mc), .16); }
+html[data-theme="light"] .macro { background: #eef0ea; }
+
+/* Калорії: плашка карусельок нейтральна, на всіх картках сторінки градієнт знизу вгору */
+.cal-car-item .also-row.on { background: linear-gradient(180deg, #3a3a3d, #2a2a2d); color: var(--text, #fff); }
+html[data-theme="light"] .cal-car-item .also-row.on { background: #e6e8e2; color: #111; }
+.cal-dot.mark::after { background: currentColor; }
+.cal-page .card { position: relative; overflow: hidden; isolation: isolate; }
+.cal-page .card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; z-index: -1; pointer-events: none; background: linear-gradient(0deg, color-mix(in srgb, var(--accent, #bcdd8f) 20%, transparent), transparent); }
+html[data-theme="light"] .cal-page .card::after { background: linear-gradient(0deg, rgba(0, 0, 0, 0.07), transparent); }
