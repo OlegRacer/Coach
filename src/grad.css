@@ -158,13 +158,11 @@ html[data-theme="light"] .cw-lv { background: #e9f1dd; color: #4b5a37; }
 html[data-theme="light"] .cw-lv.on { background: #6da53a; color: #fff; }
 .cw-gl { background: #111; color: #a8a8ad; }
 .cw-gl.add { color: #fff; }
-.cw-gl.full { background: linear-gradient(180deg, #a6d1ff, #4f8fd8 60%, #2c5a96); color: #07203d; }
-.cw-gl.part { background: linear-gradient(180deg, #1d2a3b, #111); color: #8ec0ff; }
+.cw-gl.full { background: linear-gradient(180deg, #1d2a3b, #111); color: #8ec0ff; }
 .cw-gl:disabled { cursor: default; }
 html[data-theme="light"] .cw-gl { background: #eef0ea; color: #6a6e66; }
 html[data-theme="light"] .cw-gl.add { color: #111; }
-html[data-theme="light"] .cw-gl.full { background: #4f8fd8; color: #fff; }
-html[data-theme="light"] .cw-gl.part { background: #dbe9fa; color: #2c5a96; }
+html[data-theme="light"] .cw-gl.full { background: #dbe9fa; color: #2c5a96; }
 .cw-empty { color: var(--muted); font-size: 14px; text-decoration: none; padding: 8px 0; }
 .cw-picker { display: flex; flex-direction: column; gap: 8px; }
 .cw-chips { flex-wrap: wrap; }
@@ -174,9 +172,7 @@ html[data-theme="light"] .cw-chip { background: #eceee8; }
 html[data-theme="light"] .cw-chip.on { background: #4f8fd8; color: #fff; }
 .cw-gl svg { overflow: visible; }
 .cw-gl .bd { fill: transparent; transition: fill .2s; }
-.cw-gl.full .bd { fill: rgba(255,255,255,.45); }
-.cw-gl.part .bd { fill: rgba(142,192,255,.28); }
-html[data-theme="light"] .cw-gl.part .bd { fill: rgba(79,143,216,.3); }
+.cw-gl.full .bd { fill: rgba(142,192,255,.28); }
 .cw-pair { display: flex; flex-direction: column; gap: 12px; }
 @media (min-width: 720px) { .cw-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; } }
 
@@ -189,3 +185,4 @@ html[data-theme="light"] .cw-gl.part .bd { fill: rgba(79,143,216,.3); }
   html[data-skin="grad"][data-theme="dark"] .widget-page::after { background: linear-gradient(0deg, color-mix(in srgb, var(--g-a) 22%, transparent) 0%, transparent 100%); }
   html[data-skin="grad"][data-theme="light"] .widget-page::after { background: linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0%, rgba(0, 0, 0, 0) 100%); }
 }
+html[data-theme="light"] .cw-gl.full .bd { fill: rgba(79,143,216,.3); }
