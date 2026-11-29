@@ -533,10 +533,11 @@ html[data-tour] .tabbar, html[data-tour] .tab-add { translate: 0 0 !important; o
 
 /* Калорії: вертикальна карусель активності — видно один стан */
 .cal-car-wrap { position: relative; }
-.cal-car { height: 76px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; border-radius: 14px; }
+.cal-car { height: 60px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; border-radius: 14px; }
 .cal-car::-webkit-scrollbar { display: none; }
-.cal-car-item { height: 76px; scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: stretch; box-sizing: border-box; }
-.cal-car-item .also-row { height: 100%; padding-right: 36px; }
+.cal-car-item { height: 60px; scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: stretch; box-sizing: border-box; }
+.cal-car-item .also-row { height: 100%; padding: 6px 36px 6px 14px; border-radius: 18px; line-height: 1.25; }
+.cal-dot.mark::after { background: var(--soft-fg, currentColor); opacity: .8; }
 .cal-dots { position: absolute; right: 12px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
 .cal-dot { width: 20px; height: 14px; border: 0; background: none; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .cal-dot::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .3; transition: all .2s; }

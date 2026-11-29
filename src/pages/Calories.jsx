@@ -9,6 +9,49 @@ import { LEVELS, bmr, bodyOf, complete, round10 } from '../lib/calories.js';
 
 const GOALS = ['lose_weight', 'muscle', 'mobility', 'recovery', 'maintain'];
 
+// Вертикальна карусель: видно один пункт. onSettle(i) — коли прокрутка зупинилась на пункті (за потреби); marks — які крапки підсвічені.
+function VCar({ count, index, initial, onSettle, marks, label, children }) {
+  const ref = useRef(null);
+  const timer = useRef(null);
+  const prog = useRef(false);
+  const [idx, setIdx] = useState(index || 0);
+  const go = (i, smooth = true) => {
+    const el = ref.current;
+    if (!el) return;
+    prog.current = true;
+    el.scrollTo({ top: i * el.clientHeight, behavior: smooth ? 'smooth' : 'auto' });
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => { prog.current = false; }, 450);
+  };
+  const onScroll = () => {
+    const el = ref.current;
+    if (!el) return;
+    const i = Math.max(0, Math.min(count - 1, Math.round(el.scrollTop / el.clientHeight)));
+    setIdx(i);
+    if (prog.current || !onSettle) return;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => onSettle(i), 160);
+  };
+  useEffect(() => {
+    if (index >= 0 && index !== idx) { setIdx(index); go(index, false); }
+  }, [index]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const i = initial != null ? initial : index; go(i >= 0 ? i : 0, false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="cal-car-wrap">
+      <div className="cal-car" ref={ref} onScroll={onScroll}>
+        {Array.from({ length: count }, (_, i) => (
+          <div className="cal-car-item" key={i}>{children(i)}</div>
+        ))}
+      </div>
+      <div className="cal-dots" role="group" aria-label={label}>
+        {Array.from({ length: count }, (_, i) => (
+          <button type="button" key={i} className={'cal-dot' + (i === idx ? ' on' : '') + (marks && marks[i] ? ' mark' : '')} aria-label={String(i + 1)} onClick={() => go(i)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const num = (v, lo, hi) => {
   const n = parseFloat(String(v).replace(',', '.'));
   return Number.isFinite(n) && n >= lo && n <= hi ? n : null;
@@ -68,35 +111,6 @@ export default function Calories() {
     // і в анкеті — щоб тренер бачив активність учня
     if (user) supabase.from('student_details').upsert({ student_id: user.id, cal_level: id }).then(() => refreshDetails && refreshDetails(), () => {});
   };
-
-  // вертикальна карусель активності: видно один стан, інші ховаються; вибір — прокруткою або тапом на крапку
-  const carRef = useRef(null);
-  const settle = useRef(null);
-  const progScroll = useRef(false);
-  const [idx, setIdx] = useState(0);
-  const goIdx = (i, smooth = true) => {
-    const el = carRef.current;
-    if (!el) return;
-    progScroll.current = true;
-    el.scrollTo({ top: i * el.clientHeight, behavior: smooth ? 'smooth' : 'auto' });
-    clearTimeout(settle.current);
-    settle.current = setTimeout(() => { progScroll.current = false; }, 450);
-  };
-  const onCarScroll = () => {
-    const el = carRef.current;
-    if (!el) return;
-    const i = Math.max(0, Math.min(LEVELS.length - 1, Math.round(el.scrollTop / el.clientHeight)));
-    setIdx(i);
-    if (progScroll.current) return;
-    clearTimeout(settle.current);
-    settle.current = setTimeout(() => {
-      if (LEVELS[i] && LEVELS[i].id !== level) pickLevel(LEVELS[i].id);
-    }, 160);
-  };
-  useEffect(() => {
-    const i = LEVELS.findIndex((l) => l.id === level);
-    if (i >= 0 && i !== idx) { setIdx(i); goIdx(i, false); }
-  }, [level, ok, editing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // мета: ті самі значення, що в анкеті (student_details.goals)
   const [goalsSel, setGoalsSel] = useState(null);
@@ -176,38 +190,35 @@ export default function Calories() {
 
           <section className="card stack">
             <h2 className="h2">{t('cal.activityTitle')}</h2>
-            <div className="cal-car-wrap">
-              <div className="cal-car" ref={carRef} onScroll={onCarScroll}>
-                {LEVELS.map((l) => (
-                  <div className="cal-car-item" key={l.id}>
-                    <button type="button" className={'also-row chat-pick' + (level === l.id ? ' on' : '')} onClick={() => pickLevel(l.id)} aria-pressed={level === l.id}>
-                      <span>
-                        <b>{t(`cal.lv.${l.id}`)}</b>
-                        <br />
-                        <span className="muted small">{t(`cal.lv.${l.id}.d`)}</span>
-                      </span>
-                    </button>
-                  </div>
-                ))}
-              </div>
-              <div className="cal-dots" role="group" aria-label={t('cal.activityTitle')}>
-                {LEVELS.map((l, i) => (
-                  <button type="button" key={l.id} className={'cal-dot' + (i === idx ? ' on' : '')} aria-label={t(`cal.lv.${l.id}`)} onClick={() => goIdx(i)} />
-                ))}
-              </div>
-            </div>
+            <VCar count={LEVELS.length} index={LEVELS.findIndex((l) => l.id === level)} label={t('cal.activityTitle')} onSettle={(i) => LEVELS[i] && LEVELS[i].id !== level && pickLevel(LEVELS[i].id)}>
+              {(i) => {
+                const l = LEVELS[i];
+                return (
+                  <button type="button" className={'also-row chat-pick' + (level === l.id ? ' on' : '')} onClick={() => pickLevel(l.id)} aria-pressed={level === l.id}>
+                    <span>
+                      <b>{t(`cal.lv.${l.id}`)}</b>
+                      <br />
+                      <span className="muted small">{t(`cal.lv.${l.id}.d`)}</span>
+                    </span>
+                  </button>
+                );
+              }}
+            </VCar>
             <span className="muted small">{t('cal.swipeHint')}</span>
           </section>
 
           <section className="card stack">
             <h2 className="h2">{t('cal.goalsTitle')}</h2>
-            <div className="chips">
-              {GOALS.map((g) => (
-                <button type="button" key={g} className={'chip' + (curGoals.includes(g) ? ' active' : '')} aria-pressed={curGoals.includes(g)} onClick={() => toggleGoal(g)}>
-                  {t(`ob.goal.${g}`)}
-                </button>
-              ))}
-            </div>
+            <VCar count={GOALS.length} index={-1} initial={Math.max(0, GOALS.findIndex((g) => curGoals.includes(g)))} label={t('cal.goalsTitle')} marks={GOALS.map((g) => curGoals.includes(g))}>
+              {(i) => {
+                const g = GOALS[i];
+                return (
+                  <button type="button" className={'also-row chat-pick' + (curGoals.includes(g) ? ' on' : '')} onClick={() => toggleGoal(g)} aria-pressed={curGoals.includes(g)}>
+                    <b>{t(`ob.goal.${g}`)}</b>
+                  </button>
+                );
+              }}
+            </VCar>
             <span className="muted small">{t('cal.goalsHint')}</span>
           </section>
 
