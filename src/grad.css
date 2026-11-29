@@ -99,3 +99,6 @@ html[data-skin="grad"][data-theme="light"] .tile::before, html[data-skin="grad"]
 html[data-skin="grad"][data-theme="light"] .day { background: #e9f1dd; box-shadow: none; }
 html[data-skin="grad"][data-ui][data-theme="light"] .day.today { background: #6da53a; box-shadow: none; }
 html[data-skin="grad"][data-theme="light"]::before { display: none; }
+/* Світла тема: плитки й рядки білі */
+html[data-skin="grad"][data-theme="light"] .tile, html[data-skin="grad"][data-theme="light"] .list-item { background: #fff; }
+html[data-skin="grad"][data-theme="light"] .tile:active, html[data-skin="grad"][data-theme="light"] .list-item:active { background: #ecefe6; }
