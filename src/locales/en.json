@@ -880,9 +880,9 @@
   "water.title": "Water",
   "water.of": "ml of {goal}",
   "water.ml": "ml",
-  "water.glassSize": "Glass size",
-  "water.add": "Add a {n} ml glass",
-  "water.remove": "Remove a {n} ml glass",
+  "water.glassSize": "Bottle size",
+  "water.add": "Add a {n} ml bottle",
+  "water.remove": "Remove a {n} ml bottle",
   "wd.cal": "Calories",
   "wd.water": "Water"
 }

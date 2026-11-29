@@ -876,9 +876,9 @@
   "water.title": "Вода",
   "water.of": "мл з {goal}",
   "water.ml": "мл",
-  "water.glassSize": "Об'єм склянки",
-  "water.add": "Додати склянку {n} мл",
-  "water.remove": "Прибрати склянку {n} мл",
+  "water.glassSize": "Об'єм пляшки",
+  "water.add": "Додати пляшку {n} мл",
+  "water.remove": "Прибрати пляшку {n} мл",
   "wd.cal": "Калорії",
   "wd.water": "Вода"
 }

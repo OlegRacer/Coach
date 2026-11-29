@@ -5,7 +5,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { supabase } from '../lib/supabase.js';
 import { bodyOf } from '../lib/calories.js';
 
-const SIZES = [100, 150, 200, 250, 300, 350, 400, 500];
+const SIZES = [100, 150, 200, 250, 300, 350, 400, 500, 600, 750, 1000];
 const dayKey = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

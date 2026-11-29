@@ -880,9 +880,9 @@
   "water.title": "飲水",
   "water.of": "毫升／{goal}",
   "water.ml": "毫升",
-  "water.glassSize": "杯子容量",
-  "water.add": "加一杯 {n} 毫升",
-  "water.remove": "減一杯 {n} 毫升",
+  "water.glassSize": "水瓶容量",
+  "water.add": "加一瓶 {n} 毫升",
+  "water.remove": "減一瓶 {n} 毫升",
   "wd.cal": "熱量",
   "wd.water": "飲水"
 }
