@@ -113,3 +113,14 @@ html[data-skin="grad"][data-theme="dark"] .card.widget::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; z-index: -1; pointer-events: none;
   background: linear-gradient(0deg, color-mix(in srgb, var(--g-a) 22%, transparent) 0%, transparent 100%);
 }
+
+/* Світла тема: дуже м'який сірий градієнт — у плитках і рядках з правого нижнього кута, у картці «Мій розклад» знизу вгору */
+html[data-skin="grad"][data-theme="light"] .tile::before, html[data-skin="grad"][data-theme="light"] .list-item::before {
+  display: block; background: radial-gradient(95% 115% at 100% 100%, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0) 75%); opacity: 1;
+}
+html[data-skin="grad"][data-theme="light"] .tile:has(.tile-icon[style*="--sc"])::before { background: radial-gradient(95% 115% at 100% 100%, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0) 75%); }
+html[data-skin="grad"][data-theme="light"] .card.widget { position: relative; overflow: hidden; isolation: isolate; }
+html[data-skin="grad"][data-theme="light"] .card.widget::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; z-index: -1; pointer-events: none;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0%, rgba(0, 0, 0, 0) 100%);
+}
