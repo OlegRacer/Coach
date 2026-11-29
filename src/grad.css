@@ -186,3 +186,13 @@ html[data-theme="light"] .cw-chip.on { background: #4f8fd8; color: #fff; }
   html[data-skin="grad"][data-theme="light"] .widget-page::after { background: linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0%, rgba(0, 0, 0, 0) 100%); }
 }
 html[data-theme="light"] .cw-gl.full .bd { fill: rgba(79,143,216,.3); }
+
+/* Кнопки «редагувати» (олівець): круглі, як шестерня у плитці «Вода» */
+html[data-ui] .edit-fab, html[data-ui] .edit-inline {
+  border-radius: 50%; border: 0; box-shadow: none; background: rgba(255, 255, 255, 0.1); color: var(--text);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-ui][data-theme="light"] .edit-fab, html[data-ui][data-theme="light"] .edit-inline { background: #eceee8; }
+html[data-ui] .tiles .edit-fab { width: 38px; height: 38px; }
+html[data-ui] a.icon-btn[href*="edit="] { border-radius: 50%; border: 0; box-shadow: none; background: rgba(255, 255, 255, 0.1); }
+html[data-ui][data-theme="light"] a.icon-btn[href*="edit="] { background: #eceee8; }
