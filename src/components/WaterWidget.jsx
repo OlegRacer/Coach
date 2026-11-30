@@ -3,7 +3,8 @@ import Icon from './Icon.jsx';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { supabase } from '../lib/supabase.js';
-import { bodyOf } from '../lib/calories.js';
+import { LEVELS, bmr, bodyOf, complete } from '../lib/calories.js';
+import { calculateDailyWater } from '../lib/water.js';
 
 const SIZES = [100, 150, 200, 250, 300, 350, 400, 500, 600, 750, 1000];
 const dayKey = () => {
@@ -26,7 +27,7 @@ const lsSet = (k, v) => {
   }
 };
 
-// Велика плитка «Вода»: скільки випито за сьогодні. Норма ≈ 30 мл на кг ваги (з анкети), інакше 2000 мл.
+// Велика плитка «Вода»: скільки випито за сьогодні. Норма — чиста питна вода з calculateDailyWater (вага, вік, активність, калорійність), інакше 2000 мл.
 export default function WaterWidget() {
   const { t, locale } = useI18n();
   const { user, details } = useAuth();
@@ -36,8 +37,24 @@ export default function WaterWidget() {
   const [picker, setPicker] = useState(false);
   const timer = useRef(0);
 
-  const w = bodyOf(details).weight;
-  const goal = w ? Math.min(4000, Math.max(1500, Math.round((w * 30) / 50) * 50)) : 2000;
+  const body = bodyOf(details);
+  const w = body.weight;
+  const lvId = (details && details.cal_level) || lsGet('cal-level', '');
+  const lv = LEVELS.find((l) => l.id === lvId);
+  let goal = 2000;
+  if (w) {
+    try {
+      const r = calculateDailyWater({
+        weightKg: w,
+        age: body.year ? new Date().getFullYear() - body.year : 30,
+        tdee: complete(body) && lv ? Math.round(bmr(body) * lv.k) : null,
+        activity: lv ? lv.id : 'moderate'
+      });
+      goal = Math.min(4000, Math.max(1500, r.plainWaterMl));
+    } catch {
+      goal = 2000;
+    }
+  }
 
   // новий день (застосунок був відкритий уночі) і підхоплення значення з акаунта
   useEffect(() => {
@@ -81,7 +98,11 @@ export default function WaterWidget() {
     setPicker(false);
   };
 
-  const unit = goal / 5;
+  // одна заповнена пляшка = одна випита порція; якщо їх потрібно понад 5, одна позначка = п'ята частина норми
+  const need = Math.ceil(goal / glass);
+  const slots = Math.min(5, Math.max(1, need));
+  const unit = need <= 5 ? glass : goal / 5;
+  const filled = Math.floor((ml + 1) / unit);
   return (
     <section className="card cw-card cw-water" aria-label={t('water.title')}>
       <div className="cw-head">
@@ -110,11 +131,10 @@ export default function WaterWidget() {
         <button type="button" className="cw-gl add" aria-label={t('water.add', { n: glass })} onClick={() => change(glass)}>
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="5" width="8" height="3.600" rx="1.200" /><path d="M10.800 5V3.500h2.400V5" /><path className="bd" d="M8.6 8.6C7.4 9.8 7 10.6 7 11.7c0 1.2.8 2 1.200 2.800.3.6.3 1.200.3 2V19a1.500 1.500 0 0 0 1.500 1.500h4A1.500 1.500 0 0 0 15.500 19v-2.500c0-.8 0-1.400.3-2 .4-.8 1.200-1.600 1.200-2.800 0-1.100-.4-1.900-1.600-3.100" /><path d="M20 2.500v5M17.500 5h5" /></svg>
         </button>
-        {[0, 1, 2, 3, 4].map((i) => {
-          const full = ml >= (i + 1) * unit - 1;
-          const part = !full && ml > i * unit;
+        {Array.from({ length: slots }, (_, i) => i).map((i) => {
+          const full = i < filled;
           return (
-            <button type="button" key={i} className={'cw-gl' + (full ? ' full' : part ? ' part' : '')} aria-label={t('water.remove', { n: glass })} onClick={() => change(-glass)} disabled={ml <= 0}>
+            <button type="button" key={i} className={'cw-gl' + (full ? ' full' : '')} aria-label={t('water.remove', { n: glass })} onClick={() => change(-glass)} disabled={!full}>
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="5" width="8" height="3.600" rx="1.200" /><path d="M10.800 5V3.500h2.400V5" /><path className="bd" d="M8.6 8.6C7.4 9.8 7 10.6 7 11.7c0 1.2.8 2 1.200 2.800.3.6.3 1.200.3 2V19a1.500 1.500 0 0 0 1.500 1.500h4A1.500 1.500 0 0 0 15.500 19v-2.500c0-.8 0-1.400.3-2 .4-.8 1.200-1.600 1.200-2.800 0-1.100-.4-1.900-1.600-3.100" /></svg>
             </button>
           );
