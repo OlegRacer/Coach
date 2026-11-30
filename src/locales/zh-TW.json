@@ -801,8 +801,8 @@
   "tour.welcome.b": "簡短導覽帶你認識主要功能，約一分鐘，可以略過。",
   "tour.welcomeAdmin.t": "教練導覽",
   "tour.welcomeAdmin.b": "快速看看各功能位置：群發、聊天、動作與設定。可以略過。",
-  "tour.push.t": "推播通知",
-  "tour.push.b": "開啟後可收到提醒與訊息。在 iPhone 上需先將應用程式加入主畫面。",
+  "tour.push.t": "最後一步：通知",
+  "tour.push.b": "開啟推播通知，才不會錯過課程、提醒與教練訊息。未開啟就收不到。iPhone 需先將 App 加入主畫面。",
   "tour.chat.t": "與教練聊天",
   "tour.chat.b": "直接在這裡傳訊息給教練。新訊息會以頂部橫幅提醒，直到你打開為止。",
   "tour.theme.t": "外觀與主題",
@@ -902,5 +902,10 @@
   "cal.macro.protein": "蛋白質",
   "cal.macro.fat": "脂肪",
   "cal.macro.carbs": "碳水",
-  "cal.macroHint": "蛋白質依體重與目標，脂肪約佔熱量 28%，其餘為碳水。"
+  "cal.macroHint": "蛋白質依體重與目標，脂肪約佔熱量 28%，其餘為碳水。",
+  "tour.pushNow": "立即開啟",
+  "push.remind.t": "請開啟通知",
+  "push.remind.b": "未開啟將收不到課程提醒與教練訊息。",
+  "push.remind.go": "開啟",
+  "push.remind.later": "稍後"
 }

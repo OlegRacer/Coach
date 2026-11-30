@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useI18n } from '../i18n/index.jsx';
+import { useAuth } from '../auth/index.jsx';
+import { enablePush, isIosBrowserTab, pushSupported, swReady } from '../lib/push.js';
 
 // Підсвічує елемент (вирізом у темному фоні) і показує картку з текстом та кнопками.
 export default function TourOverlay({ steps, onClose }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [i, setI] = useState(0);
@@ -62,6 +65,34 @@ export default function TourOverlay({ steps, onClose }) {
     };
   }, [measure]);
 
+  // Останній крок гіду — увімкнути пуші просто звідси (до цього часу сервіс-воркер уже встиг підготуватись)
+  const canPush = step.id === 'push' && !!user && pushSupported() && !isIosBrowserTab();
+  const [swOk, setSwOk] = useState(false);
+  const [pushMsg, setPushMsg] = useState('');
+  const [pushBusy, setPushBusy] = useState(false);
+  useEffect(() => {
+    if (!canPush) return undefined;
+    let alive = true;
+    swReady().then((ok) => alive && setSwOk(ok));
+    return () => { alive = false; };
+  }, [canPush]);
+  const turnOn = async () => {
+    setPushBusy(true);
+    setPushMsg('');
+    try {
+      const r = await enablePush(user.id, lang);
+      if (r.ok) {
+        try { localStorage.setItem('push:on', '1'); } catch { /* ignore */ }
+        onClose(true);
+        return;
+      }
+      setPushMsg(r.reason === 'denied' ? t('push.denied') : t('push.retry'));
+    } catch {
+      setPushMsg(t('push.error'));
+    }
+    setPushBusy(false);
+  };
+
   const last = i === steps.length - 1;
   const pad = 6;
   const below = rect ? rect.y + rect.h + pad + 190 < vh : true;
@@ -82,6 +113,12 @@ export default function TourOverlay({ steps, onClose }) {
       <div className="tour-card" style={cardStyle}>
         <b className="tour-title">{t(`tour.${step.id}.t`)}</b>
         <p className="tour-text">{t(`tour.${step.id}.b`)}</p>
+        {canPush && (
+          <>
+            <button type="button" className="btn-primary" onClick={turnOn} disabled={pushBusy || !swOk}>{swOk ? t('tour.pushNow') : t('push.preparing')}</button>
+            {pushMsg && <p className="muted small" role="status">{pushMsg}</p>}
+          </>
+        )}
         <div className="tour-row">
           <button type="button" className="tour-skip" onClick={() => onClose(true)}>{t('tour.skip')}</button>
           <span className="tour-dots">{i + 1}/{steps.length}</span>

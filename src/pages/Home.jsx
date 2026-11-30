@@ -10,6 +10,7 @@ import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import ScheduleWidget from '../components/ScheduleWidget.jsx';
 import CaloriesWidget from '../components/CaloriesWidget.jsx';
+import PushReminder from '../components/PushReminder.jsx';
 import WaterWidget from '../components/WaterWidget.jsx';
 import { useContent, useL } from '../lib/content.jsx';
 import SectionTile from '../components/SectionIcon.jsx';
@@ -70,6 +71,8 @@ export default function Home() {
           <Icon name="wifiOff" size={16} /> {t('common.offline')}
         </div>
       )}
+
+      <PushReminder />
 
       <div className="home-grid">
       {!(ui === 'next' && widgets.isHidden('schedule')) && (

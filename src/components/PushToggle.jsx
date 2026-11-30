@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { currentSubscription, disablePush, enablePush, isIosBrowserTab, pushSupported, swReady, testPush } from '../lib/push.js';
@@ -7,6 +8,19 @@ import { currentSubscription, disablePush, enablePush, isIosBrowserTab, pushSupp
 export default function PushToggle() {
   const { t, lang } = useI18n();
   const { user } = useAuth();
+  const { state } = useLocation();
+  const boxRef = useRef(null);
+  const [pulse, setPulse] = useState(false);
+  // перехід із нагадування: показуємо, де саме вмикати
+  useEffect(() => {
+    if (!(state && state.focus === 'push')) return undefined;
+    const id = setTimeout(() => {
+      if (boxRef.current) boxRef.current.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      setPulse(true);
+    }, 350);
+    const off = setTimeout(() => setPulse(false), 3500);
+    return () => { clearTimeout(id); clearTimeout(off); };
+  }, [state]);
   const [on, setOnRaw] = useState(() => {
     try {
       return localStorage.getItem('push:on') === '1';
@@ -75,7 +89,7 @@ export default function PushToggle() {
     setBusy(false);
   };
   return (
-    <div className="stack">
+    <div className={'stack' + (pulse ? ' push-pulse' : '')} ref={boxRef}>
       <button type="button" className="set-row link-row push-row" role="switch" aria-checked={on} onClick={toggle} disabled={busy || !ready}>
         <span className="set-label">{t('push.title')}</span>
         {!ready ? <span className="muted small">{t('push.preparing')}</span> : <span className={'sw' + (on ? ' on' : '')} aria-hidden="true"><i /></span>}

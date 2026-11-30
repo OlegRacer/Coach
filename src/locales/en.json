@@ -801,8 +801,8 @@
   "tour.welcome.b": "A short guide to the main features of the app. It takes a minute and you can skip it.",
   "tour.welcomeAdmin.t": "Coach guide",
   "tour.welcomeAdmin.b": "A quick look at where things are: broadcasts, chats, exercises and settings. You can skip it.",
-  "tour.push.t": "Push notifications",
-  "tour.push.b": "Turn on to get reminders and messages. On iPhone this works when the app is added to the Home Screen.",
+  "tour.push.t": "Last step: notifications",
+  "tour.push.b": "Turn on push notifications so you don't miss classes, reminders and coach messages. Without them nothing reaches you. On iPhone it works once the app is added to the Home Screen.",
   "tour.chat.t": "Chat with the coach",
   "tour.chat.b": "Write to your coach right here. A new message shows as a banner on top until you open it.",
   "tour.theme.t": "Look and theme",
@@ -902,5 +902,10 @@
   "cal.macro.protein": "Protein",
   "cal.macro.fat": "Fat",
   "cal.macro.carbs": "Carbs",
-  "cal.macroHint": "Protein by body weight and goal, fat about 28% of calories, the rest carbs."
+  "cal.macroHint": "Protein by body weight and goal, fat about 28% of calories, the rest carbs.",
+  "tour.pushNow": "Turn on now",
+  "push.remind.t": "Turn on notifications",
+  "push.remind.b": "Without them you won't get class reminders or coach messages.",
+  "push.remind.go": "Turn on",
+  "push.remind.later": "Later"
 }
