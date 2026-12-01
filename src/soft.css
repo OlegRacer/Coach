@@ -534,7 +534,7 @@ html[data-tour] .tabbar, html[data-tour] .tab-add { translate: 0 0 !important; o
 
 /* Калорії: вертикальна карусель активності — видно один стан */
 .cal-car-wrap { position: relative; }
-.cal-car { height: 60px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; border-radius: 14px; }
+.cal-car { height: 60px; overflow-y: hidden; transition: box-shadow .2s ease; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; border-radius: 14px; }
 .cal-car::-webkit-scrollbar { display: none; }
 .cal-car-item { height: 60px; scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: stretch; box-sizing: border-box; }
 .cal-car-item .also-row { height: 100%; padding: 6px 36px 6px 14px; border-radius: 18px; line-height: 1.25; }
@@ -603,3 +603,4 @@ html[data-theme="light"] .drink { background: rgba(0,0,0,.05); }
 .drink-amt input { width: 110px; padding: 10px 12px; border-radius: 14px; border: 0; font: inherit; font-size: 18px; font-weight: 800; text-align: center; color: inherit; background: rgba(255,255,255,.1); }
 html[data-theme="light"] .drink-amt input { background: rgba(0,0,0,.06); }
 .drink:disabled { opacity: .4; }
+.cal-car.open { overflow-y: auto; box-shadow: 0 0 0 2px #4f8fd8; }

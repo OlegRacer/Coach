@@ -15,6 +15,14 @@ function VCar({ count, index, initial, onSettle, marks, label, children }) {
   const timer = useRef(null);
   const prog = useRef(false);
   const [idx, setIdx] = useState(index || 0);
+  // Захист від випадкового свайпу: карусель «заблокована» (сторінка гортається вільно), поки по ній не торкнулись; за 4 с без дій блокується знову
+  const [open, setOpen] = useState(false);
+  const lock = useRef(null);
+  const arm = () => {
+    clearTimeout(lock.current);
+    lock.current = setTimeout(() => setOpen(false), 4000);
+  };
+  useEffect(() => () => { clearTimeout(lock.current); clearTimeout(timer.current); }, []);
   const go = (i, smooth = true) => {
     const el = ref.current;
     if (!el) return;
@@ -28,6 +36,7 @@ function VCar({ count, index, initial, onSettle, marks, label, children }) {
     if (!el) return;
     const i = Math.max(0, Math.min(count - 1, Math.round(el.scrollTop / el.clientHeight)));
     setIdx(i);
+    if (open) arm();
     if (prog.current || !onSettle) return;
     clearTimeout(timer.current);
     timer.current = setTimeout(() => onSettle(i), 160);
@@ -38,14 +47,14 @@ function VCar({ count, index, initial, onSettle, marks, label, children }) {
   useEffect(() => { const i = initial != null ? initial : index; go(i >= 0 ? i : 0, false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="cal-car-wrap">
-      <div className="cal-car" ref={ref} onScroll={onScroll}>
+      <div className={'cal-car' + (open ? ' open' : '')} ref={ref} onScroll={onScroll} onClick={() => { if (!open) { setOpen(true); arm(); } }}>
         {Array.from({ length: count }, (_, i) => (
           <div className="cal-car-item" key={i}>{children(i)}</div>
         ))}
       </div>
       <div className="cal-dots" role="group" aria-label={label}>
         {Array.from({ length: count }, (_, i) => (
-          <button type="button" key={i} className={'cal-dot' + (i === idx ? ' on' : '') + (marks && marks[i] ? ' mark' : '')} aria-label={String(i + 1)} onClick={() => go(i)} />
+          <button type="button" key={i} className={'cal-dot' + (i === idx ? ' on' : '') + (marks && marks[i] ? ' mark' : '')} aria-label={String(i + 1)} onClick={() => { go(i); if (open) arm(); }} />
         ))}
       </div>
     </div>
