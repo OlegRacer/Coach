@@ -14,6 +14,7 @@ import { Route, useNavigate } from 'react-router-dom';
 const ProfilePage = lazy(() => import('./ui-next/ProfilePage.jsx'));
 const Tour = lazy(() => import('./tour/Tour.jsx'));
 const PushBanner = lazy(() => import('./components/PushBanner.jsx'));
+const DiarySync = lazy(() => import('./components/DiarySync.jsx'));
 const PayWatcher = lazy(() => import('./components/PayWatcher.jsx'));
 
 function useAfterPaint() {
@@ -54,7 +55,7 @@ export default function App() {
       <ScrollMemory />
       <OnboardingGate />
       <UpdateBanner />
-      {late && <Suspense fallback={null}><PayWatcher /></Suspense>}
+      {late && <Suspense fallback={null}><PayWatcher /><DiarySync /></Suspense>}
       <PushOpen />
       {late && <Suspense fallback={null}><PushBanner /><Tour /></Suspense>}
       <AppRoutes extra={<><Route path="/" element={<NextHome />} /><Route path="/profile" element={<ProfilePage />} /></>} />

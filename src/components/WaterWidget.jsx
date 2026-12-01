@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { supabase } from '../lib/supabase.js';
-import { LEVELS, bmr, bodyOf, complete } from '../lib/calories.js';
-import { calculateDailyWater } from '../lib/water.js';
+import { waterTargetFor } from '../lib/goals.js';
+import { addWater, removeWater, getDay, waterMl, useDiaryTick } from '../lib/diary.js';
 import DrinkSheet from './DrinkSheet.jsx';
 import { START_CHOICES, readPlan, writePlan, rampGoal, dayStr } from '../lib/waterPlan.js';
 
@@ -29,53 +29,22 @@ const lsSet = (k, v) => {
   }
 };
 
-const EKEY = 'water:entries';
-const readEntries = () => {
-  try {
-    const a = JSON.parse(localStorage.getItem(EKEY));
-    return Array.isArray(a) ? a : [];
-  } catch {
-    return [];
-  }
-};
-const uid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'e' + Date.now() + Math.random().toString(16).slice(2));
-
 // Велика плитка «Вода»: скільки випито за сьогодні. Норма — чиста питна вода з calculateDailyWater (вага, вік, активність, калорійність), інакше 2000 мл.
 export default function WaterWidget() {
   const { t, locale } = useI18n();
   const { user, details } = useAuth();
   const [day, setDay] = useState(dayKey());
-  const [ml, setMl] = useState(() => Number(lsGet('water:' + dayKey(), 0)) || 0);
+  useDiaryTick();
+  const ml = waterMl(day);
   const [glass, setGlass] = useState(() => Number(lsGet('water-glass', 250)) || 250);
   const [picker, setPicker] = useState(false);
   const [drinks, setDrinks] = useState(false);
-  const [entries, setEntries] = useState(() => readEntries());
   const hold = useRef(0);
   const held = useRef(false);
-  const timer = useRef(0);
 
-  const body = bodyOf(details);
-  const w = body.weight;
-  const lvId = (details && details.cal_level) || lsGet('cal-level', '');
-  const lv = LEVELS.find((l) => l.id === lvId);
-  let target = 2000;
-  const age = body.year ? new Date().getFullYear() - body.year : 30;
-  if (w) {
-    try {
-      const r = calculateDailyWater({
-        weightKg: w,
-        age,
-        tdee: complete(body) && lv ? Math.round(bmr(body) * lv.k) : null,
-        activity: lv ? lv.id : 'moderate'
-      });
-      target = Math.min(4000, Math.max(1500, r.plainWaterMl));
-    } catch {
-      target = 2000;
-    }
-  }
+  const { target, age, ramp } = waterTargetFor(details);
   // розгін: для тих, хто п'є мало, норма зростає поступово до цілі
   const [plan, setPlan] = useState(readPlan);
-  const ramp = rampGoal(target, plan, age);
   const goal = ramp.goal;
 
   // новий день (застосунок був відкритий уночі) і підхоплення значення з акаунта
@@ -85,56 +54,19 @@ export default function WaterWidget() {
     return () => document.removeEventListener('visibilitychange', on);
   }, []);
   useEffect(() => {
-    setMl(Number(lsGet('water:' + day, 0)) || 0);
     if (!user) return undefined;
     let off = false;
-    supabase.from('water_log').select('ml').eq('user_id', user.id).eq('day', day).maybeSingle().then(({ data }) => {
-      if (!off && data && Number.isFinite(data.ml)) {
-        setMl(data.ml);
-        lsSet('water:' + day, data.ml);
-      }
-    }, () => {});
     supabase.auth.getSession().then(({ data }) => {
       const m = data && data.session && data.session.user && data.session.user.user_metadata;
       if (!off && m && SIZES.includes(m.water_glass)) setGlass(m.water_glass);
       if (!off && m && m.water_plan && !readPlan() && Number.isFinite(m.water_plan.start)) { writePlan(m.water_plan); setPlan(m.water_plan); }
     });
     return () => { off = true; };
-  }, [user, day]);
+  }, [user]);
 
-  const save = useCallback((v) => {
-    lsSet('water:' + day, v);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      if (user) supabase.from('water_log').upsert({ user_id: user.id, day, ml: v, updated_at: new Date().toISOString() }).then(() => {}, () => {});
-    }, 500);
-  }, [user, day]);
-  const persistEntries = (list) => {
-    setEntries(list);
-    try {
-      localStorage.setItem(EKEY, JSON.stringify(list));
-    } catch {
-      /* ignore */
-    }
-  };
-  // додаємо/віднімаємо воду й записуємо в журнал (зберігається рік)
-  const change = (d, drink = 'water', raw = Math.abs(d)) => {
-    const v = Math.max(0, Math.min(10000, ml + d));
-    const real = v - ml;
-    setMl(v);
-    save(v);
-    if (!real) return;
-    const e = { id: uid(), day, ts: new Date().toISOString(), drink, raw_ml: raw, ml: real };
-    persistEntries([...entries, e]);
-    if (user) supabase.from('water_entries').insert({ ...e, user_id: user.id }).then(() => {}, () => {});
-  };
-  const removeEntry = (e) => {
-    const v = Math.max(0, Math.min(10000, ml - e.ml));
-    setMl(v);
-    save(v);
-    persistEntries(entries.filter((x) => x.id !== e.id));
-    if (user) supabase.from('water_entries').delete().eq('id', e.id).then(() => {}, () => {});
-  };
+  // додаємо/віднімаємо воду: лише локально, на сервер піде пачкою раз на день
+  const change = (d, drink = 'water', raw = Math.abs(d)) => addWater({ day, drink, raw_ml: raw, ml: d });
+  const removeEntry = (e) => removeWater(day, e.id);
   // довге натискання на «+» → вибір напою
   const startHold = () => {
     held.current = false;
@@ -142,23 +74,7 @@ export default function WaterWidget() {
     hold.current = setTimeout(() => { held.current = true; setDrinks(true); }, 450);
   };
   const endHold = () => clearTimeout(hold.current);
-  const todayEntries = entries.filter((e) => e.day === day).slice().reverse();
-  // журнал зберігаємо рік: старіше автоматично видаляється (тут і в базі)
-  useEffect(() => {
-    const cut = new Date();
-    cut.setFullYear(cut.getFullYear() - 1);
-    const cd = dayStr(cut);
-    const keep = readEntries().filter((e) => e.day >= cd);
-    try {
-      localStorage.setItem(EKEY, JSON.stringify(keep));
-    } catch {
-      /* ignore */
-    }
-    if (user) {
-      supabase.from('water_entries').delete().eq('user_id', user.id).lt('day', cd).then(() => {}, () => {});
-      supabase.from('water_log').delete().eq('user_id', user.id).lt('day', cd).then(() => {}, () => {});
-    }
-  }, [user]);
+  const todayEntries = getDay(day).w.slice().reverse();
   const savePlan = (p) => {
     setPlan(p);
     writePlan(p);
