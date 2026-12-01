@@ -109,32 +109,36 @@ export default function TabBar() {
     el.style.removeProperty('--drag');
     if (d.idx !== undefined && d.idx !== cur) goTo(d.idx);
   };
-  // Панель вкладок і «+» схованi, поки сторінка нерухома. З'являються під час вертикальної прокрутки,
-  // дотику до нижнього краю екрана чи переходу на іншу сторінку, і знову ховаються за кілька секунд.
-  // Горизонтальні свайпи їх не викликають.
+  // Панель як в Instagram: прокрутка вниз → панель стискається (+ ховається всередину), на початку сторінки → розгортається.
+  // Розгортається також від дотику до нижнього краю та при переході на іншу сторінку, а за кілька секунд простою знову стискається.
+  // Горизонтальні свайпи її не викликають.
   const hideTimer = useRef(null);
   useEffect(() => {
     const root = document.documentElement;
-    // на комп'ютері (миша) панель завжди видима: там немає свайпів і нижнього краю для дотику
+    // на комп'ютері (миша) панель завжди повна: там немає свайпів і нижнього краю для дотику
     if (!window.matchMedia('(pointer: coarse)').matches) { delete root.dataset.bar; return undefined; }
     const apply = (show) => { root.dataset.bar = show ? 'show' : 'hide'; };
-    const reveal = (ms) => {
-      apply(true);
+    const atTop = () => window.scrollY < 12;
+    const settle = (ms) => {
       clearTimeout(hideTimer.current);
-      hideTimer.current = setTimeout(() => apply(false), ms);
+      hideTimer.current = setTimeout(() => apply(atTop()), ms);
     };
     let last = window.scrollY;
     const onScroll = () => {
-      if (Math.abs(window.scrollY - last) < 3) return;
-      last = window.scrollY;
-      reveal(2200);
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 3) return;
+      const down = y > last;
+      last = y;
+      if (atTop()) { apply(true); clearTimeout(hideTimer.current); return; }
+      if (down) { apply(false); clearTimeout(hideTimer.current); }
     };
-    // коротка сторінка не скролиться: панель можна викликати дотиком біля нижнього краю
+    // дотик біля нижнього краю розгортає панель
     const onTouch = (e) => {
       const y = e.touches && e.touches[0] ? e.touches[0].clientY : 0;
-      if (y > window.innerHeight - 90) reveal(3000);
+      if (y > window.innerHeight - 90) { apply(true); settle(3000); }
     };
-    reveal(2200);
+    apply(true);
+    if (!atTop()) settle(2200);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('touchstart', onTouch, { passive: true });
     return () => {

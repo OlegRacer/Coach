@@ -101,13 +101,13 @@ html[data-theme="dark"] .chal-check.on { color: #10261c; }
 }
 @media (min-width: 720px) { .widget-page { max-height: none; } }
 
-/* Нижня панель і «+»: схованi, поки сторінка нерухома; плавно з'являються під час прокрутки */
-html[data-bar] .tabbar { transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease; }
-html[data-bar="hide"] .tabbar { translate: 0 150%; opacity: 0; pointer-events: none; }
-html[data-bar="show"] .tabbar { translate: 0 0; opacity: 1; }
-html[data-bar] .tab-add { transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease; }
-html[data-bar="hide"] .tab-add { translate: 0 250%; opacity: 0; pointer-events: none; }
-html[data-bar="show"] .tab-add { translate: 0 0; opacity: 1; }
+/* Нижня панель як в Instagram: при прокрутці вниз стискається (ті ж 4 кнопки, менший розмір), «+» заїжджає всередину панелі й не видно;
+   нагорі сторінки панель і «+» знову повні */
+html[data-bar] .tabbar { transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: 50% 100%; }
+html[data-bar="hide"] .tabbar { scale: 0.74; }
+html[data-bar] .tab-add { z-index: 39; transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1), scale 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease 0.3s; }
+html[data-bar="show"] .tab-add { translate: 0 0; scale: 1; opacity: 1; transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1), scale 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease; }
+html[data-bar="hide"] .tab-add { translate: calc(42px - 50vw) 62px; scale: 0.3; opacity: 0; pointer-events: none; }
 /* підписи вкладок завжди вміщуються */
 html[data-ui="next"] .tab { min-width: 0; padding: 0 2px; }
 html[data-ui="next"] .tab-label { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.6rem; letter-spacing: -0.01em; }
@@ -447,7 +447,7 @@ html[data-ui][data-theme="dark"] .theme-opt.on { color: var(--soft-fg); }
 .chat-section { display: block; margin: 14px 16px 6px; }
 /* поле вводу над нижньою панеллю; коли панель ховається, опускається нижче */
 .chat-compose { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
-html[data-bar="hide"] .chat-compose { bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
+html[data-bar="hide"] .chat-compose { bottom: calc(env(safe-area-inset-bottom, 0px) + 74px); }
 .chat { padding-bottom: 12px; }
 
 /* Розмова: без нижньої панелі, поле вводу притиснуте донизу */
@@ -470,7 +470,8 @@ html[data-chat] .chat-compose { margin-top: auto; bottom: 0 !important; padding-
   animation: pushin .45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes pushin { from { translate: -50% -150%; opacity: 0; } }
-html[data-bar="hide"] .push-banner { translate: -50% -200%; opacity: 0; pointer-events: none; }
+html[data-bar] .push-banner { transform-origin: 50% 0; transition: translate .5s cubic-bezier(0.22, 1, 0.36, 1), scale .5s cubic-bezier(0.22, 1, 0.36, 1), opacity .4s ease; }
+html[data-bar="hide"] .push-banner { scale: 0.72; translate: -50% -6px; opacity: 0.0; pointer-events: none; }
 .push-banner-main { all: unset; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
 .push-banner-main b { font-size: .92rem; }
 .push-banner-main span { font-size: .85rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
