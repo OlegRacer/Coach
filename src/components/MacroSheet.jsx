@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Icon from './Icon.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { FOODS, gramsFor } from '../lib/foods.js';
 
@@ -10,6 +11,17 @@ export default function MacroSheet({ sel, onClose }) {
   if (sel) last.current = sel;
   const cur = last.current;
   const open = !!sel;
+  const startY = useRef(null);
+  const [drag, setDrag] = useState(0);
+  const onDown = (e) => { startY.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); };
+  const onMove = (e) => { if (startY.current != null) setDrag(Math.max(0, e.clientY - startY.current)); };
+  const onUp = () => {
+    if (startY.current == null) return;
+    const close = drag > 80;
+    startY.current = null;
+    setDrag(0);
+    if (close) onClose();
+  };
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -21,8 +33,13 @@ export default function MacroSheet({ sel, onClose }) {
   return (
     <div className={'sheet-root' + (open ? ' open' : '')} aria-hidden={!open}>
       <div className="sheet-backdrop" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={t(`cal.macro.${cur.id}`)}>
-        <div className="sheet-head"><span className="sheet-grab" aria-hidden="true" /></div>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={t(`cal.macro.${cur.id}`)} style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}>
+        <div className="sheet-head" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+          <span className="sheet-grab" aria-hidden="true" />
+          <button type="button" className="macro-x" aria-label="✕" onClick={onClose} onPointerDown={(e) => e.stopPropagation()}>
+            <Icon name="close" size={20} />
+          </button>
+        </div>
         <div className="sheet-body macro-food">
           <h2 className="h2">{t(`cal.macro.${cur.id}`)}: {cur.g} {t('cal.gram')}</h2>
           <p className="muted small">{t('food.hint')}</p>
