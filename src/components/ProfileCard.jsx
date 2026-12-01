@@ -96,7 +96,7 @@ export default function ProfileCard({ tail = false }) {
       .eq('status', 'new')
       .then(({ count }) => setNewFb(count || 0));
   }, [isAdmin, online]);
-  const canOpen = !!user && !isAdmin && online;
+  const canOpen = !!user && online; // анкета є і в тренера: щоб користуватись калоріями, водою та ін. як учень
 
   const Tag = canOpen ? 'button' : 'div';
   const tagProps = canOpen ? { type: 'button', onClick: () => setMode(filled ? 'view' : 'edit') } : {};
