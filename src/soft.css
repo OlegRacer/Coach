@@ -603,4 +603,4 @@ html[data-theme="light"] .drink { background: rgba(0,0,0,.05); }
 .drink-amt input { width: 110px; padding: 10px 12px; border-radius: 14px; border: 0; font: inherit; font-size: 18px; font-weight: 800; text-align: center; color: inherit; background: rgba(255,255,255,.1); }
 html[data-theme="light"] .drink-amt input { background: rgba(0,0,0,.06); }
 .drink:disabled { opacity: .4; }
-.cal-car.open { overflow-y: auto; box-shadow: 0 0 0 2px #4f8fd8; }
+.cal-car.open { overflow-y: auto; box-shadow: 0 0 0 2px var(--g-a, #bcdd8f); }
