@@ -980,5 +980,6 @@
   "ai.err.busy": "Service is busy. Try again in a minute.",
   "ai.err.too_big": "Photo is too large. Try another.",
   "ai.err.auth": "Please sign in.",
-  "ai.err.failed": "Could not recognize. Try again or enter manually."
+  "ai.err.failed": "Could not recognize. Try again or enter manually.",
+  "diary.macro": "Macros"
 }

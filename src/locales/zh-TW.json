@@ -980,5 +980,6 @@
   "ai.err.busy": "服務忙碌，請一分鐘後再試。",
   "ai.err.too_big": "照片太大，請換一張。",
   "ai.err.auth": "請先登入。",
-  "ai.err.failed": "無法辨識，請再試一次或手動輸入。"
+  "ai.err.failed": "無法辨識，請再試一次或手動輸入。",
+  "diary.macro": "營養"
 }

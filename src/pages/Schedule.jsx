@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import AddWorkout from '../components/AddWorkout.jsx';
 import { useAuth } from '../auth/index.jsx';
@@ -101,7 +102,15 @@ export default function Schedule() {
 
   return (
     <main className="page wide sched-page">
-      <TopBar title={t('schedule.title')} />
+      <TopBar
+        title={t('schedule.title')}
+        action={wide ? (
+          <Link to="/diary" className="diary-pill" aria-label={t('diary.title')}>
+            <Icon name="calendar" size={18} />
+            <span>{t('diary.macro')}</span>
+          </Link>
+        ) : undefined}
+      />
 
       {!wide ? (
         <>
@@ -109,6 +118,9 @@ export default function Schedule() {
             <button type="button" className={'chip' + (who === 'mine' ? ' active' : '')} onClick={() => setWho('mine')}>
               {t('home.schedule')}
             </button>
+            <Link to="/diary" className="chip diary-chip">
+              {t('diary.macro')}
+            </Link>
             {trainers.map((x) => (
               <button key={x.id} type="button" className={'chip' + (who === x.id ? ' active' : '')} onClick={() => setWho(x.id)}>
                 {x.name}
