@@ -933,7 +933,7 @@
   "water.ramp.info": "Today's goal is {goal} ml; about {n} more wk to reach {target} ml (+{step} ml per week)",
   "water.ramp.hint": "Pick how much you drink now: the goal will rise gradually to the recommended amount. You can change it any time.",
   "drink.title": "Drink",
-  "drink.hint": "Serving {n} ml. Each drink adds water by its hydration factor.",
+  "drink.hint": "Each drink adds water by its hydration factor.",
   "drink.today": "Today",
   "drink.remove": "Delete entry",
   "drink.note": "Coffee, tea and juice count partially; beer and wine subtract water. Entries are kept for a year.",
@@ -945,5 +945,6 @@
   "drink.soda": "Soda",
   "drink.isotonic": "Isotonic",
   "drink.beer": "Beer",
-  "drink.wine": "Wine"
+  "drink.wine": "Wine",
+  "drink.amount": "Amount"
 }

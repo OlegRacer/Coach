@@ -242,7 +242,7 @@ export default function WaterWidget() {
         glass={glass}
         entries={todayEntries}
         onClose={() => setDrinks(false)}
-        onPick={(d) => { change(Math.round(glass * d.k), d.id, glass); setDrinks(false); }}
+        onPick={(d, n) => { change(Math.round(n * d.k), d.id, n); setDrinks(false); }}
         onRemove={removeEntry}
       />
     </section>

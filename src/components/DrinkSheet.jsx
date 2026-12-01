@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n/index.jsx';
 import { DRINKS } from '../lib/waterPlan.js';
@@ -6,6 +6,9 @@ import { DRINKS } from '../lib/waterPlan.js';
 // Вибір напою (довге натискання на «+» у воді): кожен напій додає (або віднімає) воду за коефіцієнтом гідратації.
 export default function DrinkSheet({ open, glass, entries, onPick, onRemove, onClose }) {
   const { t, locale } = useI18n();
+  const [raw, setRaw] = useState(String(glass));
+  useEffect(() => { if (open) setRaw(String(glass)); }, [open, glass]);
+  const amt = Math.min(2000, Math.max(0, Math.round(Number(raw) || 0)));
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -23,12 +26,17 @@ export default function DrinkSheet({ open, glass, entries, onPick, onRemove, onC
         </div>
         <div className="sheet-body macro-food">
           <h2 className="h2">{t('drink.title')}</h2>
-          <p className="muted small">{t('drink.hint', { n: glass })}</p>
+          <label className="drink-amt">
+            <span>{t('drink.amount')}</span>
+            <input type="number" inputMode="numeric" min="0" max="2000" step="50" value={raw} onChange={(e) => setRaw(e.target.value)} onFocus={(e) => e.target.select()} />
+            <span>{t('water.ml')}</span>
+          </label>
+          <p className="muted small">{t('drink.hint')}</p>
           <div className="drink-grid">
             {DRINKS.map((d) => (
-              <button type="button" key={d.id} className={'drink' + (d.k < 0 ? ' neg' : '')} onClick={() => onPick(d)}>
+              <button type="button" key={d.id} className={'drink' + (d.k < 0 ? ' neg' : '')} disabled={!amt} onClick={() => onPick(d, amt)}>
                 <b>{t(`drink.${d.id}`)}</b>
-                <small>{fmt(Math.round(glass * d.k))} {t('water.ml')}</small>
+                <small>{fmt(Math.round(amt * d.k))} {t('water.ml')}</small>
               </button>
             ))}
           </div>

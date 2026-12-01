@@ -933,7 +933,7 @@
   "water.ramp.info": "今天目標 {goal} 毫升，還需約 {n} 週達到 {target} 毫升（每週 +{step} 毫升）",
   "water.ramp.hint": "選擇你現在的飲水量：目標會逐步提高到建議量，可隨時更改。",
   "drink.title": "飲品",
-  "drink.hint": "每份 {n} 毫升。每種飲品依水合係數計入水量。",
+  "drink.hint": "每種飲品依水合係數計入水量。",
   "drink.today": "今天喝的",
   "drink.remove": "刪除紀錄",
   "drink.note": "咖啡、茶、果汁部分計入；啤酒和葡萄酒會扣除水量。紀錄保存一年。",
@@ -945,5 +945,6 @@
   "drink.soda": "汽水",
   "drink.isotonic": "等滲飲料",
   "drink.beer": "啤酒",
-  "drink.wine": "葡萄酒"
+  "drink.wine": "葡萄酒",
+  "drink.amount": "飲用量"
 }
