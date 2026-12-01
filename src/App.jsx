@@ -1,5 +1,4 @@
 import AppRoutes from './AppRoutes.jsx';
-import PayWatcher from './components/PayWatcher.jsx';
 import UpdateBanner from './components/UpdateBanner.jsx';
 import ScrollMemory from './components/ScrollMemory.jsx';
 import OnboardingGate from './components/OnboardingGate.jsx';
@@ -8,11 +7,24 @@ import NextHome from './ui-next/NextHome.jsx';
 import './ui-next/widgets.css';
 import './ui-next/next-type.css';
 import './ui-next/next.css';
-import ProfilePage from './ui-next/ProfilePage.jsx';
-import { useEffect } from 'react';
-import Tour from './tour/Tour.jsx';
-import PushBanner from './components/PushBanner.jsx';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Route, useNavigate } from 'react-router-dom';
+
+// Усе, що не потрібне для першого екрана, вантажиться окремими файлами вже після показу домашньої сторінки
+const ProfilePage = lazy(() => import('./ui-next/ProfilePage.jsx'));
+const Tour = lazy(() => import('./tour/Tour.jsx'));
+const PushBanner = lazy(() => import('./components/PushBanner.jsx'));
+const PayWatcher = lazy(() => import('./components/PayWatcher.jsx'));
+
+function useAfterPaint() {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    const go = () => setOk(true);
+    const id = 'requestIdleCallback' in window ? window.requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 600);
+    return () => ('cancelIdleCallback' in window ? window.cancelIdleCallback(id) : clearTimeout(id));
+  }, []);
+  return ok;
+}
 
 // Тап по пушу, коли додаток уже відкритий: сервіс-воркер надсилає адресу, переходимо прямо в діалог.
 function PushOpen() {
@@ -36,15 +48,15 @@ function PushOpen() {
 }
 
 export default function App() {
+  const late = useAfterPaint();
   return (
     <div className="app">
       <ScrollMemory />
       <OnboardingGate />
       <UpdateBanner />
-      <PayWatcher />
+      {late && <Suspense fallback={null}><PayWatcher /></Suspense>}
       <PushOpen />
-      <PushBanner />
-      <Tour />
+      {late && <Suspense fallback={null}><PushBanner /><Tour /></Suspense>}
       <AppRoutes extra={<><Route path="/" element={<NextHome />} /><Route path="/profile" element={<ProfilePage />} /></>} />
       <TabBar />
     </div>
