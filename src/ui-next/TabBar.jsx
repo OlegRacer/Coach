@@ -123,9 +123,11 @@ export default function TabBar() {
       clearTimeout(hideTimer.current);
       hideTimer.current = setTimeout(() => apply(false), ms);
     };
-    let last = window.scrollY;
+    let last = Math.max(0, window.scrollY);
     const onScroll = () => {
-      const y = window.scrollY;
+      // «пружина» iOS на краях сторінки (scrollY за межами 0…max) ігнорується: рахуємо лише справжній скрол
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const y = Math.min(max, Math.max(0, window.scrollY));
       if (Math.abs(y - last) < 3) return;
       const down = y > last;
       last = y;
