@@ -650,3 +650,4 @@ html[data-theme="light"] .ai-box { background: rgba(0,0,0,.04); }
 .ai-go { margin-left: auto; }
 .ai-thumb { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
 .ai-msg { margin: 0; }
+html.sheet-lock .sheet { bottom: var(--kb, 0px); max-height: min(85vh, calc(var(--vvh, 100vh) - 12px)); transition: bottom .2s ease, transform .3s cubic-bezier(0.2, 0.8, 0.2, 1); }
