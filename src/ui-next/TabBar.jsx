@@ -113,11 +113,14 @@ export default function TabBar() {
   // Прокрутка вгору розгортає її одразу; так само дотик до нижнього краю та перехід на іншу сторінку. Після 5 с простою вона знову стискається.
   // Горизонтальні свайпи її не викликають.
   const hideTimer = useRef(null);
+  const small = useRef(false); // стан панелі переживає перехід між вкладками
   useEffect(() => {
     const root = document.documentElement;
     // на комп'ютері (миша) панель завжди повна: там немає свайпів і нижнього краю для дотику
     if (!window.matchMedia('(pointer: coarse)').matches) { delete root.dataset.bar; return undefined; }
-    const apply = (show) => { root.dataset.bar = show ? 'show' : 'hide'; };
+    const apply = (show) => { small.current = !show; root.dataset.bar = show ? 'show' : 'hide'; };
+    // після переходу на іншу вкладку скрол скидається вгору — це не жест користувача, тож 600 мс ігноруємо
+    const quiet = Date.now() + 600;
     // після 5 секунд без дій панель сама стискається
     const settle = (ms = 5000) => {
       clearTimeout(hideTimer.current);
@@ -126,6 +129,7 @@ export default function TabBar() {
     let last = Math.max(0, window.scrollY);
     const onScroll = () => {
       // «пружина» iOS на краях сторінки (scrollY за межами 0…max) ігнорується: рахуємо лише справжній скрол
+      if (Date.now() < quiet) { last = Math.max(0, window.scrollY); return; }
       const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       const y = Math.min(max, Math.max(0, window.scrollY));
       if (Math.abs(y - last) < 3) return;
@@ -138,11 +142,13 @@ export default function TabBar() {
     };
     // дотик біля нижнього краю розгортає панель
     const onTouch = (e) => {
+      // тап по самій панелі чи «+» (перемикання вкладки) розмір не змінює
+      if (e.target && e.target.closest && e.target.closest('.tabbar, .tab-add')) return;
       const y = e.touches && e.touches[0] ? e.touches[0].clientY : 0;
       if (y > window.innerHeight - 90) { apply(true); settle(); }
     };
-    apply(true);
-    settle();
+    // перша поява — повна панель; після переходу між вкладками лишається той самий розмір (маленька лишається маленькою)
+    if (small.current) { root.dataset.bar = 'hide'; } else { apply(true); settle(); }
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('touchstart', onTouch, { passive: true });
     return () => {
