@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Icon from './Icon.jsx';
+import useScrollLock from '../lib/useScrollLock.js';
 import { useI18n } from '../i18n/index.jsx';
 import { FOODS, gramsFor } from '../lib/foods.js';
 
@@ -12,6 +12,7 @@ export default function MacroSheet({ sel, onClose }) {
   if (sel) last.current = sel;
   const cur = last.current;
   const open = !!sel;
+  useScrollLock(open);
   const startY = useRef(null);
   const [drag, setDrag] = useState(0);
   const onDown = (e) => { startY.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); };
@@ -37,9 +38,6 @@ export default function MacroSheet({ sel, onClose }) {
       <div className="sheet" role="dialog" aria-modal="true" aria-label={t(`cal.macro.${cur.id}`)} style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}>
         <div className="sheet-head" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           <span className="sheet-grab" aria-hidden="true" />
-          <button type="button" className="macro-x" aria-label="✕" onClick={onClose} onPointerDown={(e) => e.stopPropagation()}>
-            <Icon name="close" size={20} />
-          </button>
         </div>
         <div className="sheet-body macro-food">
           <h2 className="h2">{t(`cal.macro.${cur.id}`)}: {cur.g} {t('cal.gram')}</h2>

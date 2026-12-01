@@ -1,11 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n/index.jsx';
 import { DRINKS } from '../lib/waterPlan.js';
+import useScrollLock from '../lib/useScrollLock.js';
 
 // Вибір напою (довге натискання на «+» у воді): кожен напій додає (або віднімає) воду за коефіцієнтом гідратації.
 export default function DrinkSheet({ open, glass, entries, onPick, onRemove, onClose }) {
   const { t, locale } = useI18n();
+  useScrollLock(open);
+  const startY = useRef(null);
+  const [drag, setDrag] = useState(0);
+  const onDown = (e) => { startY.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); };
+  const onMove = (e) => { if (startY.current != null) setDrag(Math.max(0, e.clientY - startY.current)); };
+  const onUp = () => {
+    if (startY.current == null) return;
+    const c = drag > 80;
+    startY.current = null;
+    setDrag(0);
+    if (c) onClose();
+  };
   const [raw, setRaw] = useState(String(glass));
   useEffect(() => { if (open) setRaw(String(glass)); }, [open, glass]);
   const amt = Math.min(2000, Math.max(0, Math.round(Number(raw) || 0)));
@@ -19,10 +32,9 @@ export default function DrinkSheet({ open, glass, entries, onPick, onRemove, onC
   return createPortal(
     <div className={'sheet-root' + (open ? ' open' : '')} aria-hidden={!open}>
       <div className="sheet-backdrop" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={t('drink.title')}>
-        <div className="sheet-head">
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={t('drink.title')} style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}>
+        <div className="sheet-head" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           <span className="sheet-grab" aria-hidden="true" />
-          <button type="button" className="macro-x" aria-label="✕" onClick={onClose}>✕</button>
         </div>
         <div className="sheet-body macro-food">
           <h2 className="h2">{t('drink.title')}</h2>
