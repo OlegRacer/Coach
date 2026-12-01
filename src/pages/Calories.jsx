@@ -6,6 +6,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { useContent } from '../lib/content.jsx';
 import { supabase } from '../lib/supabase.js';
 import { MACRO_ICON } from '../lib/macroIcons.jsx';
+import MacroSheet from '../components/MacroSheet.jsx';
 import { LEVELS, CAL_GOALS, bmr, bodyOf, complete, round10, goalValue, readCalGoal, macros } from '../lib/calories.js';
 
 // Вертикальна карусель: видно один пункт. onSettle(i) — коли прокрутка зупинилась на пункті (за потреби); marks — які крапки підсвічені.
@@ -113,6 +114,7 @@ export default function Calories() {
   };
 
   // мета в калоріях (схуднення / підтримка / набір): коефіцієнт до норми; зберігаємо в акаунті, з анкетою не пов'язана
+  const [food, setFood] = useState(null);
   const [goal, setGoal] = useState(readCalGoal);
   useEffect(() => {
     if (!user) return;
@@ -237,17 +239,17 @@ export default function Calories() {
               <h2 className="h2">{t('cal.macroTitle')}</h2>
               <div className="macro-row">
                 {mac.map((m) => (
-                  <div className={'macro macro-' + m.id} key={m.id}>
+                  <button type="button" className={'macro macro-' + m.id} key={m.id} onClick={() => setFood({ id: m.id, g: m.g })}>
                     <span className="macro-ic">
                       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{MACRO_ICON[m.id]}</svg>
                     </span>
                     <span className="macro-pct">{m.pct}%</span>
                     <b className="macro-g">{m.g} <span>{t('cal.gram')}</span></b>
                     <span className="macro-name">{t(`cal.macro.${m.id}`)}</span>
-                  </div>
+                  </button>
                 ))}
               </div>
-              <span className="muted small">{t('cal.macroHint')}</span>
+              <span className="muted small">{t('cal.macroHint')} {t('food.tap')}</span>
             </section>
           )}
 
@@ -273,6 +275,7 @@ export default function Calories() {
           <p className="muted small">{t('cal.disclaimer')}</p>
         </>
       )}
+      <MacroSheet sel={food} onClose={() => setFood(null)} />
     </main>
   );
 }

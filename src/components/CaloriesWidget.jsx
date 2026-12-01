@@ -4,6 +4,7 @@ import Icon from './Icon.jsx';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { MACRO_ICON } from '../lib/macroIcons.jsx';
+import MacroSheet from '../components/MacroSheet.jsx';
 import { LEVELS, bmr, bodyOf, complete, goalValue, macros, readCalGoal } from '../lib/calories.js';
 
 // Велика плитка «Калорії»: денна норма (формула Міффліна — Сан Жеора) і БЖВ у грамах та відсотках.
@@ -30,6 +31,7 @@ export default function CaloriesWidget() {
     return () => { window.removeEventListener('cal-goal', on); window.removeEventListener('focus', on); };
   }, []);
   const value = ok ? (lv ? goalValue(base * lv.k, base, goal) : goalValue(base, base, 'maintain')) : 0;
+  const [food, setFood] = useState(null);
   const mac = ok && body.weight ? macros(value, body.weight, goal) : [];
   return (
     <section className="card cw-card cw-cal" aria-label={t('cw.title')}>
@@ -47,13 +49,13 @@ export default function CaloriesWidget() {
           </div>
           <div className="cw-macros" role="group" aria-label={t('cal.macroTitle')}>
             {mac.map((m) => (
-              <div className={'cw-mc cw-mc-' + m.id} key={m.id}>
+              <button type="button" className={'cw-mc cw-mc-' + m.id} key={m.id} onClick={() => setFood({ id: m.id, g: m.g })}>
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-label={t(`cal.macro.${m.id}`)} role="img">{MACRO_ICON[m.id]}</svg>
                 <span className="cw-mc-t">
                   <b>{m.g} <i>{t('cal.gram')}</i></b>
                   <small>{m.pct}%</small>
                 </span>
-              </div>
+              </button>
             ))}
           </div>
           {!lv && <Link to="/calories" className="cw-hint">{t('cw.pickLevel')}</Link>}
