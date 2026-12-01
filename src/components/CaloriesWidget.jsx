@@ -65,6 +65,7 @@ export default function CaloriesWidget() {
           {t('cw.noData')}
         </Link>
       )}
+      <MacroSheet sel={food} onClose={() => setFood(null)} />
     </section>
   );
 }

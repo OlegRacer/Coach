@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Icon from './Icon.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { FOODS, gramsFor } from '../lib/foods.js';
@@ -30,7 +31,7 @@ export default function MacroSheet({ sel, onClose }) {
   }, [open, onClose]);
   if (!cur) return null;
   const list = FOODS[cur.id] || [];
-  return (
+  return createPortal(
     <div className={'sheet-root' + (open ? ' open' : '')} aria-hidden={!open}>
       <div className="sheet-backdrop" onClick={onClose} />
       <div className="sheet" role="dialog" aria-modal="true" aria-label={t(`cal.macro.${cur.id}`)} style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}>
@@ -65,6 +66,7 @@ export default function MacroSheet({ sel, onClose }) {
           <span className="muted small">{t('food.note')}</span>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
