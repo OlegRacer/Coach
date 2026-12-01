@@ -12,6 +12,7 @@ export function UpdateProvider({ children }) {
   const reg = useRef(null);
   const [checking, setChecking] = useState(false);
   const [upToDate, setUpToDate] = useState(false);
+  const [applying, setApplying] = useState(false);
 
   const {
     needRefresh: [needRefresh],
@@ -54,6 +55,7 @@ export function UpdateProvider({ children }) {
 
   // Після натискання «Оновити» ще хвилину не показуємо плашку знову: CDN (GitHub Pages) може коротко віддавати стару версію.
   const apply = useCallback(() => {
+    setApplying(true); // поки йде оновлення, плашка зникає
     try {
       localStorage.setItem('upd-applied', String(Date.now()));
     } catch {
@@ -70,8 +72,8 @@ export function UpdateProvider({ children }) {
   })();
 
   const value = useMemo(
-    () => ({ needRefresh: needRefresh && !justApplied, apply, check, checking, upToDate }),
-    [needRefresh, justApplied, apply, check, checking, upToDate]
+    () => ({ needRefresh: needRefresh && !justApplied && !applying, apply, check, checking, upToDate, applying }),
+    [needRefresh, justApplied, applying, apply, check, checking, upToDate]
   );
   return <UpdateContext.Provider value={value}>{children}</UpdateContext.Provider>;
 }
