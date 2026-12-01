@@ -109,8 +109,8 @@ export default function TabBar() {
     el.style.removeProperty('--drag');
     if (d.idx !== undefined && d.idx !== cur) goTo(d.idx);
   };
-  // Панель як в Instagram: прокрутка вниз → панель стискається (+ ховається всередину), на початку сторінки → розгортається.
-  // Розгортається також від дотику до нижнього краю та при переході на іншу сторінку, а за кілька секунд простою знову стискається.
+  // Панель як в Instagram: прокрутка вниз → панель стискається (+ ховається всередину), вгору → одразу розгортається.
+  // Прокрутка вгору розгортає її одразу; так само дотик до нижнього краю та перехід на іншу сторінку. Після 5 с простою вона знову стискається.
   // Горизонтальні свайпи її не викликають.
   const hideTimer = useRef(null);
   useEffect(() => {
@@ -118,10 +118,10 @@ export default function TabBar() {
     // на комп'ютері (миша) панель завжди повна: там немає свайпів і нижнього краю для дотику
     if (!window.matchMedia('(pointer: coarse)').matches) { delete root.dataset.bar; return undefined; }
     const apply = (show) => { root.dataset.bar = show ? 'show' : 'hide'; };
-    const atTop = () => window.scrollY < 12;
-    const settle = (ms) => {
+    // після 5 секунд без дій панель сама стискається
+    const settle = (ms = 5000) => {
       clearTimeout(hideTimer.current);
-      hideTimer.current = setTimeout(() => apply(atTop()), ms);
+      hideTimer.current = setTimeout(() => apply(false), ms);
     };
     let last = window.scrollY;
     const onScroll = () => {
@@ -129,16 +129,18 @@ export default function TabBar() {
       if (Math.abs(y - last) < 3) return;
       const down = y > last;
       last = y;
-      if (atTop()) { apply(true); clearTimeout(hideTimer.current); return; }
-      if (down) { apply(false); clearTimeout(hideTimer.current); }
+      if (down && y > 12) { apply(false); clearTimeout(hideTimer.current); return; }
+      // скрол вгору (чи вже нагорі) — панель одразу повна
+      apply(true);
+      settle();
     };
     // дотик біля нижнього краю розгортає панель
     const onTouch = (e) => {
       const y = e.touches && e.touches[0] ? e.touches[0].clientY : 0;
-      if (y > window.innerHeight - 90) { apply(true); settle(3000); }
+      if (y > window.innerHeight - 90) { apply(true); settle(); }
     };
     apply(true);
-    if (!atTop()) settle(2200);
+    settle();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('touchstart', onTouch, { passive: true });
     return () => {

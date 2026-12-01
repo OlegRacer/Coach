@@ -103,8 +103,8 @@ html[data-theme="dark"] .chal-check.on { color: #10261c; }
 
 /* Нижня панель як в Instagram: при прокрутці вниз стискається (ті ж 4 кнопки, менший розмір), «+» заїжджає всередину панелі й не видно;
    нагорі сторінки панель і «+» знову повні */
-html[data-bar] .tabbar { transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: 50% 100%; }
-html[data-bar="hide"] .tabbar { scale: 0.74; }
+html[data-bar] .tabbar { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: 50% 100%; transform: translateX(-50%) scale(1); }
+html[data-bar="hide"] .tabbar { transform: translateX(-50%) scale(0.74); }
 html[data-bar] .tab-add { z-index: 39; transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1), scale 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease 0.3s; }
 html[data-bar="show"] .tab-add { translate: 0 0; scale: 1; opacity: 1; transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1), scale 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease; }
 html[data-bar="hide"] .tab-add { translate: calc(42px - 50vw) 62px; scale: 0.3; opacity: 0; pointer-events: none; }
