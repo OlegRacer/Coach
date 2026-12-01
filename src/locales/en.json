@@ -966,5 +966,19 @@
   "weight.remind": "Time to weigh in",
   "weight.remindSub": "Once a week, in the morning on an empty stomach",
   "weight.none": "No weight entries yet.",
-  "weight.last": "Latest"
+  "weight.last": "Latest",
+  "ai.placeholder": "Describe what you ate, e.g. 200 g buckwheat with chicken",
+  "ai.photo": "Meal photo",
+  "ai.photoChange": "Other photo",
+  "ai.go": "Recognize",
+  "ai.working": "Recognizing…",
+  "ai.queue": "Service is busy, retrying in {n} s…",
+  "ai.done": "Done. Check the values, edit if needed, then tap Add.",
+  "ai.err.day_limit": "Daily recognition limit reached ({n}). Try tomorrow or enter manually.",
+  "ai.err.no_food": "No food detected. Describe it more precisely or enter manually.",
+  "ai.err.not_configured": "Recognition is not connected yet. Enter manually.",
+  "ai.err.busy": "Service is busy. Try again in a minute.",
+  "ai.err.too_big": "Photo is too large. Try another.",
+  "ai.err.auth": "Please sign in.",
+  "ai.err.failed": "Could not recognize. Try again or enter manually."
 }

@@ -642,3 +642,11 @@ html[data-theme="light"] .dy-day { background: rgba(0,0,0,.05); }
 .dy-wline { font-size: 15px; }
 .wt-chart { width: 100%; height: auto; }
 .dy-head .btn-primary { width: auto; padding-left: 16px; padding-right: 16px; flex: none; }
+.ai-box { display: grid; gap: 8px; padding: 12px; border-radius: 18px; background: rgba(255,255,255,.05); margin-bottom: 6px; }
+html[data-theme="light"] .ai-box { background: rgba(0,0,0,.04); }
+.ai-text { resize: none; margin-top: 0; }
+.ai-row { display: flex; align-items: center; gap: 10px; }
+.ai-row .btn-small { width: auto; flex: none; }
+.ai-go { margin-left: auto; }
+.ai-thumb { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
+.ai-msg { margin: 0; }

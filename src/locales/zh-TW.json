@@ -966,5 +966,19 @@
   "weight.remind": "該量體重了",
   "weight.remindSub": "每週一次，早晨空腹",
   "weight.none": "尚無體重紀錄。",
-  "weight.last": "最新"
+  "weight.last": "最新",
+  "ai.placeholder": "描述你吃了什麼，例如：200 克蕎麥飯配雞肉",
+  "ai.photo": "餐點照片",
+  "ai.photoChange": "換張照片",
+  "ai.go": "辨識",
+  "ai.working": "辨識中…",
+  "ai.queue": "服務忙碌中，{n} 秒後重試…",
+  "ai.done": "完成。請檢查數值，必要時修改，然後按「新增」。",
+  "ai.err.day_limit": "今日辨識次數已用完（{n}）。明天再試，或手動輸入。",
+  "ai.err.no_food": "沒有偵測到食物。請描述得更精確，或手動輸入。",
+  "ai.err.not_configured": "辨識功能尚未連接，請手動輸入。",
+  "ai.err.busy": "服務忙碌，請一分鐘後再試。",
+  "ai.err.too_big": "照片太大，請換一張。",
+  "ai.err.auth": "請先登入。",
+  "ai.err.failed": "無法辨識，請再試一次或手動輸入。"
 }

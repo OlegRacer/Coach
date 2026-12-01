@@ -1,0 +1,110 @@
+// Edge Function «ai-food»: розпізнає їжу за текстом і/або фото через Gemini та повертає ккал і БЖВ.
+// Ключ Gemini лежить ТІЛЬКИ тут, у Secrets (Supabase -> Edge Functions -> Secrets), у телефон не потрапляє.
+// Налаштування: Verify JWT = увімкнено (за замовчуванням); секрет GEMINI_API_KEY;
+// необов'язково: GEMINI_MODEL (за замовчуванням gemini-flash-lite-latest), AI_DAILY_LIMIT (10), AI_RPM (12).
+// Потрібен SQL supabase-ai.sql (ліміти).
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+  auth: { persistSession: false, autoRefreshToken: false }
+});
+const KEY = Deno.env.get('GEMINI_API_KEY') || '';
+const MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-flash-lite-latest';
+const DAY_LIMIT = Number(Deno.env.get('AI_DAILY_LIMIT') || 10);
+const RPM = Number(Deno.env.get('AI_RPM') || 12);
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS'
+};
+const json = (o: unknown, status = 200) =>
+  new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const SYSTEM = `Ти — дієтолог. За описом і/або фото страви оціни калорійність і БЖВ усієї порції, яку з'їла людина.
+Якщо вказано вагу чи кількість — використай її; якщо ні — візьми типову порцію. Відповідай ТІЛЬКИ JSON.
+Поле "name" — коротка назва страви мовою користувача. Якщо на вході немає їжі — поверни "ok": false.
+Значення цілі: kcal, protein, fat, carbs (грами).`;
+
+const SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    ok: { type: 'BOOLEAN' },
+    name: { type: 'STRING' },
+    kcal: { type: 'INTEGER' },
+    protein: { type: 'INTEGER' },
+    fat: { type: 'INTEGER' },
+    carbs: { type: 'INTEGER' }
+  },
+  required: ['ok', 'name', 'kcal', 'protein', 'fat', 'carbs']
+};
+
+async function gemini(text: string, image: string, mime: string, lang: string) {
+  const parts: unknown[] = [{ text: `Мова відповіді: ${lang}.\n${text || 'Оціни страву на фото.'}` }];
+  if (image) parts.push({ inline_data: { mime_type: mime, data: image } });
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: SYSTEM }] },
+    contents: [{ role: 'user', parts }],
+    generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.2 }
+  });
+  // при 429/503 кілька спроб із паузою; якщо не вийшло — «зайнято», телефон повторить сам
+  for (let i = 0; i < 3; i += 1) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY },
+      body
+    });
+    if (r.ok) {
+      const j = await r.json();
+      const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      try {
+        return { data: JSON.parse(txt) };
+      } catch {
+        return { error: 'bad' };
+      }
+    }
+    if (r.status === 429 || r.status === 503 || r.status === 500) {
+      if (i < 2) await sleep(1500 * (i + 1));
+      else return { error: 'busy' };
+    } else {
+      console.error('gemini', r.status, (await r.text()).slice(0, 300));
+      return { error: 'failed' };
+    }
+  }
+  return { error: 'busy' };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (!KEY) return json({ error: 'not_configured' });
+  const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const { data: u } = await db.auth.getUser(token);
+  if (!u || !u.user) return json({ error: 'auth' }, 401);
+  let b: { text?: string; image?: string; mime?: string; lang?: string } = {};
+  try {
+    b = await req.json();
+  } catch {
+    return json({ error: 'bad_request' }, 400);
+  }
+  const text = String(b.text || '').slice(0, 500);
+  const image = String(b.image || '');
+  if (!text.trim() && !image) return json({ error: 'empty' }, 400);
+  if (image.length > 1_400_000) return json({ error: 'too_big' }, 413);
+
+  const { data: take, error } = await db.rpc('ai_take', { p_user: u.user.id, p_day_limit: DAY_LIMIT, p_rpm: RPM });
+  if (error || !take) return json({ error: 'failed' });
+  if (!take.ok) return json(take.reason === 'day' ? { error: 'day_limit', limit: DAY_LIMIT } : { error: 'busy', retry_after: take.retry_after || 10 });
+
+  const res = await gemini(text, image, String(b.mime || 'image/jpeg'), String(b.lang || 'uk'));
+  if (res.error || !res.data) {
+    await db.rpc('ai_refund', { p_user: u.user.id });
+    return json(res.error === 'busy' ? { error: 'busy', retry_after: 15 } : { error: res.error || 'failed' });
+  }
+  const d = res.data;
+  if (!d.ok) {
+    await db.rpc('ai_refund', { p_user: u.user.id });
+    return json({ error: 'no_food' });
+  }
+  return json({ ok: true, name: String(d.name || ''), kcal: d.kcal | 0, protein: d.protein | 0, fat: d.fat | 0, carbs: d.carbs | 0, left: take.left });
+});

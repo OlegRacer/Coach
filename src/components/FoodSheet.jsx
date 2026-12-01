@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n/index.jsx';
 import useScrollLock from '../lib/useScrollLock.js';
 import useSheetDrag from '../lib/useSheetDrag.js';
+import { analyzeFood, shrinkPhoto } from '../lib/ai.js';
 import { addFood, removeFood, getDay, foodTotals, useDiaryTick } from '../lib/diary.js';
 
 const n0 = (v) => {
@@ -13,11 +14,46 @@ const n0 = (v) => {
 // Додати їжу вручну (ккал і БЖВ) + підсумок за день проти норми. Далі сюди підключимо ШІ.
 export default function FoodSheet({ open, day, goals, onClose }) {
   const { t, locale } = useI18n();
+  const [ai, setAi] = useState({ text: '', img: '', imgUrl: '', busy: false, msg: '' });
+  const fileRef = useRef(null);
   useDiaryTick();
   useScrollLock(open);
   const [sheetRef, drag] = useSheetDrag(open, onClose);
   const [f, setF] = useState({ name: '', kcal: '', p: '', f: '', c: '' });
-  useEffect(() => { if (open) setF({ name: '', kcal: '', p: '', f: '', c: '' }); }, [open]);
+  useEffect(() => {
+    if (open) {
+      setF({ name: '', kcal: '', p: '', f: '', c: '' });
+      setAi({ text: '', img: '', imgUrl: '', busy: false, msg: '' });
+    }
+  }, [open]);
+  const pickPhoto = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const img = await shrinkPhoto(file);
+      setAi((a) => ({ ...a, img, imgUrl: 'data:image/jpeg;base64,' + img, msg: '' }));
+    } catch {
+      setAi((a) => ({ ...a, msg: t('ai.err.failed') }));
+    }
+  };
+  const recognize = async () => {
+    if (ai.busy || (!ai.text.trim() && !ai.img)) return;
+    setAi((a) => ({ ...a, busy: true, msg: t('ai.working') }));
+    const r = await analyzeFood({
+      text: ai.text.trim(),
+      image: ai.img,
+      lang: locale,
+      onWait: (sec) => setAi((a) => ({ ...a, msg: t('ai.queue', { n: sec }) }))
+    });
+    if (r && r.ok) {
+      setF({ name: r.name || ai.text.trim().slice(0, 60), kcal: String(r.kcal), p: String(r.protein), f: String(r.fat), c: String(r.carbs) });
+      setAi((a) => ({ ...a, busy: false, msg: t('ai.done') }));
+    } else {
+      const key = ['day_limit', 'no_food', 'not_configured', 'busy', 'too_big', 'auth'].includes(r && r.error) ? r.error : 'failed';
+      setAi((a) => ({ ...a, busy: false, msg: t('ai.err.' + key, { n: r && r.limit }) }));
+    }
+  };
   useEffect(() => {
     if (!open) return undefined;
     const k = (e) => e.key === 'Escape' && onClose();
@@ -53,6 +89,16 @@ export default function FoodSheet({ open, day, goals, onClose }) {
             {row('p', t('cal.macro.protein'), tot.p, goals.protein, t('cal.gram'))}
             {row('f', t('cal.macro.fat'), tot.f, goals.fat, t('cal.gram'))}
             {row('c', t('cal.macro.carbs'), tot.c, goals.carbs, t('cal.gram'))}
+          </div>
+          <div className="ai-box">
+            <textarea className="fd-name ai-text" rows={2} maxLength={500} placeholder={t('ai.placeholder')} value={ai.text} onChange={(e) => setAi((a) => ({ ...a, text: e.target.value }))} />
+            <div className="ai-row">
+              <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickPhoto} />
+              <button type="button" className="btn-ghost btn-small" onClick={() => fileRef.current && fileRef.current.click()}>{ai.img ? t('ai.photoChange') : t('ai.photo')}</button>
+              {ai.imgUrl && <img className="ai-thumb" src={ai.imgUrl} alt="" />}
+              <button type="button" className="btn-primary btn-small ai-go" disabled={ai.busy || (!ai.text.trim() && !ai.img)} onClick={recognize}>{ai.busy ? '…' : t('ai.go')}</button>
+            </div>
+            {ai.msg && <p className="muted small ai-msg" role="status">{ai.msg}</p>}
           </div>
           <input className="fd-name" type="text" placeholder={t('food.name')} value={f.name} onChange={set('name')} maxLength={60} />
           <div className="fd-grid">
