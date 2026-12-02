@@ -1,0 +1,261 @@
+/* Тема «Градієнт»: One UI + кольорові градієнти + нижня панель як в iOS. Діє лише при html[data-skin="grad"]. */
+html[data-skin="grad"] { --g-a: var(--m-primary, var(--accent, #bcdd8f)); --g-k: 30%; }
+html[data-skin="grad"][data-theme="light"] { --g-k: 22%; }
+
+/* Сяйво зверху кожної сторінки, що тане у фон */
+html[data-skin="grad"] .page {
+  background:
+    radial-gradient(110% 340px at 50% 0%, color-mix(in srgb, var(--g-a) var(--g-k), transparent) 0%, color-mix(in srgb, #8ec5ff 10%, transparent) 55%, transparent 100%) top / 100% 420px no-repeat;
+}
+
+/* Плитки розділів і рядки списків: підсвітка кута кольором розділу */
+html[data-skin="grad"] .tile, html[data-skin="grad"] .list-item { position: relative; overflow: hidden; isolation: isolate; }
+html[data-skin="grad"] .tile::before, html[data-skin="grad"] .list-item::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(90% 110% at 0% 0%, var(--sc, var(--g-a)) 0%, transparent 75%); opacity: 0.3;
+}
+html[data-skin="grad"][data-theme="light"] .tile::before, html[data-skin="grad"][data-theme="light"] .list-item::before { opacity: 0.22; }
+html[data-skin="grad"] .tile:has(.tile-icon[style*="--sc"])::before { background: radial-gradient(90% 110% at 0% 0%, var(--sc, var(--g-a)) 0%, transparent 75%); }
+/* у рядках без іконки розділу — спільний акцент */
+html[data-skin="grad"] .list-item::before { background: linear-gradient(100deg, var(--g-a) 0%, transparent 60%); opacity: 0.16; }
+
+/* Нижня панель у стилі iOS: на всю ширину, напівпрозора з розмиттям, тонка лінія, іконка над підписом, активна — акцентним кольором */
+html[data-skin="grad"][data-ui="classic"] .tabbar {
+  left: 0; right: 0; bottom: 0; transform: none; width: auto; max-width: none; margin: 0; border-radius: 0;
+  height: calc(49px + env(safe-area-inset-bottom)); padding: 6px 4px env(safe-area-inset-bottom);
+  background: color-mix(in srgb, var(--m-surface, var(--bg, #000)) 72%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px);
+  border-top: 0.5px solid color-mix(in srgb, var(--m-on-surface, #fff) 18%, transparent); box-shadow: none;
+}
+html[data-skin="grad"][data-ui="classic"] .tab { gap: 2px; border-radius: 0; background: none !important; color: color-mix(in srgb, var(--m-on-surface, #fff) 55%, transparent); }
+html[data-skin="grad"][data-ui="classic"] .tab-ic { width: auto; height: auto; background: none !important; }
+html[data-skin="grad"][data-ui="classic"] .tab-ic svg { width: 25px; height: 25px; }
+html[data-skin="grad"][data-ui="classic"] .tab-label { font-size: 10px; line-height: 12px; font-weight: 500; letter-spacing: 0.1px; color: inherit; }
+html[data-skin="grad"][data-ui="classic"] .tab.active, html[data-skin="grad"][data-ui="classic"] .tab.active .tab-ic, html[data-skin="grad"][data-ui="classic"] .tab.active .tab-label { color: var(--m-primary, var(--accent, #bcdd8f)); background: none; font-weight: 500; }
+html[data-skin="grad"][data-ui="classic"] .page { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+html[data-skin="grad"][data-ui="classic"] .tab-add { bottom: calc(49px + env(safe-area-inset-bottom) + 16px); }
+@media (min-width: 600px) {
+  html[data-skin="grad"][data-ui="classic"] .tabbar { width: auto; left: 0; right: 0; border-radius: 0; height: calc(49px + env(safe-area-inset-bottom)); bottom: 0; }
+  html[data-skin="grad"][data-ui="classic"] .tab-add { bottom: calc(49px + env(safe-area-inset-bottom) + 16px); }
+}
+
+/* Дні тижня в розкладі: м'який градієнт зверху вниз; сьогодні — насичений градієнт акценту; вибраний день — кільце */
+html[data-skin="grad"] .day {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--g-a) 20%, var(--m-surface-high, #2a2a2d)) 0%, var(--m-surface-high, #2a2a2d) 100%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--g-a) 22%, transparent);
+}
+html[data-skin="grad"][data-ui][data-theme] .day.today {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--g-a) 92%, #fff) 0%, color-mix(in srgb, var(--g-a) 70%, #2c3a14) 100%);
+  color: #1b2410; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+html[data-skin="grad"][data-ui] .day.today .day-name { color: #1b2410 !important; }
+html[data-skin="grad"] .day.today .dot.on { background: #1b2410; }
+html[data-skin="grad"] .day.sel:not(.today) { box-shadow: inset 0 0 0 2px var(--g-a); }
+html[data-skin="grad"] .day.today.sel { box-shadow: 0 0 0 2px var(--m-surface-container, #1c1c1e), 0 0 0 4px var(--g-a); }
+
+/* ===== Світла тема: чистіші градієнти ===== */
+html[data-skin="grad"][data-theme="light"] { --g-k: 38%; --g-a: #8fbf5a; }
+html[data-skin="grad"][data-theme="light"] .page {
+  background:
+    radial-gradient(120% 360px at 50% 0%, color-mix(in srgb, #8fbf5a 42%, transparent) 0%, color-mix(in srgb, #7fb6ff 16%, transparent) 60%, transparent 100%) top / 100% 440px no-repeat;
+}
+html[data-skin="grad"][data-theme="light"] .tile::before { opacity: 0.4; }
+html[data-skin="grad"][data-theme="light"] .list-item::before { opacity: 0.22; }
+html[data-skin="grad"][data-theme="light"] .day {
+  background: linear-gradient(180deg, color-mix(in srgb, #8fbf5a 30%, #fff) 0%, #f1f2f0 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+html[data-skin="grad"][data-ui][data-theme="light"] .day.today {
+  background: linear-gradient(160deg, #8fc157 0%, #4f8a1e 100%); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+html[data-skin="grad"][data-ui][data-theme="light"] .day.today .day-name { color: rgba(255, 255, 255, 0.9) !important; }
+html[data-skin="grad"][data-theme="light"] .day.today .dot.on { background: #fff; }
+html[data-skin="grad"][data-theme="light"] .day.sel:not(.today) { box-shadow: inset 0 0 0 2px #6da53a; }
+html[data-skin="grad"][data-theme="light"] .day.today.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #6da53a; }
+
+/* Верх екрана (годинник, рядок стану): вміст, що прокручується, розмивається під ним, як в iOS */
+html[data-skin="grad"]::before {
+  content: ""; position: fixed; left: 0; right: 0; top: 0; z-index: 9999; pointer-events: none;
+  height: calc(env(safe-area-inset-top) + 6px);
+  background: color-mix(in srgb, var(--m-surface, var(--bg, #000)) 60%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+  transform: translateZ(0);
+}
+html[data-skin="grad"][data-tab-root] .topbar .back { display: none; }
+
+/* Світла тема: плитки — світло-салатові, а градієнт у них білий */
+html[data-skin="grad"][data-theme="light"] .tile { background: #dcebc6; }
+html[data-skin="grad"][data-theme="light"] .tile::before { background: radial-gradient(95% 115% at 0% 0%, #fff 0%, rgba(255, 255, 255, 0) 75%); opacity: 0.9; }
+html[data-skin="grad"][data-theme="light"] .tile:has(.tile-icon[style*="--sc"])::before { background: radial-gradient(95% 115% at 0% 0%, #fff 0%, rgba(255, 255, 255, 0) 75%); }
+html[data-skin="grad"][data-theme="light"] .tile:active { background: #cfe2b4; }
+html[data-skin="grad"][data-theme="light"] .list-item { background: #dcebc6; }
+html[data-skin="grad"][data-theme="light"] .list-item::before { background: linear-gradient(100deg, #fff 0%, rgba(255, 255, 255, 0) 70%); opacity: 0.95; }
+html[data-skin="grad"][data-theme="light"] .list-item:active { background: #cfe2b4; }
+
+/* ===== Світла тема: без градієнтів, лише новий стиль (плоскі кольори) ===== */
+html[data-skin="grad"][data-theme="light"] .page { background: none; }
+html[data-skin="grad"][data-theme="light"] .tile::before, html[data-skin="grad"][data-theme="light"] .list-item::before { display: none; }
+html[data-skin="grad"][data-theme="light"] .day { background: #e9f1dd; box-shadow: none; }
+html[data-skin="grad"][data-ui][data-theme="light"] .day.today { background: #6da53a; box-shadow: none; }
+html[data-skin="grad"][data-theme="light"]::before { display: none; }
+/* Світла тема: плитки й рядки білі */
+html[data-skin="grad"][data-theme="light"] .tile, html[data-skin="grad"][data-theme="light"] .list-item { background: #fff; }
+html[data-skin="grad"][data-theme="light"] .tile:active, html[data-skin="grad"][data-theme="light"] .list-item:active { background: #ecefe6; }
+
+/* Темна тема: активний день — яскравий верх, до половини темнішає донизу (варіант A) */
+html[data-skin="grad"][data-ui][data-theme="dark"] .day.today { background: linear-gradient(180deg, #c6e49c 0%, #a9cf78 45%, #4d6330 100%); color: #16200b; }
+html[data-skin="grad"][data-ui][data-theme="dark"] .day.today .day-name { color: #16200b !important; }
+
+/* Темна тема: картка «Мій розклад» — градієнт знизу вгору (нижня половина) */
+html[data-skin="grad"][data-theme="dark"] .card.widget { position: relative; overflow: hidden; isolation: isolate; }
+html[data-skin="grad"][data-theme="dark"] .card.widget::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; z-index: -1; pointer-events: none;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--g-a) 22%, transparent) 0%, transparent 100%);
+}
+
+/* Світла тема: дуже м'який сірий градієнт — у плитках і рядках з правого нижнього кута, у картці «Мій розклад» знизу вгору */
+html[data-skin="grad"][data-theme="light"] .tile::before, html[data-skin="grad"][data-theme="light"] .list-item::before {
+  display: block; background: radial-gradient(95% 115% at 100% 100%, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0) 75%); opacity: 1;
+}
+html[data-skin="grad"][data-theme="light"] .tile:has(.tile-icon[style*="--sc"])::before { background: radial-gradient(95% 115% at 100% 100%, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0) 75%); }
+html[data-skin="grad"][data-theme="light"] .card.widget { position: relative; overflow: hidden; isolation: isolate; }
+html[data-skin="grad"][data-theme="light"] .card.widget::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; z-index: -1; pointer-events: none;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0%, rgba(0, 0, 0, 0) 100%);
+}
+
+/* Вправи: у рядках списку темний градієнт справа; навколо відео на сторінці вправи — темний градієнт знизу вгору */
+html[data-skin="grad"] .list-item:has(.ex-thumb)::before,
+html[data-skin="grad"][data-theme] .list-item:has(.ex-thumb)::before {
+  display: block; opacity: 1;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 65%);
+}
+html[data-skin="grad"][data-theme="light"] .list-item:has(.ex-thumb)::before { background: linear-gradient(270deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0) 65%); }
+html[data-skin="grad"] .ex-video { border-radius: 28px; padding: 12px; background: linear-gradient(0deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 100%); }
+html[data-skin="grad"][data-theme="light"] .ex-video { background: linear-gradient(0deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0) 100%); }
+
+/* ===== Калорії / Вода: великі плитки на головній ===== */
+.home-sched { display: flex; flex-direction: column; gap: 12px; }
+.cw-card { position: relative; overflow: hidden; isolation: isolate; border-radius: 32px; padding: 18px; display: flex; flex-direction: column; gap: 12px; --cw: 188,221,143; }
+.cw-water { --cw: 120,180,255; }
+.cw-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60%; z-index: -1; pointer-events: none; background: linear-gradient(0deg, rgba(var(--cw), .22), transparent); }
+html[data-theme="light"] .cw-card { background: #fff; }
+html[data-theme="light"] .cw-card::after { height: 55%; background: linear-gradient(0deg, rgba(0,0,0,.07), transparent); }
+.cw-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cw-title { margin: 0; font-size: 22px; font-weight: 700; }
+.cw-round { width: 40px; height: 40px; border-radius: 50%; border: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.1); color: var(--text); text-decoration: none; cursor: pointer; }
+html[data-theme="light"] .cw-round { background: #eceee8; }
+.cw-num { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.cw-num b { font-size: 52px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.cw-num span { font-size: 16px; font-weight: 600; color: var(--muted); }
+.cw-hint { margin: 0; font-size: 13px; color: var(--muted); }
+.cw-levels, .cw-glasses, .cw-chips { display: flex; gap: 6px; }
+.cw-lv, .cw-gl { flex: 1; min-width: 0; height: 54px; border: 0; border-radius: 27px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.cw-lv { background: linear-gradient(180deg, #3a4030, #2a2a2d); color: #d5d8cf; }
+.cw-lv.on { background: linear-gradient(180deg, #c6e49c, #a9cf78 45%, #4d6330); color: #16200b; }
+html[data-theme="light"] .cw-lv { background: #e9f1dd; color: #4b5a37; }
+html[data-theme="light"] .cw-lv.on { background: #6da53a; color: #fff; }
+.cw-gl { background: #111; color: #a8a8ad; }
+.cw-gl.add { color: #fff; }
+.cw-gl.full { background: linear-gradient(180deg, #1d2a3b, #111); color: #8ec0ff; }
+.cw-gl:disabled { cursor: default; }
+html[data-theme="light"] .cw-gl { background: #eef0ea; color: #6a6e66; }
+html[data-theme="light"] .cw-gl.add { color: #111; }
+html[data-theme="light"] .cw-gl.full { background: #dbe9fa; color: #2c5a96; }
+.cw-empty { color: var(--muted); font-size: 14px; text-decoration: none; padding: 8px 0; }
+.cw-picker { display: flex; flex-direction: column; gap: 8px; }
+.cw-chips { flex-wrap: wrap; }
+.cw-chip { border: 0; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; background: rgba(255,255,255,.1); color: var(--text); cursor: pointer; }
+.cw-chip.on { background: #4f8fd8; color: #fff; }
+html[data-theme="light"] .cw-chip { background: #eceee8; }
+html[data-theme="light"] .cw-chip.on { background: #4f8fd8; color: #fff; }
+.cw-gl svg { overflow: visible; }
+.cw-gl .bd { fill: transparent; transition: fill .2s; }
+.cw-gl.full .bd { fill: rgba(142,192,255,.28); }
+.cw-pair { display: flex; flex-direction: column; gap: 12px; }
+@media (min-width: 720px) { .cw-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; } }
+
+/* Широкий екран: «Мій розклад» і «Тренери» — окремі плитки, градієнт у кожній, а не смугою між ними */
+@media (min-width: 720px) {
+  html[data-skin="grad"][data-theme] .card.widget::after { content: none !important; }
+  html[data-skin="grad"][data-theme] .card.widget { background: transparent !important; box-shadow: none !important; }
+  html[data-skin="grad"] .widget-page { position: relative; isolation: isolate; }
+  html[data-skin="grad"] .widget-page::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; z-index: -1; pointer-events: none; }
+  html[data-skin="grad"][data-theme="dark"] .widget-page::after { background: linear-gradient(0deg, color-mix(in srgb, var(--g-a) 22%, transparent) 0%, transparent 100%); }
+  html[data-skin="grad"][data-theme="light"] .widget-page::after { background: linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0%, rgba(0, 0, 0, 0) 100%); }
+}
+html[data-theme="light"] .cw-gl.full .bd { fill: rgba(79,143,216,.3); }
+
+/* Кнопки «редагувати» (олівець): круглі, як шестерня у плитці «Вода» */
+html[data-ui] .edit-fab, html[data-ui] .edit-inline {
+  border-radius: 50%; border: 0; box-shadow: none; background: rgba(255, 255, 255, 0.1); color: var(--text);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-ui][data-theme="light"] .edit-fab, html[data-ui][data-theme="light"] .edit-inline { background: #eceee8; }
+html[data-ui] .tiles .edit-fab { width: 38px; height: 38px; }
+html[data-ui] a.icon-btn[href*="edit="] { border-radius: 50%; border: 0; box-shadow: none; background: rgba(255, 255, 255, 0.1); }
+html[data-ui][data-theme="light"] a.icon-btn[href*="edit="] { background: #eceee8; }
+
+/* Сторінка вправи: м'який градієнт знизу екрана вгору */
+html[data-skin="grad"] .ex-page { position: relative; isolation: isolate; }
+html[data-skin="grad"] .ex-page::after {
+  content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 55vh; z-index: -1; pointer-events: none;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--g-a) 38%, transparent) 0%, color-mix(in srgb, var(--g-a) 12%, transparent) 45%, transparent 100%);
+}
+html[data-skin="grad"][data-theme="light"] .ex-page::after { background: linear-gradient(0deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.03) 45%, transparent 100%); }
+
+/* Плитка «Калорії» на головній: БЖВ замість кнопок активності */
+.cw-macros { display: flex; gap: 6px; }
+.cw-mc { flex: 1; min-width: 0; height: 60px; border-radius: 30px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 8px; background: linear-gradient(180deg, #3a4030, #2a2a2d); --mc: 169,207,120; }
+.cw-mc-fat { --mc: 255,210,122; }
+.cw-mc-carbs { --mc: 142,197,255; }
+.cw-mc svg { color: rgb(var(--mc)); flex: none; }
+.cw-mc-t { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; min-width: 0; }
+.cw-mc-t b { font-size: 17px; font-weight: 800; white-space: nowrap; }
+.cw-mc-t b i { font-style: normal; font-size: 12px; font-weight: 600; opacity: .7; }
+.cw-mc-t small { font-size: 11px; font-weight: 600; color: var(--muted); }
+html[data-theme="light"] .cw-mc { background: #e9f1dd; }
+html[data-theme="light"] .cw-mc svg { color: color-mix(in srgb, rgb(var(--mc)) 55%, #000); }
+a.cw-hint { text-decoration: none; }
+
+/* ---- Градієнтні зелені кнопки (темна: світло-салатова, світла: насичена) і шторки з сяйвом знизу ---- */
+html[data-skin="grad"][data-theme][data-ui] :is(.btn-primary, .update-btn, .tour-next) {
+  background: linear-gradient(135deg, #cfe8a0 0%, #8fbf6a 100%);
+  color: #1b2614;
+  box-shadow: 0 6px 18px rgba(143, 191, 106, 0.35);
+}
+html[data-skin="grad"][data-theme="light"][data-ui] :is(.btn-primary, .update-btn, .tour-next) {
+  background: linear-gradient(135deg, #9fcb6b 0%, #6fa84a 100%);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(111, 168, 74, 0.35);
+}
+html[data-skin="grad"][data-theme][data-ui] :is(.btn-primary, .update-btn):disabled { box-shadow: none; }
+html[data-skin="grad"][data-theme] .sheet {
+  background: linear-gradient(180deg, var(--card) 0%, var(--card) 52%, color-mix(in srgb, #8fbf6a 26%, var(--card)) 100%);
+}
+html[data-skin="grad"][data-theme="light"] .sheet {
+  background: linear-gradient(180deg, var(--card) 0%, var(--card) 52%, color-mix(in srgb, #9fcb6b 34%, var(--card)) 100%);
+}
+/* вибрані «кнопки-перемикачі» теж у градієнті (без важкої тіні) */
+html[data-skin="grad"][data-theme][data-ui] :is(.chip.active, .chip-sub.active, .gender-btn.active, .lang-btn.active, .admin-btn.armed, .cw-chip.on) {
+  background: linear-gradient(135deg, #cfe8a0 0%, #8fbf6a 100%);
+  color: #1b2614;
+}
+html[data-skin="grad"][data-theme="light"][data-ui] :is(.chip.active, .chip-sub.active, .gender-btn.active, .lang-btn.active, .admin-btn.armed, .cw-chip.on) {
+  background: linear-gradient(135deg, #9fcb6b 0%, #6fa84a 100%);
+  color: #fff;
+}
+/* круглі й квадратні зелені значки (іконка анкети, аватар, кнопка відео) */
+html[data-skin="grad"][data-theme][data-ui] :is(.ob-icon, .avatar, .yt-play) { background: linear-gradient(135deg, #cfe8a0 0%, #8fbf6a 100%); color: #1b2614; }
+html[data-skin="grad"][data-theme="light"][data-ui] :is(.ob-icon, .avatar, .yt-play) { background: linear-gradient(135deg, #9fcb6b 0%, #6fa84a 100%); color: #fff; }
+
+/* ---- М'який пастельний стиль (еталон: кнопка «Надіслати»): плоский градієнт без тіні для кнопок, чіпів, активної вкладки, перемикача теми ---- */
+html[data-skin="grad"][data-theme] { --pp-bg: linear-gradient(135deg, #8a9b6f 0%, #62794d 100%); --pp-fg: #eef6df; }
+html[data-skin="grad"][data-theme="light"] { --pp-bg: linear-gradient(135deg, #cae2ae 0%, #b0cf9b 100%); --pp-fg: #fff; }
+html[data-skin="grad"][data-theme][data-ui] :is(.btn-primary, .update-btn, .tour-next, .chip.active, .chip-sub.active, .gender-btn.active, .lang-btn.active, .admin-btn.armed, .cw-chip.on, .theme-knob, .tab-bubble) {
+  background: var(--pp-bg); color: var(--pp-fg); box-shadow: none; opacity: 1;
+}
+html[data-skin="grad"][data-theme][data-ui] :is(.btn-primary, .update-btn, .tour-next):disabled { opacity: 0.6; }
+html[data-skin="grad"][data-theme][data-ui] .tab.active :is(.tab-ic, .tab-label) { color: var(--pp-fg); }
+html[data-skin="grad"][data-theme][data-ui="classic"] .tab.active { background: var(--pp-bg); }
