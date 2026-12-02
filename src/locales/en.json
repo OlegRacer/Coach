@@ -982,5 +982,8 @@
   "ai.err.auth": "Please sign in.",
   "ai.err.failed": "Could not recognize. Try again or enter manually.",
   "diary.macro": "Macros",
-  "ai.drinkAdd": "Add to water: {name}"
+  "ai.drinkAdd": "Add to water: {name}",
+  "ai.err.no_food_warn": "This doesn't look like food or a drink. This is a warning: the next violation turns recognition off for 1 hour.",
+  "ai.err.banned": "Recognition is temporarily off because of non-food attempts — until {time}. Add manually.",
+  "ai.err.no_food_ban": "Not food again. Recognition is off until {time}. Add manually."
 }

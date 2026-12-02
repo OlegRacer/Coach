@@ -22,6 +22,8 @@ export default function FoodSheet({ open, day, goals, onClose }) {
   const [sheetRef, drag] = useSheetDrag(open, onClose);
   const [f, setF] = useState({ name: '', kcal: '', p: '', f: '', c: '' });
   const [dk, setDk] = useState(null);
+  const [ban, setBan] = useState(() => { try { return localStorage.getItem('ai:ban') || ''; } catch { return ''; } });
+  const banned = !!ban && new Date(ban).getTime() > Date.now();
   useEffect(() => {
     if (open) {
       setF({ name: '', kcal: '', p: '', f: '', c: '' });
@@ -41,7 +43,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
     }
   };
   const recognize = async () => {
-    if (ai.busy || (!ai.text.trim() && !ai.img)) return;
+    if (banned || ai.busy || (!ai.text.trim() && !ai.img)) return;
     setAi((a) => ({ ...a, busy: true, msg: t('ai.working') }));
     const r = await analyzeFood({
       text: ai.text.trim(),
@@ -54,6 +56,17 @@ export default function FoodSheet({ open, day, goals, onClose }) {
       setDk(r.drink && DRINKS.some((d) => d.id === r.drink) ? { id: r.drink, ml: String(r.ml || 250), on: true } : null);
       setAi((a) => ({ ...a, busy: false, msg: t('ai.done') }));
     } else {
+      if (r && (r.error === 'banned' || (r.error === 'no_food' && r.until))) {
+        const time = new Date(r.until).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        try { localStorage.setItem('ai:ban', r.until); } catch { /* */ }
+        setBan(r.until);
+        setAi((a) => ({ ...a, busy: false, msg: t(r.error === 'banned' ? 'ai.err.banned' : 'ai.err.no_food_ban', { time }) }));
+        return;
+      }
+      if (r && r.error === 'no_food' && r.strike === 1) {
+        setAi((a) => ({ ...a, busy: false, msg: t('ai.err.no_food_warn') }));
+        return;
+      }
       const key = ['day_limit', 'no_food', 'not_configured', 'busy', 'too_big', 'auth'].includes(r && r.error) ? r.error : 'failed';
       setAi((a) => ({ ...a, busy: false, msg: t('ai.err.' + key, { n: r && r.limit }) }));
     }
@@ -104,8 +117,9 @@ export default function FoodSheet({ open, day, goals, onClose }) {
               <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickPhoto} />
               <button type="button" className="btn-ghost btn-small" onClick={() => fileRef.current && fileRef.current.click()}>{ai.img ? t('ai.photoChange') : t('ai.photo')}</button>
               {ai.imgUrl && <img className="ai-thumb" src={ai.imgUrl} alt="" />}
-              <button type="button" className="btn-primary btn-small ai-go" disabled={ai.busy || (!ai.text.trim() && !ai.img)} onClick={recognize}>{ai.busy ? '…' : t('ai.go')}</button>
+              <button type="button" className="btn-primary btn-small ai-go" disabled={banned || ai.busy || (!ai.text.trim() && !ai.img)} onClick={recognize}>{ai.busy ? '…' : t('ai.go')}</button>
             </div>
+            {banned && !ai.msg && <p className="muted small ai-msg" role="status">{t('ai.err.banned', { time: new Date(ban).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</p>}
             {ai.msg && <p className="muted small ai-msg" role="status">{ai.msg}</p>}
           </div>
           <input className="fd-name" type="text" placeholder={t('food.name')} value={f.name} onChange={set('name')} maxLength={60} />

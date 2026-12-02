@@ -95,6 +95,9 @@ Deno.serve(async (req) => {
   if (!text.trim() && !image) return json({ error: 'empty' }, 400);
   if (image.length > 1_400_000) return json({ error: 'too_big' }, 413);
 
+  const { data: ban } = await db.rpc('ai_ban_check', { p_user: u.user.id });
+  if (ban && ban.banned) return json({ error: 'banned', until: ban.until });
+
   const { data: take, error } = await db.rpc('ai_take', { p_user: u.user.id, p_day_limit: DAY_LIMIT, p_rpm: RPM });
   if (error || !take) return json({ error: 'failed' });
   if (!take.ok) return json(take.reason === 'day' ? { error: 'day_limit', limit: DAY_LIMIT } : { error: 'busy', retry_after: take.retry_after || 10 });
@@ -106,8 +109,9 @@ Deno.serve(async (req) => {
   }
   const d = res.data;
   if (!d.ok) {
-    await db.rpc('ai_refund', { p_user: u.user.id });
-    return json({ error: 'no_food' });
+    // «не їжа»: талон не повертаємо, рахуємо порушення (1-й — попередження, далі бани)
+    const { data: st } = await db.rpc('ai_strike', { p_user: u.user.id });
+    return json({ error: 'no_food', strike: st ? st.n : 1, until: st ? st.until : null });
   }
   return json({ ok: true, name: String(d.name || ''), kcal: d.kcal | 0, protein: d.protein | 0, fat: d.fat | 0, carbs: d.carbs | 0, drink: d.drink && d.drink !== 'none' ? String(d.drink) : '', ml: d.drink && d.drink !== 'none' ? Math.min(2000, Math.max(0, d.ml | 0)) : 0, left: take.left });
 });
