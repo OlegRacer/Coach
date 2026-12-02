@@ -31,7 +31,7 @@ function WeightChart({ data }) {
 }
 
 // Щоденник: календар місяця (вода, калорії, вага), деталі дня з балансом БЖВ і графік ваги.
-export default function Diary() {
+export function DiaryBody() {
   const { t, locale } = useI18n();
   const { user, details } = useAuth();
   useDiaryTick();
@@ -67,8 +67,7 @@ export default function Diary() {
   );
 
   return (
-    <main className="page diary-page">
-      <TopBar title={t('diary.title')} />
+    <>
       <section className="card stack">
         <div className="dy-head">
           <button type="button" className="cw-round" aria-label="‹" onClick={() => shift(-1)}><Icon name="back" size={20} /></button>
@@ -138,6 +137,16 @@ export default function Diary() {
       </section>
       <WeightSheet open={wOpen} onClose={() => setWOpen(false)} />
       <FoodSheet open={fOpen} day={sel} goals={goals} onClose={() => setFOpen(false)} />
+    </>
+  );
+}
+
+export default function Diary() {
+  const { t } = useI18n();
+  return (
+    <main className="page diary-page">
+      <TopBar title={t('diary.title')} />
+      <DiaryBody />
     </main>
   );
 }

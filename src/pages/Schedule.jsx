@@ -9,6 +9,7 @@ import { SessionList } from '../components/ScheduleParts.jsx';
 import SwipePager from '../components/SwipePager.jsx';
 import { iso, monthGrid, slotsOn, useSchedule } from '../lib/schedule.js';
 import { useI18n } from '../i18n/index.jsx';
+import { DiaryBody } from './Diary.jsx';
 
 // Широкий екран або телефон набік: дві плитки, як віджет на головній
 function useWide() {
@@ -38,8 +39,13 @@ export default function Schedule() {
   const [who, setWho] = useState('mine');
   const [day, setDay] = useState(now);
 
-  const tabs = ['mine', ...trainers.map((x) => x.id)];
+  const tabs = ['mine', 'bzhv', ...trainers.map((x) => x.id)];
   const ti = tabs.indexOf(who);
+  useEffect(() => {
+    const el = document.documentElement;
+    if (who === 'bzhv') el.dataset.schedView = 'bzhv'; else delete el.dataset.schedView;
+    return () => { delete el.dataset.schedView; };
+  }, [who]);
   const listOf = (k) => (k === 'mine' ? mine : slots.filter((x) => x.trainer_id === k));
   const wide = useWide();
   const [trainerId, setTrainerId] = useState(null);
@@ -118,9 +124,9 @@ export default function Schedule() {
             <button type="button" className={'chip' + (who === 'mine' ? ' active' : '')} onClick={() => setWho('mine')}>
               {t('home.schedule')}
             </button>
-            <Link to="/diary" className="chip diary-chip">
+            <button type="button" className={'chip' + (who === 'bzhv' ? ' active' : '')} onClick={() => setWho('bzhv')}>
               {t('diary.macro')}
-            </Link>
+            </button>
             {trainers.map((x) => (
               <button key={x.id} type="button" className={'chip' + (who === x.id ? ' active' : '')} onClick={() => setWho(x.id)}>
                 {x.name}
@@ -133,6 +139,7 @@ export default function Schedule() {
             onIndex={(i) => setWho(tabs[i])}
             renderPanel={(i) => {
               const k = tabs[i];
+              if (k === 'bzhv') return <DiaryBody />;
               const list = listOf(k);
               return (
                 <>
