@@ -679,3 +679,7 @@ html[data-theme="light"] .diary-pill { background: rgba(0,0,0,.07); }
 .pa-class .studio-row { display: flex; align-items: center; gap: 10px; }
 .pa-class .studio-cls { flex: 1; min-width: 0; }
 .pa-class .studio-del { width: auto; flex: none; padding: 6px 14px; }
+.macro-food-row .macro-food-name { flex: 1 1 auto; min-width: 0; }
+.macro-food-row .drink-row-r { flex: none; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.macro-food-row .drink-row-r b { min-width: 92px; text-align: right; white-space: nowrap; }
+.macro-food-row .drink-del { flex: none; width: 30px; height: 30px; min-width: 30px; padding: 0; }
