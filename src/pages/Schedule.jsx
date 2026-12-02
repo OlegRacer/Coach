@@ -65,32 +65,32 @@ export default function Schedule() {
   // місяць-календар для певного списку занять (крапки під днями)
   const calendar = (list) => (
     <>
-      <div className="row between">
-        <button type="button" className="icon-btn small-btn" onClick={() => move(-1)} aria-label={t('sched.prevMonth')}>
+      <div className="dy-head">
+        <button type="button" className="cw-round" onClick={() => move(-1)} aria-label={t('sched.prevMonth')}>
           <Icon name="back" size={20} />
         </button>
-        <h2 className="h2 month-label">{label}</h2>
-        <button type="button" className="icon-btn small-btn" onClick={() => move(1)} aria-label={t('sched.nextMonth')}>
+        <h2 className="h2 dy-month">{label}</h2>
+        <button type="button" className="cw-round" onClick={() => move(1)} aria-label={t('sched.nextMonth')}>
           <Icon name="chevron" size={20} />
         </button>
       </div>
-      <div className="month-head" aria-hidden="true">
+      <div className="dy-grid" aria-hidden="true">
         {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-          <span key={n}>{t(`day.short.${n}`)}</span>
+          <span key={n} className="dy-wd">{t(`day.short.${n}`)}</span>
         ))}
       </div>
-      <div className="month">
+      <div className="dy-grid">
         {cells.map((d, i) =>
           d ? (
             <button
               key={i}
               type="button"
-              className={'mday' + (iso(d) === todayKey ? ' today' : '') + (iso(d) === iso(day) ? ' sel' : '')}
+              className={'dy-day' + (iso(d) === todayKey ? ' today' : '') + (iso(d) === iso(day) ? ' sel' : '')}
               aria-pressed={iso(d) === iso(day)}
               onClick={() => setDay(d)}
             >
-              <span>{d.getDate()}</span>
-              <span className={'dot' + (slotsOn(list, d).length ? ' on' : '')} />
+              <b>{d.getDate()}</b>
+              <span className="dy-bars"><i className="dy-s" style={{ opacity: slotsOn(list, d).length ? 1 : 0.15 }} /></span>
             </button>
           ) : (
             <span key={i} />

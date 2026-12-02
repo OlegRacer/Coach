@@ -660,3 +660,6 @@ html[data-theme="light"] .diary-pill { background: rgba(0,0,0,.07); }
 .ai-drink-ml input { width: 76px; text-align: right; }
 .ai-drink small { flex-basis: 100%; }
 .ai-drink-ml input { border: 0; border-radius: 12px; background: rgba(127, 127, 127, 0.2); color: inherit; padding: 8px 10px; font: inherit; font-weight: 700; }
+.dy-s { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--g-a, #bcdd8f); align-self: center; }
+.sched-cal .dy-grid, .sched-tile-cal .dy-grid { margin-top: 8px; }
+.sched-cal .dy-grid + .dy-grid, .sched-tile-cal .dy-grid + .dy-grid { margin-top: 6px; }
