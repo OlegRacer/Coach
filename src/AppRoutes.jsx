@@ -31,6 +31,7 @@ const ContentAdmin = lazy(() => import('./admin/ContentAdmin.jsx'));
 const SectionEditor = lazy(() => import('./admin/SectionEditor.jsx'));
 const ExerciseEditor = lazy(() => import('./admin/ExerciseEditor.jsx'));
 const EquipmentAdmin = lazy(() => import('./admin/EquipmentAdmin.jsx'));
+const PartnersAdmin = lazy(() => import('./admin/PartnersAdmin.jsx'));
 const FeedbackAdmin = lazy(() => import('./admin/FeedbackAdmin.jsx'));
 
 // Маршрути, спільні для класичного й нового інтерфейсу. extra: додаткові <Route> (наприклад, /profile у новому).
@@ -110,6 +111,7 @@ export default function AppRoutes({ extra = null }) {
         </AdminBoundary>
       }
     />
+    <Route path="/admin/partners" element={<AdminBoundary><PartnersAdmin /></AdminBoundary>} />
     <Route path="/chat" element={<Chat />} />
     <Route path="/chat/me" element={<Chat personal />} />
     <Route path="/chat/g/:gid" element={<ChatGroupPage />} />

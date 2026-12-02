@@ -14,7 +14,7 @@ import { useAuth } from '../auth/index.jsx';
 export default function ScheduleWidget({ mineOnly = false }) {
   const { t, locale } = useI18n();
   const { user } = useAuth();
-  const { trainers, studios, slots, mine, reload } = useSchedule();
+  const { trainers, studios, classes, slots, mine, reload } = useSchedule();
   const [adding, setAdding] = useState(false);
   const removeItem = async (s) => {
     await supabase.from('student_plan_items').delete().eq('id', s.pid);
@@ -135,7 +135,7 @@ export default function ScheduleWidget({ mineOnly = false }) {
             <div className="w-sessions"><p className="muted small">{t('sched.noMine')}</p></div>
           ) : (
             <div className="w-sessions">
-              <SessionList items={dayItems} trainers={trainers} onDelete={removeItem} empty={t('sched.freeDay')} />
+              <SessionList items={dayItems} trainers={trainers} studios={studios} classes={classes} onDelete={removeItem} empty={t('sched.freeDay')} />
               {!dayItems.length && nextText && <p className="small">{nextText}</p>}
             </div>
           )}
@@ -167,7 +167,7 @@ export default function ScheduleWidget({ mineOnly = false }) {
                   return (
                     <>
                       <WeekCarousel slots={list} selected={dayTr} onSelect={setDayTr} off={off} onShift={shiftWeek} />
-                      <div className="w-sessions"><SessionList items={slotsOn(list, dayTr)} trainers={trainers} studios={studios} showStudio empty={t('sched.freeDay')} /></div>
+                      <div className="w-sessions"><SessionList items={slotsOn(list, dayTr)} trainers={trainers} studios={studios} classes={classes} showStudio empty={t('sched.freeDay')} /></div>
                     </>
                   );
                 }}

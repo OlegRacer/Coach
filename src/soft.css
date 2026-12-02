@@ -663,3 +663,19 @@ html[data-theme="light"] .diary-pill { background: rgba(0,0,0,.07); }
 .dy-s { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--g-a, #bcdd8f); align-self: center; }
 .sched-cal .dy-grid, .sched-tile-cal .dy-grid { margin-top: 8px; }
 .sched-cal .dy-grid + .dy-grid, .sched-tile-cal .dy-grid + .dy-grid { margin-top: 6px; }
+.ss-body { display: flex; flex-direction: column; gap: 14px; }
+.ss-sub { margin: -8px 0 0; }
+.ss-times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ss-times > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 16px; background: rgba(127, 127, 127, 0.12); }
+.ss-times small { opacity: .65; font-size: 12px; }
+.ss-times b { font-size: 18px; font-weight: 800; }
+.ss-block { display: flex; flex-direction: column; gap: 8px; }
+.ss-eq { display: flex; flex-wrap: wrap; gap: 8px; }
+.ss-eq-item { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(127, 127, 127, 0.14); font-weight: 600; font-size: 14px; }
+.ss-studio { margin: 0; font-weight: 700; font-size: 16px; }
+.ss-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.ss-links a { text-decoration: none; }
+.pa-class { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid rgba(127, 127, 127, 0.2); }
+.pa-class .studio-row { display: flex; align-items: center; gap: 10px; }
+.pa-class .studio-cls { flex: 1; min-width: 0; }
+.pa-class .studio-del { width: auto; flex: none; padding: 6px 14px; }

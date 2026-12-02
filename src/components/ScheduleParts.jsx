@@ -7,6 +7,7 @@ import { currentWeek, weekdayOf } from '../lib/dates.js';
 import { iso, slotsOn } from '../lib/schedule.js';
 import { useI18n } from '../i18n/index.jsx';
 import { useAuth } from '../auth/index.jsx';
+import SessionSheet from './SessionSheet.jsx';
 
 // Смужка тижня: тап по дню вибирає його.
 export function WeekStrip({ slots, selected, onSelect, anchor }) {
@@ -57,25 +58,28 @@ export function WeekCarousel({ slots, selected, onSelect, off, onShift }) {
 }
 
 // Перелік занять на день
-export function SessionList({ items, trainers, studios = [], showStudio, empty, onDelete }) {
+export function SessionList({ items, trainers, studios = [], classes = [], showStudio, empty, onDelete }) {
   const { t } = useI18n();
   const { isAdmin, user } = useAuth();
   const nav = useNavigate();
   const [openRefs, setOpenRefs] = useState(() => new Set());
+  const [info, setInfo] = useState(null);
+  const hasInfo = (s) => !s.to && !s.personal && !s.challenge;
   const go = (s) => {
     if (s.refs && s.refs.length > 1) setOpenRefs((o) => { const n = new Set(o); if (n.has(s.id)) n.delete(s.id); else n.add(s.id); return n; });
-    else nav(s.to);
+    else if (s.to) nav(s.to);
+    else setInfo(s);
   };
   if (!items.length) return <p className="muted small">{empty || t('sched.noSessions')}</p>;
   const name = (id) => (trainers.find((x) => x.id === id) || {}).name;
   return (
     <div className="stack" style={{ gap: 10 }}>
       {items.map((s) => (
-        <div key={s.id} className={'session' + (s.moved ? ' is-moved' : '') + (s.challenge ? ' is-chal' : '') + (s.challenge && s.done ? ' is-done' : '') + (s.to ? ' is-link' : '')}
-          onClick={s.to ? (e) => { if (!e.target.closest('a, button')) go(s); } : undefined}
-          onKeyDown={s.to ? (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) go(s); } : undefined}
-          role={s.to ? 'link' : undefined}
-          tabIndex={s.to ? 0 : undefined}
+        <div key={s.id} className={'session' + (s.moved ? ' is-moved' : '') + (s.challenge ? ' is-chal' : '') + (s.challenge && s.done ? ' is-done' : '') + (s.to || hasInfo(s) ? ' is-link' : '')}
+          onClick={s.to || hasInfo(s) ? (e) => { if (!e.target.closest('a, button')) go(s); } : undefined}
+          onKeyDown={s.to || hasInfo(s) ? (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) go(s); } : undefined}
+          role={s.to ? 'link' : hasInfo(s) ? 'button' : undefined}
+          tabIndex={s.to || hasInfo(s) ? 0 : undefined}
         >
           <div className="session-time">
             {s.personal ? (
@@ -114,6 +118,7 @@ export function SessionList({ items, trainers, studios = [], showStudio, empty, 
           )}
         </div>
       ))}
+      <SessionSheet s={info} trainers={trainers} studios={studios} classes={classes} onClose={() => setInfo(null)} />
     </div>
   );
 }

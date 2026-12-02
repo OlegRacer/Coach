@@ -105,6 +105,7 @@ export function useSchedule() {
   const [trainers, setTrainers] = useState(() => read(KEY + ':t', []));
   const [slots, setSlots] = useState(() => read(KEY + ':s', []));
   const [studios, setStudios] = useState(() => read(KEY + ':g', []));
+  const [classes, setClasses] = useState(() => read(KEY + ':k', []));
   const [mineIds, setMineIds] = useState(() => (uid ? read(`${KEY}:m:${uid}`, []) : []));
   const [myStudios, setMyStudios] = useState([]);
   const [myClasses, setMyClasses] = useState([]);
@@ -129,10 +130,17 @@ export function useSchedule() {
       const s = (sl.data || []).map((x) => norm(x, byId[x.id]));
       setTrainers(tr.data || []);
       setSlots(s);
-      const st = await supabase.from('studios').select('id,name');
+      let st = await supabase.from('studios').select('id,name,url,address');
+      if (st.error) st = await supabase.from('studios').select('id,name');
       if (!st.error) {
         setStudios(st.data || []);
         write(KEY + ':g', st.data || []);
+      }
+      let ks = await supabase.from('studio_classes').select('id,studio_id,name,equipment');
+      if (ks.error) ks = await supabase.from('studio_classes').select('id,studio_id,name');
+      if (!ks.error) {
+        setClasses(ks.data || []);
+        write(KEY + ':k', ks.data || []);
       }
       write(KEY + ':t', tr.data || []);
       write(KEY + ':s', s);
@@ -233,5 +241,5 @@ export function useSchedule() {
     return out;
   }, [chal, L, content]);
   const mine = [...assigned, ...personal, ...chalItems];
-  return { trainers, studios, slots, mine, loaded, reload: load };
+  return { trainers, studios, classes, slots, mine, loaded, reload: load };
 }
