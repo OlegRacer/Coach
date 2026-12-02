@@ -218,3 +218,34 @@ html[data-skin="grad"][data-theme="light"] .ex-page::after { background: linear-
 html[data-theme="light"] .cw-mc { background: #e9f1dd; }
 html[data-theme="light"] .cw-mc svg { color: color-mix(in srgb, rgb(var(--mc)) 55%, #000); }
 a.cw-hint { text-decoration: none; }
+
+/* ---- Градієнтні зелені кнопки (темна: світло-салатова, світла: насичена) і шторки з сяйвом знизу ---- */
+html[data-skin="grad"][data-theme][data-ui] :is(.btn-primary, .update-btn, .tour-next) {
+  background: linear-gradient(135deg, #cfe8a0 0%, #8fbf6a 100%);
+  color: #1b2614;
+  box-shadow: 0 6px 18px rgba(143, 191, 106, 0.35);
+}
+html[data-skin="grad"][data-theme="light"][data-ui] :is(.btn-primary, .update-btn, .tour-next) {
+  background: linear-gradient(135deg, #9fcb6b 0%, #6fa84a 100%);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(111, 168, 74, 0.35);
+}
+html[data-skin="grad"][data-theme][data-ui] :is(.btn-primary, .update-btn):disabled { box-shadow: none; }
+html[data-skin="grad"][data-theme] .sheet {
+  background: linear-gradient(180deg, var(--card) 0%, var(--card) 52%, color-mix(in srgb, #8fbf6a 26%, var(--card)) 100%);
+}
+html[data-skin="grad"][data-theme="light"] .sheet {
+  background: linear-gradient(180deg, var(--card) 0%, var(--card) 52%, color-mix(in srgb, #9fcb6b 34%, var(--card)) 100%);
+}
+/* вибрані «кнопки-перемикачі» теж у градієнті (без важкої тіні) */
+html[data-skin="grad"][data-theme][data-ui] :is(.chip.active, .chip-sub.active, .gender-btn.active, .lang-btn.active, .admin-btn.armed, .cw-chip.on) {
+  background: linear-gradient(135deg, #cfe8a0 0%, #8fbf6a 100%);
+  color: #1b2614;
+}
+html[data-skin="grad"][data-theme="light"][data-ui] :is(.chip.active, .chip-sub.active, .gender-btn.active, .lang-btn.active, .admin-btn.armed, .cw-chip.on) {
+  background: linear-gradient(135deg, #9fcb6b 0%, #6fa84a 100%);
+  color: #fff;
+}
+/* круглі й квадратні зелені значки (іконка анкети, аватар, кнопка відео) */
+html[data-skin="grad"][data-theme][data-ui] :is(.ob-icon, .avatar, .yt-play) { background: linear-gradient(135deg, #cfe8a0 0%, #8fbf6a 100%); color: #1b2614; }
+html[data-skin="grad"][data-theme="light"][data-ui] :is(.ob-icon, .avatar, .yt-play) { background: linear-gradient(135deg, #9fcb6b 0%, #6fa84a 100%); color: #fff; }
