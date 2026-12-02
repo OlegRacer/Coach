@@ -981,5 +981,6 @@
   "ai.err.too_big": "Photo is too large. Try another.",
   "ai.err.auth": "Please sign in.",
   "ai.err.failed": "Could not recognize. Try again or enter manually.",
-  "diary.macro": "Macros"
+  "diary.macro": "Macros",
+  "ai.drinkAdd": "Add to water: {name}"
 }

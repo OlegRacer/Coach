@@ -1,6 +1,6 @@
 // Edge Function «ai-food»: розпізнає їжу за текстом і/або фото через Gemini та повертає ккал і БЖВ.
 // Ключ Gemini лежить ТІЛЬКИ тут, у Secrets (Supabase -> Edge Functions -> Secrets), у телефон не потрапляє.
-// Налаштування: Verify JWT = увімкнено (за замовчуванням); секрет GEMINI_API_KEY;
+// Налаштування: Verify JWT = ВИМКНЕНО (як у push і line-login; вхід користувача функція перевіряє сама нижче); секрет GEMINI_API_KEY;
 // необов'язково: GEMINI_MODEL (за замовчуванням gemini-flash-lite-latest), AI_DAILY_LIMIT (10), AI_RPM (12).
 // Потрібен SQL supabase-ai.sql (ліміти).
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -25,7 +25,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const SYSTEM = `Ти — дієтолог. За описом і/або фото страви оціни калорійність і БЖВ усієї порції, яку з'їла людина.
 Якщо вказано вагу чи кількість — використай її; якщо ні — візьми типову порцію. Відповідай ТІЛЬКИ JSON.
 Поле "name" — коротка назва страви мовою користувача. Якщо на вході немає їжі — поверни "ok": false.
-Значення цілі: kcal, protein, fat, carbs (грами).`;
+Значення цілі: kcal, protein, fat, carbs (грами).
+Якщо це напій — у "drink" вкажи тип (water, tea, coffee, juice, milk, soda, isotonic, beer, wine; інше — найближчий тип) і в "ml" — об'єм у мілілітрах (якщо не вказано — типовий: чашка 250, склянка 250, банка 330, пляшка 500). Для їжі "drink":"none", "ml":0. Чиста вода має kcal 0.`;
 
 const SCHEMA = {
   type: 'OBJECT',
@@ -35,9 +36,11 @@ const SCHEMA = {
     kcal: { type: 'INTEGER' },
     protein: { type: 'INTEGER' },
     fat: { type: 'INTEGER' },
-    carbs: { type: 'INTEGER' }
+    carbs: { type: 'INTEGER' },
+    drink: { type: 'STRING', enum: ['none', 'water', 'tea', 'coffee', 'juice', 'milk', 'soda', 'isotonic', 'beer', 'wine'] },
+    ml: { type: 'INTEGER' }
   },
-  required: ['ok', 'name', 'kcal', 'protein', 'fat', 'carbs']
+  required: ['ok', 'name', 'kcal', 'protein', 'fat', 'carbs', 'drink', 'ml']
 };
 
 async function gemini(text: string, image: string, mime: string, lang: string) {
@@ -106,5 +109,5 @@ Deno.serve(async (req) => {
     await db.rpc('ai_refund', { p_user: u.user.id });
     return json({ error: 'no_food' });
   }
-  return json({ ok: true, name: String(d.name || ''), kcal: d.kcal | 0, protein: d.protein | 0, fat: d.fat | 0, carbs: d.carbs | 0, left: take.left });
+  return json({ ok: true, name: String(d.name || ''), kcal: d.kcal | 0, protein: d.protein | 0, fat: d.fat | 0, carbs: d.carbs | 0, drink: d.drink && d.drink !== 'none' ? String(d.drink) : '', ml: d.drink && d.drink !== 'none' ? Math.min(2000, Math.max(0, d.ml | 0)) : 0, left: take.left });
 });

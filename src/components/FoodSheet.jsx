@@ -4,7 +4,8 @@ import { useI18n } from '../i18n/index.jsx';
 import useScrollLock from '../lib/useScrollLock.js';
 import useSheetDrag from '../lib/useSheetDrag.js';
 import { analyzeFood, shrinkPhoto } from '../lib/ai.js';
-import { addFood, removeFood, getDay, foodTotals, useDiaryTick } from '../lib/diary.js';
+import { DRINKS } from '../lib/waterPlan.js';
+import { addWater, addFood, removeFood, getDay, foodTotals, useDiaryTick } from '../lib/diary.js';
 
 const n0 = (v) => {
   const n = parseFloat(String(v).replace(',', '.'));
@@ -20,10 +21,12 @@ export default function FoodSheet({ open, day, goals, onClose }) {
   useScrollLock(open);
   const [sheetRef, drag] = useSheetDrag(open, onClose);
   const [f, setF] = useState({ name: '', kcal: '', p: '', f: '', c: '' });
+  const [dk, setDk] = useState(null);
   useEffect(() => {
     if (open) {
       setF({ name: '', kcal: '', p: '', f: '', c: '' });
       setAi({ text: '', img: '', imgUrl: '', busy: false, msg: '' });
+      setDk(null);
     }
   }, [open]);
   const pickPhoto = async (e) => {
@@ -48,6 +51,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
     });
     if (r && r.ok) {
       setF({ name: r.name || ai.text.trim().slice(0, 60), kcal: String(r.kcal), p: String(r.protein), f: String(r.fat), c: String(r.carbs) });
+      setDk(r.drink && DRINKS.some((d) => d.id === r.drink) ? { id: r.drink, ml: String(r.ml || 250), on: true } : null);
       setAi((a) => ({ ...a, busy: false, msg: t('ai.done') }));
     } else {
       const key = ['day_limit', 'no_food', 'not_configured', 'busy', 'too_big', 'auth'].includes(r && r.error) ? r.error : 'failed';
@@ -63,10 +67,14 @@ export default function FoodSheet({ open, day, goals, onClose }) {
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
   const auto = Math.round(4 * n0(f.p) + 9 * n0(f.f) + 4 * n0(f.c));
   const kcal = n0(f.kcal) || auto;
+  const dmeta = dk && DRINKS.find((d) => d.id === dk.id);
+  const dml = dk && dk.on ? Math.round(n0(dk.ml)) : 0;
   const add = () => {
-    if (!kcal) return;
-    addFood({ day, name: f.name.trim(), kcal, p: n0(f.p), f: n0(f.f), c: n0(f.c) });
+    if (!kcal && !dml) return;
+    if (kcal) addFood({ day, name: f.name.trim(), kcal, p: n0(f.p), f: n0(f.f), c: n0(f.c) });
+    if (dml && dmeta) addWater({ day, drink: dmeta.id, raw_ml: dml, ml: Math.round(dml * dmeta.k) });
     setF({ name: '', kcal: '', p: '', f: '', c: '' });
+    setDk(null);
   };
   const tot = foodTotals(day);
   const list = getDay(day).f.slice().reverse();
@@ -107,7 +115,20 @@ export default function FoodSheet({ open, day, goals, onClose }) {
             <label><span>{t('cal.macro.fat')}</span><input type="number" inputMode="decimal" min="0" placeholder="0" value={f.f} onChange={set('f')} /></label>
             <label><span>{t('cal.macro.carbs')}</span><input type="number" inputMode="decimal" min="0" placeholder="0" value={f.c} onChange={set('c')} /></label>
           </div>
-          <button type="button" className="btn-primary fd-add" disabled={!kcal} onClick={add}>{t('food.addBtn')}</button>
+          {dk && dmeta && (
+            <div className="ai-drink">
+              <label className="ai-drink-on">
+                <input type="checkbox" checked={dk.on} onChange={(e) => setDk((x) => ({ ...x, on: e.target.checked }))} />
+                <span>{t('ai.drinkAdd', { name: t('drink.' + dk.id) })}</span>
+              </label>
+              <label className="ai-drink-ml">
+                <input type="number" inputMode="numeric" min="0" max="2000" value={dk.ml} onChange={(e) => setDk((x) => ({ ...x, ml: e.target.value }))} disabled={!dk.on} />
+                <span>{t('water.ml')}</span>
+              </label>
+              {dk.on && dml > 0 && <small className="muted">{dmeta.k < 0 ? '−' : '+'}{Math.abs(Math.round(dml * dmeta.k))} {t('water.ml')}</small>}
+            </div>
+          )}
+          <button type="button" className="btn-primary fd-add" disabled={!kcal && !dml} onClick={add}>{t('food.addBtn')}</button>
           {list.length > 0 && (
             <>
               <h3 className="h3 drink-today">{t('food.today')}</h3>

@@ -654,3 +654,9 @@ html.sheet-lock .sheet { bottom: var(--kb, 0px); max-height: min(85vh, calc(var(
 .diary-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; text-decoration: none; color: inherit; background: rgba(255,255,255,.1); }
 html[data-theme="light"] .diary-pill { background: rgba(0,0,0,.07); }
 .chip.diary-chip { text-decoration: none; display: inline-flex; align-items: center; }
+.ai-drink { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-radius: 16px; background: rgba(127, 127, 127, 0.12); }
+.ai-drink-on { display: flex; align-items: center; gap: 8px; font-weight: 600; flex: 1 1 auto; }
+.ai-drink-ml { display: flex; align-items: center; gap: 6px; }
+.ai-drink-ml input { width: 76px; text-align: right; }
+.ai-drink small { flex-basis: 100%; }
+.ai-drink-ml input { border: 0; border-radius: 12px; background: rgba(127, 127, 127, 0.2); color: inherit; padding: 8px 10px; font: inherit; font-weight: 700; }
