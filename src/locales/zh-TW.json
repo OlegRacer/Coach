@@ -1017,5 +1017,7 @@
   "dish.remove": "移除已儲存餐點",
   "dish.save": "儲存到我的餐點",
   "dish.update": "更新我的餐點",
-  "dish.saved": "已儲存"
+  "dish.saved": "已儲存",
+  "packs.title": "我的方案",
+  "packs.empty": "此方案沒有章節或動作。"
 }

@@ -7,6 +7,7 @@ import ScheduleWidget from '../components/ScheduleWidget.jsx';
 import CaloriesWidget from '../components/CaloriesWidget.jsx';
 import PushReminder from '../components/PushReminder.jsx';
 import WeightPrompt from '../components/WeightPrompt.jsx';
+import PackagesBlock from '../components/PackagesBlock.jsx';
 import WaterWidget from '../components/WaterWidget.jsx';
 import useOnline from '../lib/useOnline.js';
 import { useAuth } from '../auth/index.jsx';
@@ -189,6 +190,7 @@ export default function NextHome() {
       )}
       <PushReminder />
       <WeightPrompt />
+      <PackagesBlock />
       <div ref={gridRef} className="tiles nh-grid" onPointerDown={(e) => (editing ? startDrag(e) : down(e))} onPointerMove={(e) => (editing ? onDrag(e) : moveCheck(e))} onPointerUp={() => (editing ? endDrag() : cancel())} onPointerCancel={() => (editing ? endDrag() : cancel())} onContextMenu={(e) => e.preventDefault()}>
         {shown.map((id) =>
           id === 'schedule' || id === 'schedule:mine' ? (

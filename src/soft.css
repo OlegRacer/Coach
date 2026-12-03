@@ -701,3 +701,12 @@ button.set-row.link-row { padding: 0; margin: 0; font: inherit; text-align: left
 .dish-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; background: transparent; border: 0; padding: 0; color: inherit; font: inherit; }
 .dish-main b { flex: none; white-space: nowrap; }
 .dish-save { align-self: flex-start; }
+.pack-card { padding: 0; overflow: hidden; }
+.pack-card summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; cursor: pointer; }
+.pack-card summary::-webkit-details-marker { display: none; }
+.pack-card summary::after { content: '▾'; opacity: .6; transition: transform .2s; }
+.pack-card[open] summary::after { transform: rotate(180deg); }
+.pack-title { display: flex; flex-direction: column; gap: 2px; font-weight: 700; font-size: 16px; flex: 1; min-width: 0; }
+.pack-title small { font-weight: 500; font-size: 13px; }
+.pack-list { display: flex; flex-direction: column; padding: 0 8px 10px; }
+.pack-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 10px; border-top: 1px solid rgba(127, 127, 127, .18); text-decoration: none; color: inherit; font-weight: 600; }

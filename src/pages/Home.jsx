@@ -12,6 +12,7 @@ import ScheduleWidget from '../components/ScheduleWidget.jsx';
 import CaloriesWidget from '../components/CaloriesWidget.jsx';
 import PushReminder from '../components/PushReminder.jsx';
 import WeightPrompt from '../components/WeightPrompt.jsx';
+import PackagesBlock from '../components/PackagesBlock.jsx';
 import WaterWidget from '../components/WaterWidget.jsx';
 import { useContent, useL } from '../lib/content.jsx';
 import SectionTile from '../components/SectionIcon.jsx';
@@ -75,6 +76,7 @@ export default function Home() {
 
       <PushReminder />
       <WeightPrompt />
+      <PackagesBlock />
 
       <div className="home-grid">
       {!(ui === 'next' && widgets.isHidden('schedule')) && (
