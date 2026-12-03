@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import AccessPanel from './AccessPanel.jsx';
 import StudentDiary from './StudentDiary.jsx';
 import { TrainerPicker, NotePanel, StudioEditor } from './StudentExtra.jsx';
@@ -214,6 +215,7 @@ export default function Students() {
               <span className="muted small">{s.provider}{s.email ? ` · ${s.email}` : ''}</span>
             </div>
           </div>
+          <Link to={`/admin/chat/${s.id}`} className="btn-primary sd-msg"><Icon name="chat" size={18} /> {t('students.message')}</Link>
           <div className="sd-tabs" role="tablist">
             {tabs.map(([id, label]) => (
               <button type="button" role="tab" key={id} aria-selected={tab === id} className={'sd-tab' + (tab === id ? ' on' : '')} onClick={() => setTab(id)}>{label}</button>

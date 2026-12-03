@@ -1009,5 +1009,6 @@
   "coach.planOpt": "Includes student coaching",
   "coach.planOptHint": "The coach sees the student's water, macros and weight while the package is active. Can be coaching only — no sections or exercises.",
   "coach.planTag": "Coaching",
-  "ai.err.hour_limit": "Recognition limit reached ({n} per hour). Try again in {min} min or enter manually."
+  "ai.err.hour_limit": "Recognition limit reached ({n} per hour). Try again in {min} min or enter manually.",
+  "students.message": "Send message"
 }

@@ -684,3 +684,4 @@ html[data-theme="light"] .diary-pill { background: rgba(0,0,0,.07); }
 .macro-food-row .drink-row-r b { min-width: 92px; text-align: right; white-space: nowrap; }
 .macro-food-row .drink-del { flex: none; width: 30px; height: 30px; min-width: 30px; padding: 0; }
 .coach-badge { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 18px; font-weight: 700; font-size: 14px; background: color-mix(in srgb, var(--g-a, #bcdd8f) 22%, var(--card)); }
+.sd-msg { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 12px 16px; border-radius: 999px; font-weight: 700; }

@@ -1009,5 +1009,6 @@
   "coach.planOpt": "包含學員追蹤",
   "coach.planOptHint": "方案有效期間，教練可查看學員的飲水、營養素與體重。可單獨購買，不含章節與動作。",
   "coach.planTag": "學員追蹤",
-  "ai.err.hour_limit": "已達辨識上限（每小時 {n} 次）。請於 {min} 分鐘後再試，或手動輸入。"
+  "ai.err.hour_limit": "已達辨識上限（每小時 {n} 次）。請於 {min} 分鐘後再試，或手動輸入。",
+  "students.message": "傳送訊息"
 }
