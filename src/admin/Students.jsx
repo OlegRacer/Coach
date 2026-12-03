@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import AccessPanel from './AccessPanel.jsx';
+import StudentDiary from './StudentDiary.jsx';
 import { TrainerPicker, NotePanel, StudioEditor } from './StudentExtra.jsx';
 import TopBar from '../components/TopBar.jsx';
 import Icon from '../components/Icon.jsx';
@@ -41,6 +42,7 @@ export default function Students() {
   const [roleErr, setRoleErr] = useState(false);
   const [ownerErr, setOwnerErr] = useState('');
   const [tab, setTab] = useState('profile');
+  const [coach, setCoach] = useState({});
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
@@ -105,6 +107,13 @@ export default function Students() {
       supabase.removeChannel(channel);
     };
   }, [isAdmin, load]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    supabase.from('coaching_access').select('student_id,expires_at').then(({ data, error }) => {
+      if (!error) setCoach(Object.fromEntries((data || []).map((r) => [r.student_id, r.expires_at])));
+    });
+  }, [isAdmin, open]);
 
   const fmt = (iso) => (iso ? new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) : '—');
   const isNew = (iso) => Date.now() - new Date(iso).getTime() < NEW_DAYS * 86400000;
@@ -182,7 +191,8 @@ export default function Students() {
     const cal = calOf(det);
     const myStudios = studios.filter((g) => stLinks.some((l) => l.student_id === s.id && l.studio_id === g.id));
     const myClasses = classes.filter((x) => classLinks.some((l) => l.student_id === s.id && l.class_id === x.id));
-    const tabs = [['profile', t('students.tabProfile')], ['cal', t('students.tabCal')], ['manage', t('students.tabManage')]];
+    const coachOn = !!coach[s.id] && new Date(coach[s.id]) > new Date();
+    const tabs = [['profile', t('students.tabProfile')], ['cal', t('students.tabCal')], ...(coachOn ? [['coach', t('coach.tab')]] : []), ['manage', t('students.tabManage')]];
     const goalsList = (det && det.goals) || [];
     return (
       <main className="page">
@@ -281,6 +291,12 @@ export default function Students() {
             </>
           )}
 
+          {tab === 'coach' && coachOn && (
+            <>
+              <p className="muted small">{t('coach.until', { date: new Date(coach[s.id]).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) })}</p>
+              <StudentDiary studentId={s.id} />
+            </>
+          )}
           {tab === 'manage' && (
             <div className="stack">
               {armed === s.id + ':on' && <p className="small warn">{t('students.makeAdminConfirm')}</p>}

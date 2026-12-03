@@ -999,5 +999,11 @@
   "partners.add": "Нова студія",
   "partners.addBtn": "Додати студію",
   "partners.delete": "Видалити студію",
-  "partners.runSql": "запустіть supabase-partners.sql"
+  "partners.runSql": "запустіть supabase-partners.sql",
+  "coach.badge": "Тренер веде вас · до {date}",
+  "coach.tab": "Ведення",
+  "coach.until": "Ведення діє до {date}. Дані учня видно лише до цієї дати.",
+  "coach.planOpt": "Включає ведення учня",
+  "coach.planOptHint": "Тренер бачить воду, БЖВ, вагу учня, поки діє пакет. Можна лише ведення — без розділів і вправ.",
+  "coach.planTag": "Ведення учня"
 }

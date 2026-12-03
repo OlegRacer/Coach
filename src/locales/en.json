@@ -1003,5 +1003,11 @@
   "partners.add": "New studio",
   "partners.addBtn": "Add studio",
   "partners.delete": "Delete studio",
-  "partners.runSql": "run supabase-partners.sql"
+  "partners.runSql": "run supabase-partners.sql",
+  "coach.badge": "Your coach is tracking you · until {date}",
+  "coach.tab": "Coaching",
+  "coach.until": "Coaching is active until {date}. The student's data is visible only until then.",
+  "coach.planOpt": "Includes student coaching",
+  "coach.planOptHint": "The coach sees the student's water, macros and weight while the package is active. Can be coaching only — no sections or exercises.",
+  "coach.planTag": "Coaching"
 }

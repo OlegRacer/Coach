@@ -130,7 +130,7 @@ function Requests() {
   );
 }
 
-const emptyPlan = () => ({ title: {}, description: {}, sections: [], exercises: [], studios: [], classes: [], days: '30', price: '', currency: 'TWD', active: false, audience: [] });
+const emptyPlan = () => ({ title: {}, description: {}, sections: [], exercises: [], studios: [], classes: [], days: '30', price: '', currency: 'TWD', active: false, audience: [], coaching: false });
 
 function Plans() {
   const { t, locale } = useI18n();
@@ -159,10 +159,10 @@ function Plans() {
   const save = async () => {
     const days = parseInt(edit.days, 10);
     const price = parseFloat(String(edit.price).replace(',', '.'));
-    if ((!edit.sections.length && !(edit.exercises || []).length) || !(days > 0) || !(price >= 0)) return setErr(t('pay.planInvalid'));
+    if ((!edit.sections.length && !(edit.exercises || []).length && !edit.coaching) || !(days > 0) || !(price >= 0)) return setErr(t('pay.planInvalid'));
     setBusy(true);
     setErr('');
-    const row = { title: edit.title, description: edit.description, sections: edit.sections, exercises: edit.exercises || [], studios: edit.studios || [], classes: edit.classes || [], days, price, currency: (edit.currency || 'TWD').toUpperCase().slice(0, 3), active: edit.active, audience: edit.active ? edit.audience || [] : [] };
+    const row = { title: edit.title, description: edit.description, sections: edit.sections, exercises: edit.exercises || [], studios: edit.studios || [], classes: edit.classes || [], days, price, currency: (edit.currency || 'TWD').toUpperCase().slice(0, 3), active: edit.active, coaching: !!edit.coaching, audience: edit.active ? edit.audience || [] : [] };
     const q = edit.id ? supabase.from('access_plans').update(row).eq('id', edit.id) : supabase.from('access_plans').insert({ ...row, position: (plans || []).length });
     const { error } = await q;
     setBusy(false);
@@ -262,6 +262,10 @@ function Plans() {
           <label className="stack"><span className="muted small">{t('pay.planCurrency')}</span>
             <input className="field" maxLength={3} value={edit.currency} onChange={(e) => setEdit({ ...edit, currency: e.target.value.toUpperCase() })} /></label>
         </div>
+        <label className="access-row">
+          <input type="checkbox" checked={!!edit.coaching} onChange={(e) => setEdit({ ...edit, coaching: e.target.checked })} />
+          <span>{t('coach.planOpt')}<small>{t('coach.planOptHint')}</small></span>
+        </label>
         <label className="access-row">
           <input type="checkbox" checked={edit.active} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} />
           <span>{t('pay.planActive')}<small>{edit.active ? t('pay.planActiveOn') : t('pay.planActiveOff')}</small></span>

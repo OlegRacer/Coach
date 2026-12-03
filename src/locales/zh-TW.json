@@ -1003,5 +1003,11 @@
   "partners.add": "新增場地",
   "partners.addBtn": "新增場地",
   "partners.delete": "刪除場地",
-  "partners.runSql": "請執行 supabase-partners.sql"
+  "partners.runSql": "請執行 supabase-partners.sql",
+  "coach.badge": "教練正在追蹤您 · 至 {date}",
+  "coach.tab": "追蹤",
+  "coach.until": "追蹤有效至 {date}。學員資料僅在此之前可見。",
+  "coach.planOpt": "包含學員追蹤",
+  "coach.planOptHint": "方案有效期間，教練可查看學員的飲水、營養素與體重。可單獨購買，不含章節與動作。",
+  "coach.planTag": "學員追蹤"
 }

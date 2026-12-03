@@ -6,11 +6,12 @@ import FoodSheet from '../components/FoodSheet.jsx';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { goalsFor } from '../lib/goals.js';
+import { supabase } from '../lib/supabase.js';
 import { dayStr, ensureMonth, foodTotals, getDay, waterMl, weights, useDiaryTick } from '../lib/diary.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 
-function WeightChart({ data }) {
+export function WeightChart({ data }) {
   if (data.length < 2) return null;
   const W = 300;
   const H = 90;
@@ -31,6 +32,20 @@ function WeightChart({ data }) {
 }
 
 // Щоденник: календар місяця (вода, калорії, вага), деталі дня з балансом БЖВ і графік ваги.
+function CoachBadge() {
+  const { user } = useAuth();
+  const { t, locale } = useI18n();
+  const [until, setUntil] = useState('');
+  useEffect(() => {
+    if (!user) return;
+    supabase.from('coaching_access').select('expires_at').eq('student_id', user.id).maybeSingle().then(({ data }) => {
+      if (data && new Date(data.expires_at) > new Date()) setUntil(data.expires_at);
+    });
+  }, [user]);
+  if (!until) return null;
+  return <div className="coach-badge">{t('coach.badge', { date: new Date(until).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) })}</div>;
+}
+
 export function DiaryBody() {
   const { t, locale } = useI18n();
   const { user, details } = useAuth();
@@ -68,6 +83,7 @@ export function DiaryBody() {
 
   return (
     <>
+      <CoachBadge />
       <section className="card stack">
         <div className="dy-head">
           <button type="button" className="cw-round" aria-label="‹" onClick={() => shift(-1)}><Icon name="back" size={20} /></button>
