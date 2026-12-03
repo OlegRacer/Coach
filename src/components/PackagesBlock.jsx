@@ -5,15 +5,13 @@ import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useContent, useL } from '../lib/content.jsx';
 import Icon from './Icon.jsx';
+import SectionTile from './SectionIcon.jsx';
 
 const cacheKey = (id) => 'mypacks:' + id;
 
-// Куплені пакети на головному екрані: назва, термін, посилання на розділи й вправи пакета.
-export default function PackagesBlock() {
+// Активні куплені пакети учня, у яких є розділи чи вправи (пакети лише з веденням не показуємо).
+export function usePacks() {
   const { user, isAdmin } = useAuth();
-  const { t, locale } = useI18n();
-  const L = useL();
-  const { rawSections, exercise } = useContent();
   const [packs, setPacks] = useState(() => {
     try { return JSON.parse(localStorage.getItem(user ? cacheKey(user.id) : 'mypacks:-') || '[]'); } catch { return []; }
   });
@@ -34,38 +32,36 @@ export default function PackagesBlock() {
       });
   }, [user, isAdmin]);
 
-  const live = packs.filter((p) => new Date(p.expires_at).getTime() > Date.now());
-  if (isAdmin || !live.length) return null;
-  const secOf = (id) => rawSections.find((s) => s.id === id);
-  const toOf = (s) => (s.kind === 'anatomy' ? '/anatomy' : s.kind === 'calories' ? '/calories' : `/section/${s.id}`);
+  if (isAdmin) return [];
+  return packs.filter((p) => new Date(p.expires_at).getTime() > Date.now() && ((p.plan.sections || []).length + (p.plan.exercises || []).length) > 0);
+}
 
+// Плитки куплених пакетів на головному, як плитки розділів.
+export default function PackagesBlock() {
+  const { t, locale } = useI18n();
+  const L = useL();
+  const { rawSections } = useContent();
+  const live = usePacks();
+  if (!live.length) return null;
   return (
-    <section className="stack packs-block">
-      <h2 className="h2 section-title">{t('packs.title')}</h2>
+    <div className="tiles pack-tiles">
       {live.map((p) => {
-        const secs = (p.plan.sections || []).map(secOf).filter(Boolean);
-        const exs = (p.plan.exercises || []).map((id) => exercise(id)).filter(Boolean);
+        const first = (p.plan.sections || []).map((id) => rawSections.find((s) => s.id === id)).find(Boolean);
+        const n = (p.plan.sections || []).length + (p.plan.exercises || []).length;
         const until = new Date(p.expires_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
-        const n = secs.length + exs.length;
         return (
-          <details key={p.id} className="card pack-card">
-            <summary>
-              <span className="pack-title">{L(p.plan.title)}<small className="muted">{t('access.until', { date: until })}{p.plan.coaching ? ` · ${t('coach.planTag')}` : ''}</small></span>
-              <span className="pack-count muted">{n || ''}</span>
-            </summary>
-            <div className="pack-list">
-              {secs.map((s) => (
-                <Link key={s.id} to={toOf(s)} className="pack-link"><span>{L(s.title)}</span><Icon name="chevron" size={18} /></Link>
-              ))}
-              {exs.map((e) => (
-                <Link key={e.id} to={`/exercise/${e.id}`} className="pack-link"><span>{L(e.title)}</span><Icon name="chevron" size={18} /></Link>
-              ))}
-              {p.plan.coaching && <Link to="/schedule" className="pack-link"><span>{t('coach.planTag')}</span><Icon name="chevron" size={18} /></Link>}
-              {!n && !p.plan.coaching && <span className="muted small">{t('packs.empty')}</span>}
-            </div>
-          </details>
+          <div key={p.id} className="edit-wrap">
+            <Link to={`/pack/${p.id}`} className="tile">
+              <SectionTile section={{ icon: first?.icon || 'program', color: first?.color || '#9fcb6b' }} size={32} />
+              <span className="tile-text">
+                <span className="tile-title">{L(p.plan.title)}</span>
+                <span className="muted small">{t('access.until', { date: until })} · {t('packs.count', { n })}</span>
+              </span>
+              <span className="muted"><Icon name="chevron" size={22} /></span>
+            </Link>
+          </div>
         );
       })}
-    </section>
+    </div>
   );
 }

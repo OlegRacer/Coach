@@ -1019,5 +1019,6 @@
   "dish.update": "更新我的餐點",
   "dish.saved": "已儲存",
   "packs.title": "我的方案",
-  "packs.empty": "此方案沒有章節或動作。"
+  "packs.empty": "此方案沒有章節或動作。",
+  "packs.count": "{n} 項"
 }

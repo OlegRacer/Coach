@@ -76,7 +76,6 @@ export default function Home() {
 
       <PushReminder />
       <WeightPrompt />
-      <PackagesBlock />
 
       <div className="home-grid">
       {!(ui === 'next' && widgets.isHidden('schedule')) && (
@@ -97,6 +96,7 @@ export default function Home() {
           </button>
         )}
       </div>
+      <PackagesBlock />
       <div className="tiles">
         {sections.filter((x) => sorting || ui !== 'next' || !widgets.isHidden('sec:' + x.id)).map((x, i) => {
           const full = sectionOpen(x.id);

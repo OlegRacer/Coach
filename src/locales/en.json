@@ -1019,5 +1019,6 @@
   "dish.update": "Update in my dishes",
   "dish.saved": "Saved in my dishes",
   "packs.title": "My packages",
-  "packs.empty": "This package has no sections or exercises."
+  "packs.empty": "This package has no sections or exercises.",
+  "packs.count": "{n} items"
 }

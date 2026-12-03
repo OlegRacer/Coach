@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { useAuth } from './auth/index.jsx';
 import { Routes, Route } from 'react-router-dom';
 import Home from './pages/Home.jsx';
+import PackPage from './pages/PackPage.jsx';
 import AdminBoundary from './admin/AdminBoundary.jsx';
 
 
@@ -67,6 +68,7 @@ export default function AppRoutes({ extra = null }) {
     <Route path="/" element={<Home />} />
     <Route path="/schedule" element={<Schedule />} />
     <Route path="/section/:category" element={<Section />} />
+    <Route path="/pack/:id" element={<PackPage />} />
     <Route path="/exercise/:id" element={<Exercise />} />
     <Route
       path="/admin/schedule"
