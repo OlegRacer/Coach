@@ -21,7 +21,7 @@ import { posterUrl } from '../lib/poster.js';
 // Мініатюра-превʼю вправи: квадрат із центру відео (або картинки).
 // Відео стоїть на першому кадрі; тап по квадрату запускає його (не відкриваючи вправу), одночасно грає лише одне.
 let playing = null;
-function Thumb({ src, preview, crop }) {
+export function Thumb({ src, preview, crop }) {
   const ref = useRef(null);
   const [on, setOn] = useState(false);
   const [load, setLoad] = useState(false); // відео підвантажується лише після тапу
