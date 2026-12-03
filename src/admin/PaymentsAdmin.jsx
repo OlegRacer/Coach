@@ -19,6 +19,10 @@ export default function PaymentsAdmin() {
   const { ready, isAdmin } = useAuth();
   const [params] = useSearchParams();
   const [tab, setTab] = useState(['requests', 'plans', 'settings'].includes(params.get('tab')) ? params.get('tab') : 'requests');
+  const wantTab = params.get('tab');
+  useEffect(() => {
+    if (['requests', 'plans', 'settings'].includes(wantTab)) setTab(wantTab);
+  }, [wantTab, params]);
   if (!ready) return <main className="page" />;
   if (!isAdmin) return <main className="page"><TopBar title={t('pay.admin')} /><p className="muted">{t('students.noAccess')}</p></main>;
   return (
@@ -40,6 +44,9 @@ export default function PaymentsAdmin() {
 
 function Requests() {
   const { t, locale } = useI18n();
+  const [sp] = useSearchParams();
+  const focusId = sp.get('id') || '';
+  const [flash, setFlash] = useState('');
   const L = useL();
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState('');
@@ -57,7 +64,17 @@ function Requests() {
   }, []);
   useEffect(() => {
     load();
-  }, [load]);
+  }, [load, focusId]);
+  // Перехід із пуша: прокрутити до потрібної заявки й підсвітити її
+  useEffect(() => {
+    if (!focusId || !rows) return undefined;
+    const el = document.getElementById('pay-' + focusId);
+    if (!el) return undefined;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    setFlash(focusId);
+    const tm = setTimeout(() => setFlash(''), 3500);
+    return () => clearTimeout(tm);
+  }, [focusId, rows]);
 
   const approve = async (id) => {
     const { error } = await supabase.rpc('approve_payment', { request_id: id });
@@ -97,7 +114,7 @@ function Requests() {
   const pending = rows.filter((r) => r.status === 'pending');
   const done = rows.filter((r) => r.status !== 'pending');
   const card = (r) => (
-    <div key={r.id} className="card stack">
+    <div key={r.id} id={'pay-' + r.id} className={'card stack' + (flash === r.id ? ' pay-flash' : '')}>
       <div className="row between">
         <b>{displayName(r.student) || r.student_id}</b>
         <span className={'badge-status ' + r.status}>{t(`pay.status.${r.status}`)}</span>

@@ -190,7 +190,7 @@ Deno.serve(async (req) => {
     const n = await send(await adminsFor('payments'), (l) => ({
       title: TXT.newPay[l],
       body: `${who}: ${pick(r.plan.title, l)} · ${r.plan.price} ${r.plan.currency}`,
-      url: './#/admin/payments',
+      url: './#/admin/payments?tab=requests&id=' + r.id,
       tag: 'pay-' + r.id
     }));
     return json({ sent: n });
