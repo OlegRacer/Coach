@@ -974,7 +974,6 @@
   "ai.working": "Recognizing…",
   "ai.queue": "Service is busy, retrying in {n} s…",
   "ai.done": "Done. Check the values, edit if needed, then tap Add.",
-  "ai.err.day_limit": "Daily recognition limit reached ({n}). Try tomorrow or enter manually.",
   "ai.err.no_food": "No food detected. Describe it more precisely or enter manually.",
   "ai.err.not_configured": "Recognition is not connected yet. Enter manually.",
   "ai.err.busy": "Service is busy. Try again in a minute.",
@@ -1009,5 +1008,6 @@
   "coach.until": "Coaching is active until {date}. The student's data is visible only until then.",
   "coach.planOpt": "Includes student coaching",
   "coach.planOptHint": "The coach sees the student's water, macros and weight while the package is active. Can be coaching only — no sections or exercises.",
-  "coach.planTag": "Coaching"
+  "coach.planTag": "Coaching",
+  "ai.err.hour_limit": "Recognition limit reached ({n} per hour). Try again in {min} min or enter manually."
 }

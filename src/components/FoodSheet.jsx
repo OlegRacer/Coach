@@ -67,8 +67,8 @@ export default function FoodSheet({ open, day, goals, onClose }) {
         setAi((a) => ({ ...a, busy: false, msg: t('ai.err.no_food_warn') }));
         return;
       }
-      const key = ['day_limit', 'no_food', 'not_configured', 'busy', 'too_big', 'auth'].includes(r && r.error) ? r.error : 'failed';
-      setAi((a) => ({ ...a, busy: false, msg: t('ai.err.' + key, { n: r && r.limit }) }));
+      const key = ['hour_limit', 'no_food', 'not_configured', 'busy', 'too_big', 'auth'].includes(r && r.error) ? r.error : 'failed';
+      setAi((a) => ({ ...a, busy: false, msg: t('ai.err.' + key, { n: r && r.limit, min: Math.max(1, Math.ceil(((r && r.retry_after) || 60) / 60)) }) }));
     }
   };
   useEffect(() => {
