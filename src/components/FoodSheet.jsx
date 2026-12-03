@@ -5,6 +5,7 @@ import useScrollLock from '../lib/useScrollLock.js';
 import useSheetDrag from '../lib/useSheetDrag.js';
 import { analyzeFood, shrinkPhoto } from '../lib/ai.js';
 import { DRINKS } from '../lib/waterPlan.js';
+import { useDishes, saveDish, removeDish, touchDish, findDish } from '../lib/dishes.js';
 import { addWater, addFood, removeFood, getDay, foodTotals, useDiaryTick } from '../lib/diary.js';
 
 const n0 = (v) => {
@@ -22,6 +23,8 @@ export default function FoodSheet({ open, day, goals, onClose }) {
   const [sheetRef, drag] = useSheetDrag(open, onClose);
   const [f, setF] = useState({ name: '', kcal: '', p: '', f: '', c: '' });
   const [dk, setDk] = useState(null);
+  const dishes = useDishes();
+  const [dq, setDq] = useState('');
   const [ban, setBan] = useState(() => { try { return localStorage.getItem('ai:ban') || ''; } catch { return ''; } });
   const banned = !!ban && new Date(ban).getTime() > Date.now();
   useEffect(() => {
@@ -84,11 +87,19 @@ export default function FoodSheet({ open, day, goals, onClose }) {
   const dml = dk && dk.on ? Math.round(n0(dk.ml)) : 0;
   const add = () => {
     if (!kcal && !dml) return;
+    if (f.name.trim()) touchDish(f.name);
     if (kcal) addFood({ day, name: f.name.trim(), kcal, p: n0(f.p), f: n0(f.f), c: n0(f.c) });
     if (dml && dmeta) addWater({ day, drink: dmeta.id, raw_ml: dml, ml: Math.round(dml * dmeta.k) });
     setF({ name: '', kcal: '', p: '', f: '', c: '' });
     setDk(null);
   };
+  const pick = (d) => {
+    setF({ name: d.name, kcal: String(d.kcal || ''), p: String(d.p || ''), f: String(d.f || ''), c: String(d.c || '') });
+    setDk(d.drink && DRINKS.some((x) => x.id === d.drink) ? { id: d.drink, ml: String(d.ml || 250), on: true } : null);
+  };
+  const saved = f.name.trim() ? findDish(f.name) : null;
+  const doSave = () => saveDish({ name: f.name, kcal, p: n0(f.p), f: n0(f.f), c: n0(f.c), ...(dmeta ? { drink: dmeta.id, ml: Math.round(n0(dk.ml)) } : {}) });
+  const shown = dishes.filter((d) => !dq.trim() || d.name.toLowerCase().includes(dq.trim().toLowerCase()));
   const tot = foodTotals(day);
   const list = getDay(day).f.slice().reverse();
   const row = (id, label, v, g, unit) => (
@@ -111,6 +122,22 @@ export default function FoodSheet({ open, day, goals, onClose }) {
             {row('f', t('cal.macro.fat'), tot.f, goals.fat, t('cal.gram'))}
             {row('c', t('cal.macro.carbs'), tot.c, goals.carbs, t('cal.gram'))}
           </div>
+          <details className="ex-pick dish-pick">
+            <summary>{t('dish.title')}{dishes.length ? ` · ${dishes.length}` : ''}</summary>
+            {dishes.length === 0 && <p className="muted small">{t('dish.empty')}</p>}
+            {dishes.length > 8 && <input className="fd-name" type="search" placeholder={t('dish.search')} value={dq} onChange={(e) => setDq(e.target.value)} />}
+            <div className="macro-food-list dish-list">
+              {shown.map((d) => (
+                <div className="macro-food-row" key={d.id}>
+                  <button type="button" className="dish-main" onClick={() => pick(d)}>
+                    <span className="macro-food-name">{d.name}<small className="muted">{d.p} / {d.f} / {d.c} {t('cal.gram')}{d.drink ? ` · ${d.ml} ${t('water.ml')}` : ''}</small></span>
+                    <b>{d.kcal} {t('cw.unit')}</b>
+                  </button>
+                  <button type="button" className="macro-x drink-del" aria-label={t('dish.remove')} onClick={() => removeDish(d.id)}>✕</button>
+                </div>
+              ))}
+            </div>
+          </details>
           <div className="ai-box">
             <textarea className="fd-name ai-text" rows={2} maxLength={500} placeholder={t('ai.placeholder')} value={ai.text} onChange={(e) => setAi((a) => ({ ...a, text: e.target.value }))} />
             <div className="ai-row">
@@ -141,6 +168,11 @@ export default function FoodSheet({ open, day, goals, onClose }) {
               </label>
               {dk.on && dml > 0 && <small className="muted">{dmeta.k < 0 ? '−' : '+'}{Math.abs(Math.round(dml * dmeta.k))} {t('water.ml')}</small>}
             </div>
+          )}
+          {f.name.trim() && kcal > 0 && (
+            <button type="button" className="btn-ghost btn-small dish-save" onClick={doSave}>
+              {saved && saved.kcal === kcal ? '✓ ' + t('dish.saved') : '☆ ' + (saved ? t('dish.update') : t('dish.save'))}
+            </button>
           )}
           <button type="button" className="btn-primary fd-add" disabled={!kcal && !dml} onClick={add}>{t('food.addBtn')}</button>
           {list.length > 0 && (

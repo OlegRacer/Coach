@@ -1010,5 +1010,12 @@
   "coach.planOptHint": "The coach sees the student's water, macros and weight while the package is active. Can be coaching only — no sections or exercises.",
   "coach.planTag": "Coaching",
   "ai.err.hour_limit": "Recognition limit reached ({n} per hour). Try again in {min} min or enter manually.",
-  "students.message": "Send message"
+  "students.message": "Send message",
+  "dish.title": "My dishes",
+  "dish.empty": "No saved dishes yet. Recognise or enter a dish with a name and tap “Save to my dishes”.",
+  "dish.search": "Search dishes",
+  "dish.remove": "Remove saved dish",
+  "dish.save": "Save to my dishes",
+  "dish.update": "Update in my dishes",
+  "dish.saved": "Saved in my dishes"
 }

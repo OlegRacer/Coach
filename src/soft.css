@@ -697,3 +697,7 @@ button.set-row.link-row { padding: 0; margin: 0; font: inherit; text-align: left
 .ex-pick .ex-pick { background: transparent; padding: 4px 0; border-top: 1px solid rgba(127, 127, 127, .18); border-radius: 0; }
 .pay-flash { animation: payflash 1.2s ease-in-out 3; }
 @keyframes payflash { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 3px var(--g-a, #bcdd8f); } }
+.dish-pick .dish-list { margin-top: 8px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; }
+.dish-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; background: transparent; border: 0; padding: 0; color: inherit; font: inherit; }
+.dish-main b { flex: none; white-space: nowrap; }
+.dish-save { align-self: flex-start; }
