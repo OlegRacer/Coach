@@ -1,7 +1,7 @@
 // Edge Function «ai-food»: розпізнає їжу за текстом і/або фото через Gemini та повертає ккал і БЖВ.
 // Ключ Gemini лежить ТІЛЬКИ тут, у Secrets (Supabase -> Edge Functions -> Secrets), у телефон не потрапляє.
 // Налаштування: Verify JWT = ВИМКНЕНО (як у push і line-login; вхід користувача функція перевіряє сама нижче); секрет GEMINI_API_KEY;
-// необов'язково: GEMINI_MODEL (за замовчуванням gemini-flash-lite-latest), AI_DAILY_LIMIT (10), AI_RPM (12).
+// необов'язково: GEMINI_MODEL (за замовчуванням gemini-flash-lite-latest). Ліміт запитів на годину рахує телефон (src/lib/ai.js), база для цього не потрібна.
 // Потрібен SQL supabase-ai.sql (ліміти).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -10,8 +10,6 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SE
 });
 const KEY = Deno.env.get('GEMINI_API_KEY') || '';
 const MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-flash-lite-latest';
-const DAY_LIMIT = Number(Deno.env.get('AI_DAILY_LIMIT') || 10);
-const RPM = Number(Deno.env.get('AI_RPM') || 12);
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -98,13 +96,8 @@ Deno.serve(async (req) => {
   const { data: ban } = await db.rpc('ai_ban_check', { p_user: u.user.id });
   if (ban && ban.banned) return json({ error: 'banned', until: ban.until });
 
-  const { data: take, error } = await db.rpc('ai_take', { p_user: u.user.id, p_day_limit: DAY_LIMIT, p_rpm: RPM });
-  if (error || !take) return json({ error: 'failed' });
-  if (!take.ok) return json(take.reason === 'day' ? { error: 'day_limit', limit: DAY_LIMIT } : { error: 'busy', retry_after: take.retry_after || 10 });
-
   const res = await gemini(text, image, String(b.mime || 'image/jpeg'), String(b.lang || 'uk'));
   if (res.error || !res.data) {
-    await db.rpc('ai_refund', { p_user: u.user.id });
     return json(res.error === 'busy' ? { error: 'busy', retry_after: 15 } : { error: res.error || 'failed' });
   }
   const d = res.data;
@@ -113,5 +106,5 @@ Deno.serve(async (req) => {
     const { data: st } = await db.rpc('ai_strike', { p_user: u.user.id });
     return json({ error: 'no_food', strike: st ? st.n : 1, until: st ? st.until : null });
   }
-  return json({ ok: true, name: String(d.name || ''), kcal: d.kcal | 0, protein: d.protein | 0, fat: d.fat | 0, carbs: d.carbs | 0, drink: d.drink && d.drink !== 'none' ? String(d.drink) : '', ml: d.drink && d.drink !== 'none' ? Math.min(2000, Math.max(0, d.ml | 0)) : 0, left: take.left });
+  return json({ ok: true, name: String(d.name || ''), kcal: d.kcal | 0, protein: d.protein | 0, fat: d.fat | 0, carbs: d.carbs | 0, drink: d.drink && d.drink !== 'none' ? String(d.drink) : '', ml: d.drink && d.drink !== 'none' ? Math.min(2000, Math.max(0, d.ml | 0)) : 0 });
 });

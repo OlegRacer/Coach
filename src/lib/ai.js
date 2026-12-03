@@ -16,7 +16,33 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Розпізнавання їжі. Якщо сервер «зайнятий» (черга до Gemini), телефон сам повторює до 3 разів.
 // Повертає { ok:true, name, kcal, protein, fat, carbs } або { error } (day_limit | no_food | not_configured | busy | failed | ...)
+// Ліміт: 10 розпізнавань на годину (ковзне вікно). Рахується лише в телефоні, база не чіпається.
+export const AI_PER_HOUR = 10;
+const LOG = 'ai:log';
+const readLog = () => {
+  try {
+    const a = JSON.parse(localStorage.getItem(LOG) || '[]');
+    return (Array.isArray(a) ? a : []).filter((x) => Date.now() - x < 3600e3);
+  } catch {
+    return [];
+  }
+};
+const writeLog = (a) => {
+  try { localStorage.setItem(LOG, JSON.stringify(a)); } catch { /* ignore */ }
+};
+
 export async function analyzeFood({ text, image, lang, onWait }) {
+  const log = readLog();
+  if (log.length >= AI_PER_HOUR) return { error: 'hour_limit', limit: AI_PER_HOUR, retry_after: Math.ceil((log[0] + 3600e3 - Date.now()) / 1000) };
+  const stamp = Date.now();
+  writeLog([...log, stamp]);
+  const res = await run({ text, image, lang, onWait });
+  // збій сервісу — спробу не рахуємо
+  if (res && res.error && !['no_food', 'banned', 'hour_limit'].includes(res.error)) writeLog(readLog().filter((x) => x !== stamp));
+  return res;
+}
+
+async function run({ text, image, lang, onWait }) {
   for (let i = 0; i < 4; i += 1) {
     const { data, error } = await supabase.functions.invoke('ai-food', { body: { text, image, mime: 'image/jpeg', lang } });
     if (error || !data) return { error: 'failed' };
