@@ -197,34 +197,42 @@ function Plans() {
         {err && <p className="err" role="alert">{err}</p>}
         <LangField label={t('content.fieldTitle')} value={edit.title} onChange={(v) => setEdit({ ...edit, title: v })} maxLength={80} />
         <LangField label={t('content.fieldDescription')} value={edit.description} onChange={(v) => setEdit({ ...edit, description: v })} multiline maxLength={500} />
-        <span className="muted small">{t('pay.planSections')}</span>
-        <div className="chips">
-          {rawSections.map((s) => (
-            <button type="button" key={s.id} className={'chip' + (edit.sections.includes(s.id) ? ' active' : '')} aria-pressed={edit.sections.includes(s.id)} onClick={() => toggleSection(s.id)}>
-              {pathOf(s.id)}
-            </button>
-          ))}
-        </div>
-        <span className="muted small">{t('pay.planExercises')}</span>
-        <div className="stack">
-          {rawSections.filter((x) => x.kind === 'exercises').map((sec) => {
-            const list = allEx.filter((e) => e.section_id === sec.id);
-            if (!list.length) return null;
-            const n = list.filter((e) => (edit.exercises || []).includes(e.id)).length;
-            return (
-              <details key={sec.id} className="ex-pick" open={n > 0}>
-                <summary>{pathOf(sec.id)}{n > 0 ? ` · ${n}` : ''}</summary>
-                <div className="chips">
-                  {list.map((e) => (
-                    <button type="button" key={e.id} className={'chip chip-sub' + ((edit.exercises || []).includes(e.id) ? ' active' : '')} aria-pressed={(edit.exercises || []).includes(e.id)} onClick={() => toggleExercise(e.id)}>
-                      {L(e.title) || e.id}
-                    </button>
-                  ))}
-                </div>
-              </details>
-            );
-          })}
-        </div>
+        <label className="access-row">
+          <input type="checkbox" checked={!!edit.coaching} onChange={(e) => setEdit({ ...edit, coaching: e.target.checked })} />
+          <span>{t('coach.planOpt')}<small>{t('coach.planOptHint')}</small></span>
+        </label>
+        <details className="ex-pick ex-top">
+          <summary>{t('pay.planSections')}{edit.sections.length > 0 ? ` · ${edit.sections.length}` : ''}</summary>
+          <div className="chips pick-list">
+            {rawSections.map((s) => (
+              <button type="button" key={s.id} className={'chip' + (edit.sections.includes(s.id) ? ' active' : '')} aria-pressed={edit.sections.includes(s.id)} onClick={() => toggleSection(s.id)}>
+                {pathOf(s.id)}
+              </button>
+            ))}
+          </div>
+        </details>
+        <details className="ex-pick ex-top">
+          <summary>{t('pay.planExercises')}{(edit.exercises || []).length > 0 ? ` · ${(edit.exercises || []).length}` : ''}</summary>
+          <div className="stack">
+            {rawSections.filter((x) => x.kind === 'exercises').map((sec) => {
+              const list = allEx.filter((e) => e.section_id === sec.id);
+              if (!list.length) return null;
+              const n = list.filter((e) => (edit.exercises || []).includes(e.id)).length;
+              return (
+                <details key={sec.id} className="ex-pick">
+                  <summary>{pathOf(sec.id)}{n > 0 ? ` · ${n}` : ''}</summary>
+                  <div className="chips pick-list">
+                    {list.map((e) => (
+                      <button type="button" key={e.id} className={'chip chip-sub' + ((edit.exercises || []).includes(e.id) ? ' active' : '')} aria-pressed={(edit.exercises || []).includes(e.id)} onClick={() => toggleExercise(e.id)}>
+                        {L(e.title) || e.id}
+                      </button>
+                    ))}
+                  </div>
+                </details>
+              );
+            })}
+          </div>
+        </details>
         {(sd.studios.length > 0) && (
           <>
             <span className="muted small">{t('pay.planAudience')}</span>
@@ -262,10 +270,6 @@ function Plans() {
           <label className="stack"><span className="muted small">{t('pay.planCurrency')}</span>
             <input className="field" maxLength={3} value={edit.currency} onChange={(e) => setEdit({ ...edit, currency: e.target.value.toUpperCase() })} /></label>
         </div>
-        <label className="access-row">
-          <input type="checkbox" checked={!!edit.coaching} onChange={(e) => setEdit({ ...edit, coaching: e.target.checked })} />
-          <span>{t('coach.planOpt')}<small>{t('coach.planOptHint')}</small></span>
-        </label>
         <label className="access-row">
           <input type="checkbox" checked={edit.active} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} />
           <span>{t('pay.planActive')}<small>{edit.active ? t('pay.planActiveOn') : t('pay.planActiveOff')}</small></span>
