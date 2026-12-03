@@ -96,8 +96,8 @@ export default function Home() {
           </button>
         )}
       </div>
-      <PackagesBlock />
       <div className="tiles">
+        <PackagesBlock />
         {sections.filter((x) => sorting || ui !== 'next' || !widgets.isHidden('sec:' + x.id)).map((x, i) => {
           const full = sectionOpen(x.id);
           const partN = !full && x.kind === 'exercises' ? openCount(x.id) : 0;

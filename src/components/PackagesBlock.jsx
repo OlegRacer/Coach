@@ -36,32 +36,31 @@ export function usePacks() {
   return packs.filter((p) => new Date(p.expires_at).getTime() > Date.now() && ((p.plan.sections || []).length + (p.plan.exercises || []).length) > 0);
 }
 
-// Плитки куплених пакетів на головному, як плитки розділів.
-export default function PackagesBlock() {
+// Підпис і плитка пакета (як плитка розділу).
+export function PackTile({ p, onClick, tabIndex }) {
   const { t, locale } = useI18n();
   const L = useL();
   const { rawSections } = useContent();
-  const live = usePacks();
-  if (!live.length) return null;
+  const first = (p.plan.sections || []).map((id) => rawSections.find((s) => s.id === id)).find(Boolean);
+  const n = (p.plan.sections || []).length + (p.plan.exercises || []).length;
+  const until = new Date(p.expires_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  const to = `/pack/${p.id}`;
   return (
-    <div className="tiles pack-tiles">
-      {live.map((p) => {
-        const first = (p.plan.sections || []).map((id) => rawSections.find((s) => s.id === id)).find(Boolean);
-        const n = (p.plan.sections || []).length + (p.plan.exercises || []).length;
-        const until = new Date(p.expires_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
-        return (
-          <div key={p.id} className="edit-wrap">
-            <Link to={`/pack/${p.id}`} className="tile">
-              <SectionTile section={{ icon: first?.icon || 'program', color: first?.color || '#9fcb6b' }} size={32} />
-              <span className="tile-text">
-                <span className="tile-title">{L(p.plan.title)}</span>
-                <span className="muted small">{t('access.until', { date: until })} · {t('packs.count', { n })}</span>
-              </span>
-              <span className="muted"><Icon name="chevron" size={22} /></span>
-            </Link>
-          </div>
-        );
-      })}
-    </div>
+    <Link to={to} onClick={onClick ? (e) => onClick(e, to) : undefined} tabIndex={tabIndex} draggable={false} className="tile">
+      <SectionTile section={{ icon: first?.icon || 'program', color: first?.color || '#9fcb6b' }} size={32} />
+      <span className="tile-text">
+        <span className="tile-title">{L(p.plan.title)}</span>
+        <span className="muted small">{t('access.until', { date: until })} · {t('packs.count', { n })}</span>
+      </span>
+      <span className="muted"><Icon name="chevron" size={22} /></span>
+    </Link>
   );
+}
+
+// Класичний вигляд: плитки пакетів на початку сітки розділів.
+export default function PackagesBlock() {
+  const live = usePacks();
+  return live.map((p) => (
+    <div key={p.id} className="edit-wrap"><PackTile p={p} /></div>
+  ));
 }
