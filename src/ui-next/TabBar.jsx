@@ -143,7 +143,17 @@ export default function TabBar() {
     // дотик біля нижнього краю розгортає панель
     const onTouch = (e) => {
       // тап по самій панелі чи «+» (перемикання вкладки) розмір не змінює
-      if (e.target && e.target.closest && e.target.closest('.tabbar, .tab-add')) return;
+      if (e.target && e.target.closest && e.target.closest('.tabbar')) {
+        // маленька панель: дотик спершу розгортає її (щоб можна було тягнути бульбашку); перемикання вкладки — наступним тапом
+        if (root.dataset.bar === 'hide') {
+          apply(true);
+          settle();
+          suppress.current = true;
+          setTimeout(() => (suppress.current = false), 450);
+        }
+        return;
+      }
+      if (e.target && e.target.closest && e.target.closest('.tab-add')) return;
       const y = e.touches && e.touches[0] ? e.touches[0].clientY : 0;
       if (y > window.innerHeight - 90) { apply(true); settle(); }
     };
