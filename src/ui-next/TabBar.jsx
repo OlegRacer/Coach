@@ -144,12 +144,17 @@ export default function TabBar() {
     const onTouch = (e) => {
       // тап по самій панелі чи «+» (перемикання вкладки) розмір не змінює
       if (e.target && e.target.closest && e.target.closest('.tabbar')) {
-        // маленька панель: дотик спершу розгортає її (щоб можна було тягнути бульбашку); перемикання вкладки — наступним тапом
+        // маленька панель: дотик до активної вкладки розгортає її (щоб тягнути бульбашку);
+        // дотик до іншої вкладки одразу відкриває її, а панель стає повною вже на новій сторінці
         if (root.dataset.bar === 'hide') {
-          apply(true);
-          settle();
-          suppress.current = true;
-          setTimeout(() => (suppress.current = false), 450);
+          if (e.target.closest('.tab.active')) {
+            apply(true);
+            settle();
+            suppress.current = true;
+            setTimeout(() => (suppress.current = false), 450);
+          } else if (e.target.closest('.tab')) {
+            small.current = false;
+          }
         }
         return;
       }
