@@ -46,13 +46,14 @@ export default function Body() {
       {due && <p className="tw-warn">{t('body.due')}</p>}
       <BodyStats list={list} gender={b.gender} height={b.height} weightAt={weightAt} />
       <button type="button" className="btn-primary" onClick={() => setOpen(true)}>{t('body.new')}</button>
+      <Link to="/body/estimate" className="btn-ghost bd-link">{t('body.ai.title')}</Link>
       <Link to="/body/photos" className="btn-ghost bd-link">{t('body.photos')}</Link>
       {list.length > 0 && (
         <section className="card stack">
           <h2 className="h2">{t('body.history')}</h2>
           {list.slice().reverse().map((m) => (
             <div className="row between" key={m.day}>
-              <span>{new Date(m.day + 'T12:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+              <span>{new Date(m.day + 'T12:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}{m.v.ai ? <span className="bd-tag">{t('body.ai.tag')}</span> : null}</span>
               <span className="muted small">{t('body.f.waist')} {m.v.waist || '—'}</span>
               <button type="button" className={'btn-ghost danger btn-small bd-del' + (armed === m.day ? ' armed' : '')} onClick={() => del(m.day)}>{armed === m.day ? t('sa.deleteConfirm') : t('sa.delete')}</button>
             </div>

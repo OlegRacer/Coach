@@ -45,7 +45,8 @@ export function bodyFat(v, gender, height) {
 }
 // Жирова й суха маса (кг) для заміру; вага — найближча за часом із записаних, інакше з анкети
 export function compose(v, gender, height, weight) {
-  const bf = bodyFat(v, gender, height);
+  let bf = bodyFat(v, gender, height);
+  if (bf == null && v && v.bfAi > 0) bf = v.bfAi; // замір за фото: % жиру від ШІ
   if (bf == null || !weight) return null;
   const fat = Math.round(weight * bf) / 100;
   return { bf, fat, lean: Math.round((weight - fat) * 10) / 10, weight };
@@ -67,10 +68,16 @@ export function leanMass(gender, height, fallbackWeight) {
 }
 
 // ---------- запис ----------
-export function addMeasure(user, vals, day = dayStr()) {
+export function addMeasure(user, vals, day = dayStr(), ai = null) {
   const c = load();
   const v = {};
   FIELDS.forEach((k) => { const n = Number(vals[k]); if (n > 0) v[k] = Math.round(n * 10) / 10; });
+  const old = c.list.find((x) => x.day === day);
+  if (ai) {
+    v.ai = 1;
+    if (ai.bf > 0) v.bfAi = ai.bf;
+    if (old && !old.v.ai) { Object.keys(old.v).forEach((k) => { v[k] = old.v[k]; }); delete v.ai; delete v.bfAi; } // ручний замір за день важливіший
+  }
   c.list = c.list.filter((x) => x.day !== day);
   c.list.push({ id: uid(), day, v, d: 1 });
   persist();
