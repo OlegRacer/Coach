@@ -113,7 +113,7 @@ export default function Calories() {
     if (!user) return;
     supabase.auth.getSession().then(({ data }) => {
       const m = data && data.session && data.session.user && data.session.user.user_metadata;
-      if (m && m.cal_level) setLevel(m.cal_level);
+      if (m && m.cal_level) { setLevel(m.cal_level); try { localStorage.setItem('cal-level', m.cal_level); } catch { /* ignore */ } }
       if (m && m.cal_dyn != null) { try { localStorage.setItem('cal-dyn', m.cal_dyn ? '1' : '0'); } catch { /* ignore */ } setDynS(!!m.cal_dyn); }
       if (m && m.cal_adj != null) { try { localStorage.setItem('cal-adj', String(Number(m.cal_adj) || 0)); } catch { /* ignore */ } }
     });
@@ -121,7 +121,7 @@ export default function Calories() {
   // рівень, збережений в анкеті, має пріоритет; якщо його там ще немає — дописуємо відомий
   useEffect(() => {
     if (!user || !details) return;
-    if (details.cal_level) setLevel(details.cal_level);
+    if (details.cal_level) { setLevel(details.cal_level); try { localStorage.setItem('cal-level', details.cal_level); } catch { /* ignore */ } window.dispatchEvent(new Event('cal-goal')); }
     else if (level) supabase.from('student_details').upsert({ student_id: user.id, cal_level: level }).then(() => {}, () => {});
   }, [details && details.cal_level]); // eslint-disable-line react-hooks/exhaustive-deps
   const pickLevel = (id) => {

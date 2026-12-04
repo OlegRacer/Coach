@@ -135,7 +135,7 @@ export function calcTdee(details) {
   const body = bodyOf(details);
   if (!complete(body)) return null;
   const base = bmr(body);
-  const id = (details && details.cal_level) || lsGet('cal-level');
+  const id = lsGet('cal-level') || (details && details.cal_level);
   const life = readLife();
   const opt = life.opts.find((o) => o.id === id);
   const leg = LEVELS.find((l) => l.id === id);
