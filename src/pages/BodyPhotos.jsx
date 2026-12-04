@@ -34,7 +34,7 @@ export default function BodyPhotos() {
     try { await removeMine(p); await load(); } catch (x) { setErr((x && x.message) || t('body.photoErr')); }
   };
   return (
-    <main className="page wide">
+    <main className="page wide bd-page">
       <TopBar title={t('body.photos')} />
       {err && <p className="err" role="alert">{err}</p>}
       <PhotoCompare photos={photos} onDelete={del} angle={angle} onAngle={setAngle} />

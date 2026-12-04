@@ -40,10 +40,10 @@ export default function BodyEstimate() {
     nav('/body');
   };
   if (!b.gender || !b.height) {
-    return <main className="page wide"><TopBar title={t('body.ai.title')} /><p className="err" role="alert">{t('body.needProfile')}</p></main>;
+    return <main className="page wide bd-page"><TopBar title={t('body.ai.title')} /><p className="err" role="alert">{t('body.needProfile')}</p></main>;
   }
   return (
-    <main className="page wide">
+    <main className="page wide bd-page">
       <TopBar title={t('body.ai.title')} />
       {!res && (
         <>

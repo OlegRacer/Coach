@@ -40,7 +40,7 @@ export default function Body() {
   };
   const due = rem && list.length > 0 && daysSinceMeasure() >= 14;
   return (
-    <main className="page wide">
+    <main className="page wide bd-page">
       <TopBar title={t('body.title')} />
       {(!b.gender || !b.height) && <p className="err" role="alert">{t('body.needProfile')}</p>}
       {due && <p className="tw-warn">{t('body.due')}</p>}

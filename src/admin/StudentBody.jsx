@@ -40,7 +40,7 @@ export default function StudentBody({ studentId, details }) {
     return best.kg;
   };
   return (
-    <div className="stack">
+    <div className="stack bd-page">
       {err && <p className="err" role="alert">{err}</p>}
       {!see && <p className="muted small">{t('body.hidden')}</p>}
       {see && <BodyStats list={list} gender={b.gender} height={b.height} weightAt={weightAt} />}

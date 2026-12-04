@@ -561,9 +561,9 @@ html[data-theme="light"] .macro { background: #eef0ea; }
 .cal-car-item .also-row.on { background: linear-gradient(180deg, #3a3a3d, #2a2a2d); color: var(--text, #fff); }
 html[data-theme="light"] .cal-car-item .also-row.on { background: #e6e8e2; color: #111; }
 .cal-dot.mark::after { background: currentColor; }
-.cal-page .card { position: relative; overflow: hidden; isolation: isolate; }
-.cal-page .card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; z-index: -1; pointer-events: none; background: linear-gradient(0deg, color-mix(in srgb, var(--accent, #bcdd8f) 20%, transparent), transparent); }
-html[data-theme="light"] .cal-page .card::after { background: linear-gradient(0deg, rgba(0, 0, 0, 0.07), transparent); }
+.cal-page .card, .bd-page .card { position: relative; overflow: hidden; isolation: isolate; }
+.cal-page .card::after, .bd-page .card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; z-index: -1; pointer-events: none; background: linear-gradient(0deg, color-mix(in srgb, var(--accent, #bcdd8f) 20%, transparent), transparent); }
+html[data-theme="light"] .cal-page .card::after, html[data-theme="light"] .bd-page .card::after { background: linear-gradient(0deg, rgba(0, 0, 0, 0.07), transparent); }
 
 /* Нагадування про пуші на головній */
 .push-remind { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; margin-bottom: 12px; }
