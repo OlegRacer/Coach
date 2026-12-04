@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DETAILS, displayName } from '../lib/names.js';
 import AudiencePicker from './AudiencePicker.jsx';
 import { useSearchParams } from 'react-router-dom';
@@ -163,12 +163,19 @@ function Plans() {
   const [edit, setEdit] = useState(() => (params.get('new') ? emptyPlan() : null)); // {id|null, ...поля}
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const opened = useRef(false);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('access_plans').select('*').order('position').order('created_at');
     if (error) setErr(errText(error));
     setPlans(data || []);
-  }, []);
+    const eid = params.get('edit');
+    const p = eid && !opened.current && (data || []).find((x) => x.id === eid);
+    if (p) {
+      opened.current = true;
+      setEdit({ ...p, days: String(p.days), price: String(p.price) });
+    }
+  }, [params]);
   useEffect(() => {
     load();
   }, [load]);

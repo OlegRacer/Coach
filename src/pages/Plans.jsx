@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import TopBar from '../components/TopBar.jsx';
+import EditFab from '../components/EditFab.jsx';
 import Icon from '../components/Icon.jsx';
 import useOnline from '../lib/useOnline.js';
 import { supabase } from '../lib/supabase.js';
@@ -146,7 +147,8 @@ export default function Plans() {
           {plans && plans.length > 0 && !!(chal.challenges || []).length && <h2 className="h2 section-title">{t('chal.packages')}</h2>}
           <div className="stack">
             {(plans || []).map((p) => (
-              <button type="button" key={p.id} className="card plan-card" onClick={() => { setChosen(p); setSent(false); }}>
+              <div key={p.id} className="edit-wrap">
+              <button type="button" className="card plan-card" onClick={() => { setChosen(p); setSent(false); }}>
                 <span className="plan-top">
                   <b className="plan-title">{L(p.title)}</b>
                   <span className="plan-price">{formatMoney(p.price, p.currency, locale)}</span>
@@ -154,6 +156,8 @@ export default function Plans() {
                 <span className="muted small">{t('pay.days', { n: p.days })} · {planContents(p)}</span>
                 {L(p.description) && <span className="body">{L(p.description)}</span>}
               </button>
+              <EditFab to={`/admin/payments?tab=plans&edit=${p.id}`} />
+              </div>
             ))}
           </div>
         </>
