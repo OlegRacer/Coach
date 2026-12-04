@@ -235,15 +235,20 @@ export default function Calories() {
 
           <section className="card stack">
             <h2 className="h2">{t('cal.lifeTitle')}</h2>
-            {life.opts.map((o) => (
-              <button type="button" key={o.id} className={'also-row chat-pick' + (level === o.id ? ' on' : '')} onClick={() => pickLevel(o.id)} aria-pressed={level === o.id}>
-                <span>
-                  <b>{(o.title || {})[locale] || (o.title || {}).uk}</b>
-                  <br />
-                  <span className="muted small">{(o.hint || {})[locale] || (o.hint || {}).uk}</span>
-                </span>
-              </button>
-            ))}
+            <VCar count={life.opts.length} index={life.opts.findIndex((o) => o.id === level)} label={t('cal.lifeTitle')} onSettle={(i) => life.opts[i] && life.opts[i].id !== level && pickLevel(life.opts[i].id)}>
+              {(i) => {
+                const o = life.opts[i];
+                return (
+                  <button type="button" className={'also-row chat-pick' + (level === o.id ? ' on' : '')} onClick={() => pickLevel(o.id)} aria-pressed={level === o.id}>
+                    <span>
+                      <b>{(o.title || {})[locale] || (o.title || {}).uk}</b>
+                      <br />
+                      <span className="muted small">{(o.hint || {})[locale] || (o.hint || {}).uk}</span>
+                    </span>
+                  </button>
+                );
+              }}
+            </VCar>
             {level && !life.opts.some((o) => o.id === level) && <p className="muted small">{t('cal.legacyHint')}</p>}
           </section>
 
