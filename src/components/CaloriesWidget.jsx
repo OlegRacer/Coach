@@ -8,7 +8,7 @@ import MacroSheet from '../components/MacroSheet.jsx';
 import FoodSheet from './FoodSheet.jsx';
 import { dayStr, foodTotals, useDiaryTick } from '../lib/diary.js';
 import { goalsFor } from '../lib/goals.js';
-import { LEVELS, bmr, bodyOf, complete, goalValue, macros, readCalGoal } from '../lib/calories.js';
+import { bmr, bodyOf, complete, goalValue, macros, readCalGoal, calcTdee, refreshLife } from '../lib/calories.js';
 
 // Велика плитка «Калорії»: денна норма (формула Міффліна — Сан Жеора) і БЖВ у грамах та відсотках.
 export default function CaloriesWidget() {
@@ -16,24 +16,18 @@ export default function CaloriesWidget() {
   const { user, details, refreshDetails } = useAuth();
   const body = bodyOf(details);
   const ok = complete(body);
-  let stored = '';
-  try {
-    stored = localStorage.getItem('cal-level') || '';
-  } catch {
-    /* ignore */
-  }
-  const level = LEVELS.some((l) => l.id === (details && details.cal_level)) ? details.cal_level : LEVELS.some((l) => l.id === stored) ? stored : '';
-  const lv = LEVELS.find((l) => l.id === level);
-
+  useEffect(() => { refreshLife(); }, []);
   const base = ok ? bmr(body) : 0;
   const [goal, setGoal] = useState(readCalGoal);
   useEffect(() => {
     const on = () => setGoal(readCalGoal());
+    window.addEventListener('work-change', on);
     window.addEventListener('cal-goal', on);
     window.addEventListener('focus', on);
-    return () => { window.removeEventListener('cal-goal', on); window.removeEventListener('focus', on); };
+    return () => { window.removeEventListener('cal-goal', on); window.removeEventListener('work-change', on); window.removeEventListener('focus', on); };
   }, []);
-  const value = ok ? (lv ? goalValue(base * lv.k, base, goal) : goalValue(base, base, 'maintain')) : 0;
+  const calc = ok ? calcTdee(details) : null;
+  const value = ok ? (calc && calc.total > 0 ? goalValue(calc.total, base, goal) : goalValue(base, base, 'maintain')) : 0;
   const [food, setFood] = useState(null);
   const [add, setAdd] = useState(false);
   useDiaryTick();

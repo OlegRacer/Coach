@@ -7,7 +7,9 @@ import { useContent } from '../lib/content.jsx';
 import { supabase } from '../lib/supabase.js';
 import { MACRO_ICON } from '../lib/macroIcons.jsx';
 import MacroSheet from '../components/MacroSheet.jsx';
-import { LEVELS, CAL_GOALS, bmr, bodyOf, complete, round10, goalValue, readCalGoal, macros } from '../lib/calories.js';
+import { CAL_GOALS, bmr, bodyOf, complete, round10, goalValue, readCalGoal, macros, calcTdee, calibrate, readLife, refreshLife, writeCalAdj } from '../lib/calories.js';
+import { myTotals } from '../lib/workouts.js';
+import { dayStr } from '../lib/diary.js';
 
 // Вертикальна карусель: видно один пункт. onSettle(i) — коли прокрутка зупинилась на пункті (за потреби); marks — які крапки підсвічені.
 function VCar({ count, index, initial, onSettle, marks, label, children }) {
@@ -81,6 +83,13 @@ export default function Calories() {
   const [year, setYear] = useState(body.year ? String(body.year) : '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const on = () => setTick((x) => x + 1);
+    ['work-change', 'diary-change', 'cal-goal'].forEach((e) => window.addEventListener(e, on));
+    refreshLife();
+    return () => ['work-change', 'diary-change', 'cal-goal'].forEach((e) => window.removeEventListener(e, on));
+  }, []);
   const [level, setLevel] = useState(() => {
     try {
       return localStorage.getItem('cal-level') || '';
@@ -101,14 +110,15 @@ export default function Calories() {
     if (!user) return;
     supabase.auth.getSession().then(({ data }) => {
       const m = data && data.session && data.session.user && data.session.user.user_metadata;
-      if (m && m.cal_level && LEVELS.some((l) => l.id === m.cal_level)) setLevel(m.cal_level);
+      if (m && m.cal_level) setLevel(m.cal_level);
+      if (m && m.cal_adj != null) { try { localStorage.setItem('cal-adj', String(Number(m.cal_adj) || 0)); } catch { /* ignore */ } }
     });
   }, [user]);
   // рівень, збережений в анкеті, має пріоритет; якщо його там ще немає — дописуємо відомий
   useEffect(() => {
     if (!user || !details) return;
-    if (details.cal_level && LEVELS.some((l) => l.id === details.cal_level)) setLevel(details.cal_level);
-    else if (level && LEVELS.some((l) => l.id === level)) supabase.from('student_details').upsert({ student_id: user.id, cal_level: level }).then(() => {}, () => {});
+    if (details.cal_level) setLevel(details.cal_level);
+    else if (level) supabase.from('student_details').upsert({ student_id: user.id, cal_level: level }).then(() => {}, () => {});
   }, [details && details.cal_level]); // eslint-disable-line react-hooks/exhaustive-deps
   const pickLevel = (id) => {
     setLevel(id);
@@ -166,8 +176,14 @@ export default function Calories() {
 
   const fmt = (n) => Math.round(n).toLocaleString(locale);
   const base = ok ? bmr(body) : 0;
-  const lv = LEVELS.find((l) => l.id === level);
-  const tdee = lv && ok ? base * lv.k : 0;
+  const life = readLife();
+  const calc = ok ? calcTdee({ ...(details || {}), cal_level: level }) : null;
+  const tdee = calc && calc.total > 0 ? calc.total : 0;
+  const tot = myTotals(dayStr());
+  const cal2 = ok ? calibrate() : null;
+  const adjNow = calc ? calc.adj : 0;
+  const diff = cal2 && cal2.ready && calc ? cal2.actual - (calc.total - adjNow) : 0;
+  const applyAdj = (n) => writeCalAdj(Math.max(-400, Math.min(400, Math.round(n / 10) * 10)));
   const target = tdee ? goalValue(tdee, base, goal) : 0;
   const mac = target && body.weight ? macros(target, body.weight, goal) : [];
   const gIdx = CAL_GOALS.findIndex((g) => g.id === goal);
@@ -208,21 +224,24 @@ export default function Calories() {
           </section>
 
           <section className="card stack">
-            <h2 className="h2">{t('cal.activityTitle')}</h2>
-            <VCar count={LEVELS.length} index={LEVELS.findIndex((l) => l.id === level)} label={t('cal.activityTitle')} onSettle={(i) => LEVELS[i] && LEVELS[i].id !== level && pickLevel(LEVELS[i].id)}>
-              {(i) => {
-                const l = LEVELS[i];
-                return (
-                  <button type="button" className={'also-row chat-pick' + (level === l.id ? ' on' : '')} onClick={() => pickLevel(l.id)} aria-pressed={level === l.id}>
-                    <span>
-                      <b>{t(`cal.lv.${l.id}`)}</b>
-                      <br />
-                      <span className="muted small">{t(`cal.lv.${l.id}.d`)}</span>
-                    </span>
-                  </button>
-                );
-              }}
-            </VCar>
+            <h2 className="h2">{t('cal.lifeTitle')}</h2>
+            {life.opts.map((o) => (
+              <button type="button" key={o.id} className={'also-row chat-pick' + (level === o.id ? ' on' : '')} onClick={() => pickLevel(o.id)} aria-pressed={level === o.id}>
+                <span>
+                  <b>{(o.title || {})[locale] || (o.title || {}).uk}</b>
+                  <br />
+                  <span className="muted small">{(o.hint || {})[locale] || (o.hint || {}).uk}</span>
+                </span>
+              </button>
+            ))}
+            {level && !life.opts.some((o) => o.id === level) && <p className="muted small">{t('cal.legacyHint')}</p>}
+          </section>
+
+          <section className="card stack">
+            <h2 className="h2">{t('cal.moveTitle')}</h2>
+            <div className="row between"><span>{t('cal.stepsAvg')}</span><b className="cal-val">{tot.steps.toLocaleString(locale)}</b></div>
+            <div className="row between"><span>{t('cal.trainWeek')}</span><b className="cal-val">{tot.sets} {t('wk.sets')} · {tot.min} {t('wk.min')}</b></div>
+            <span className="muted small">{tot.steps || tot.sets || tot.min ? t('cal.autoHint') : t('cal.noLog')}</span>
           </section>
 
           <section className="card stack">
@@ -262,13 +281,21 @@ export default function Calories() {
             </section>
           )}
 
-          {tdee > 0 && (
+          {tdee > 0 && calc && (
             <section className="card stack">
               <h2 className="h2">{t('cal.resultTitle')}</h2>
-              <div className="row between">
-                <span>{t('cal.base')}</span>
-                <b className="cal-val">{fmt(base)} {t('cal.unit')}</b>
+              <div className="cal-seg" aria-hidden="true">
+                {[['base', calc.base], ['home', calc.home], ['steps', calc.steps], ['train', calc.train]].map(([k, v]) => v > 0 && <i key={k} className={'seg-' + k} style={{ width: (v / (calc.base + calc.home + calc.steps + calc.train)) * 100 + '%' }} />)}
               </div>
+              {[['base', t('cal.base'), calc.base], ['home', t('cal.home'), calc.home], ['steps', t('cal.stepsOver'), calc.steps], ['train', t('cal.train'), calc.train]].map(([k, lb, v]) => (calc.legacy && (k === 'steps' || k === 'train') ? null : (
+                <div className="row between" key={k}>
+                  <span><i className={'cal-dot2 seg-' + k} />{lb}</span>
+                  <b className="cal-val">{k === 'base' ? '' : '+'}{fmt(v)} {t('cal.unit')}</b>
+                </div>
+              )))}
+              {calc.adj !== 0 && (
+                <div className="row between"><span><i className="cal-dot2 seg-adj" />{t('cal.adj')}</span><b className="cal-val">{calc.adj > 0 ? '+' : ''}{fmt(calc.adj)} {t('cal.unit')}</b></div>
+              )}
               <div className="row between">
                 <span>{t('cal.maintain')}</span>
                 <b className="cal-val">{fmt(tdee)} {t('cal.unit')}</b>
@@ -279,6 +306,28 @@ export default function Calories() {
                   <b className="cal-val">{fmt(goalValue(tdee, base, k))} {t('cal.unit')}</b>
                 </div>
               ))}
+            </section>
+          )}
+
+          {tdee > 0 && cal2 && (
+            <section className="card stack">
+              <h2 className="h2">{t('cal.calTitle')}</h2>
+              {!cal2.ready ? (
+                <span className="muted small">{t('cal.calNeed', { f: Math.min(cal2.foodDays, 14), s: Math.min(cal2.span, 14) })}</span>
+              ) : (
+                <>
+                  <span className="muted small">{t('cal.calText', { avg: fmt(cal2.avg), d: String(cal2.delta).replace('.', ',') })}</span>
+                  <div className="row between"><span>{t('cal.calCalc')}</span><b className="cal-val">{fmt(calc.total - adjNow)}</b></div>
+                  <div className="row between"><span>{t('cal.calActual')}</span><b className="cal-val">{fmt(cal2.actual)}</b></div>
+                  {Math.abs(diff) >= 30 ? (
+                    <>
+                      <p className="tw-warn">{t('cal.calAsk', { n: (diff > 0 ? '+' : '') + Math.round(diff / 10) * 10 })}</p>
+                      <button type="button" className="btn-primary" onClick={() => applyAdj(diff)}>{t('cal.calApply')}</button>
+                    </>
+                  ) : <span className="muted small">{t('cal.calOk')}</span>}
+                </>
+              )}
+              {adjNow !== 0 && <button type="button" className="btn-ghost btn-small" onClick={() => applyAdj(0)}>{t('cal.calReset')}</button>}
             </section>
           )}
           <p className="muted small">{t('cal.disclaimer')}</p>

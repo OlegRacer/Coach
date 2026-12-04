@@ -11,7 +11,7 @@ import { avatarUrl } from '../lib/image.js';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { ConfirmButton } from './ContentCommon.jsx';
-import { LEVELS, bodyOf, complete, bmr, round10 } from '../lib/calories.js';
+import { LEVELS, bodyOf, complete, bmr, round10, readLife, refreshLife } from '../lib/calories.js';
 
 const NEW_DAYS = 3;
 const IDLE_DAYS = 60; // не заходив стільки днів і не має чинного доступу → «неактивний'
@@ -97,6 +97,7 @@ export default function Students() {
     else load();
   };
 
+  useEffect(() => { refreshLife(); }, []);
   useEffect(() => {
     if (!isAdmin) return undefined;
     load();
@@ -162,7 +163,8 @@ export default function Students() {
     const b = bodyOf(det);
     if (!complete(b)) return null;
     const base = bmr(b);
-    const lv = LEVELS.find((l) => l.id === (det && det.cal_level));
+    const cid = det && det.cal_level;
+    const lv = readLife().opts.find((o) => o.id === cid) || LEVELS.find((l) => l.id === cid);
     const tdee = lv ? base * lv.k : 0;
     const goals = (det && det.goals) || [];
     let goal = null;
@@ -271,12 +273,13 @@ export default function Students() {
                     </div>
                   </div>
                   <div className="sd-box">
-                    <div className="sd-lbl">{t('students.calActivity')}{cal.lv ? ` · ${LEVELS.indexOf(cal.lv) + 1} / ${LEVELS.length}` : ''}</div>
-                    <div className="sd-steps">{LEVELS.map((l, i) => <i key={l.id} className={cal.lv && i <= LEVELS.indexOf(cal.lv) ? 'on' : ''} />)}</div>
+                    <div className="sd-lbl">{t('students.calActivity')}{cal.lv && !cal.lv.title ? ` · ${LEVELS.indexOf(cal.lv) + 1} / ${LEVELS.length}` : ''}</div>
+                    {cal.lv && cal.lv.title ? null : <div className="sd-steps">{LEVELS.map((l, i) => <i key={l.id} className={cal.lv && i <= LEVELS.indexOf(cal.lv) ? 'on' : ''} />)}</div>}
                     {cal.lv ? (
                       <>
-                        <b>{t(`cal.lv.${cal.lv.id}`)} · ×{cal.lv.k}</b>
-                        <span className="muted small">{t(`cal.lv.${cal.lv.id}.d`)}</span>
+                        <b>{cal.lv.title ? (cal.lv.title[locale] || cal.lv.title.uk) : t(`cal.lv.${cal.lv.id}`)} · ×{cal.lv.k}</b>
+                        <span className="muted small">{cal.lv.title ? (cal.lv.hint[locale] || cal.lv.hint.uk) : t(`cal.lv.${cal.lv.id}.d`)}</span>
+                        {cal.lv.title && <span className="muted small">{t('students.calBaseOnly')}</span>}
                       </>
                     ) : (
                       <span className="muted small">{t('students.calNoLevel')}</span>

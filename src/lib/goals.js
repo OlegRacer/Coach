@@ -1,29 +1,20 @@
 // Добові норми з анкети: вода (з розгоном) і калорії з БЖВ. Спільне для плиток і щоденника.
-import { LEVELS, bmr, bodyOf, complete, goalValue, macros, readCalGoal } from './calories.js';
+import { bmr, bodyOf, complete, goalValue, macros, readCalGoal, calcTdee, activityId } from './calories.js';
 import { calculateDailyWater } from './water.js';
 import { readPlan, rampGoal } from './waterPlan.js';
-
-const ls = (k) => {
-  try {
-    return localStorage.getItem(k) || '';
-  } catch {
-    return '';
-  }
-};
 
 export function waterTargetFor(details) {
   const body = bodyOf(details);
   const age = body.year ? new Date().getFullYear() - body.year : 30;
-  const lvId = (details && details.cal_level) || ls('cal-level');
-  const lv = LEVELS.find((l) => l.id === lvId);
+  const calc = calcTdee(details);
   let target = 2000;
   if (body.weight) {
     try {
       const r = calculateDailyWater({
         weightKg: body.weight,
         age,
-        tdee: complete(body) && lv ? Math.round(bmr(body) * lv.k) : null,
-        activity: lv ? lv.id : 'moderate'
+        tdee: calc && calc.total > 0 ? Math.round(calc.total) : null,
+        activity: calc && calc.k ? activityId(calc.k) : 'moderate'
       });
       target = Math.min(4000, Math.max(1500, r.plainWaterMl));
     } catch {
@@ -36,14 +27,13 @@ export function waterTargetFor(details) {
 export function goalsFor(details) {
   const body = bodyOf(details);
   const w = waterTargetFor(details);
-  const lvId = (details && details.cal_level) || ls('cal-level');
-  const lv = LEVELS.find((l) => l.id === lvId);
+  const calc = calcTdee(details);
   const goal = readCalGoal();
   let kcal = 0;
   let mac = [];
   if (complete(body)) {
     const base = bmr(body);
-    kcal = lv ? goalValue(base * lv.k, base, goal) : goalValue(base, base, 'maintain');
+    kcal = calc && calc.total > 0 ? goalValue(calc.total, base, goal) : goalValue(base, base, 'maintain');
     mac = macros(kcal, body.weight, goal);
   }
   const g = (id) => (mac.find((m) => m.id === id) || { g: 0 }).g;

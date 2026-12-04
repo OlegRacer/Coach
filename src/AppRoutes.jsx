@@ -3,6 +3,7 @@ import { useAuth } from './auth/index.jsx';
 import { Routes, Route } from 'react-router-dom';
 import Home from './pages/Home.jsx';
 import PackPage from './pages/PackPage.jsx';
+import LifestyleAdmin from './admin/LifestyleAdmin.jsx';
 import TrainingAdmin from './admin/TrainingAdmin.jsx';
 import Training from './pages/Training.jsx';
 import AdminBoundary from './admin/AdminBoundary.jsx';
@@ -116,6 +117,7 @@ export default function AppRoutes({ extra = null }) {
         </AdminBoundary>
       }
     />
+    <Route path="/admin/lifestyle" element={<AdminBoundary><LifestyleAdmin /></AdminBoundary>} />
     <Route path="/admin/training" element={<AdminBoundary><TrainingAdmin /></AdminBoundary>} />
     <Route path="/admin/partners" element={<AdminBoundary><PartnersAdmin /></AdminBoundary>} />
     <Route path="/chat" element={<Chat />} />

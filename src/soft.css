@@ -759,3 +759,13 @@ button.set-row.link-row { padding: 0; margin: 0; font: inherit; text-align: left
 .wk-sum { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; }
 .wk-sum b { text-align: right; }
 .wk-entry { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* ---------- Розбивка норми калорій ---------- */
+.cal-seg { display: flex; height: 14px; border-radius: 8px; overflow: hidden; margin: 4px 0 6px; background: rgba(127,127,127,.2); }
+.cal-seg i { display: block; }
+.seg-base { background: #a8d27a; }
+.seg-home { background: #7fb3d9; }
+.seg-steps { background: #e9a93b; }
+.seg-train { background: #c78ad9; }
+.seg-adj { background: #9aa0aa; }
+.cal-dot2 { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; }
