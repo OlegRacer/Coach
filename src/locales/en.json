@@ -1131,5 +1131,11 @@
   "life.params": "Parameters",
   "life.stepKcal": "Kcal per 1000 steps above baseline, per kg",
   "life.baseSteps": "Baseline steps already in daily life",
-  "wk.runSql2": "run supabase-calories2.sql"
+  "wk.runSql2": "run supabase-calories2.sql",
+  "dyn.title": "Dynamic target",
+  "dyn.hint": "More on workout days, less on rest days",
+  "dyn.avg": "Weekly average: {n} kcal. It stays the same: calories are only redistributed between days (up to ±20%, protein and fat fixed, carbs move).",
+  "dyn.trainDay": "Workout day {n} kcal",
+  "dyn.restDay": "Rest day {n} kcal",
+  "dyn.planned": "from schedule, updates after the class"
 }

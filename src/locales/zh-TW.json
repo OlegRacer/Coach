@@ -1131,5 +1131,11 @@
   "life.params": "參數",
   "life.stepKcal": "每 1000 步（超出基準）每公斤大卡",
   "life.baseSteps": "日常已計入的基準步數",
-  "wk.runSql2": "請執行 supabase-calories2.sql"
+  "wk.runSql2": "請執行 supabase-calories2.sql",
+  "dyn.title": "動態目標",
+  "dyn.hint": "訓練日較多，休息日較少",
+  "dyn.avg": "每週平均：{n} 大卡，維持不變，只是在各天之間重新分配（最多 ±20%，蛋白質與脂肪固定，碳水變動）。",
+  "dyn.trainDay": "訓練日 {n} 大卡",
+  "dyn.restDay": "休息日 {n} 大卡",
+  "dyn.planned": "依課表，課後更新"
 }

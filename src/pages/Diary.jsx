@@ -6,6 +6,8 @@ import FoodSheet from '../components/FoodSheet.jsx';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { goalsFor } from '../lib/goals.js';
+import { useDynPlan } from '../lib/dyn.js';
+import { bodyOf } from '../lib/calories.js';
 import { supabase } from '../lib/supabase.js';
 import { dayStr, ensureMonth, foodTotals, getDay, waterMl, weights, useDiaryTick } from '../lib/diary.js';
 
@@ -55,7 +57,14 @@ export function DiaryBody() {
   const [sel, setSel] = useState(dayStr());
   const [wOpen, setWOpen] = useState(false);
   const [fOpen, setFOpen] = useState(false);
-  const goals = goalsFor(details);
+  const [, setTk] = useState(0);
+  useEffect(() => {
+    const on = () => setTk((x) => x + 1);
+    window.addEventListener('cal-goal', on);
+    return () => window.removeEventListener('cal-goal', on);
+  }, []);
+  useDynPlan(bodyOf(details).weight);
+  const goals = goalsFor(details, sel);
   useEffect(() => { ensureMonth(user, ym.y, ym.m); }, [user, ym]);
 
   const first = new Date(ym.y, ym.m, 1);
@@ -98,7 +107,8 @@ export function DiaryBody() {
             const w = waterMl(key);
             const k = foodTotals(key).kcal;
             const wp = goals.water ? Math.min(1, w / goals.water) : 0;
-            const kp = goals.kcal ? Math.min(1, k / goals.kcal) : 0;
+            const gk = goalsFor(details, key).kcal;
+            const kp = gk ? Math.min(1, k / gk) : 0;
             return (
               <button type="button" key={key} className={'dy-day' + (key === sel ? ' sel' : '') + (key === today ? ' today' : '')} onClick={() => setSel(key)} disabled={key > today}>
                 <b>{d}</b>

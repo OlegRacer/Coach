@@ -106,18 +106,21 @@ export const writeCalAdj = (n) => {
 // відповідність коефіцієнта старим рівням (для розрахунку води)
 export const activityId = (k) => (k < 1.25 ? 'sedentary' : k < 1.35 ? 'light' : k < 1.5 ? 'moderate' : 'high');
 
-// Витрати на тренування за добу (ккал): чисті (понад спокій) за MET: силові ≈3,5 за ~2,5 хв на підхід, активність 3 (помірна) / 6 (висока)
-export function trainKcalPerDay(weight, end = dayStr()) {
+// Витрати на тренування (ккал): чисті (понад спокій) за MET: силові ≈3,5 за ~2,5 хв на підхід, активність 3 (помірна) / 6 (висока)
+export const setsKcal = (n, weight) => (n * 3.5 * weight * 2.5) / 60;
+export const actKcal = (min, int, weight) => ((int === 'h' ? 6 : 3) * weight * min) / 60;
+export function trainKcalOfDay(day, weight) {
   let kcal = 0;
-  lastDays(7, end).forEach((day) => {
-    getEntries(day).forEach((e) => {
-      if (e.kind === 's') {
-        const n = e.n != null ? Number(e.n) || 0 : (e.ex || []).reduce((c, x) => c + (x.sets || []).filter((y) => !y.w).length, 0);
-        kcal += (n * 3.5 * weight * 2.5) / 60;
-      } else if (e.kind === 'a') kcal += ((e.int === 'h' ? 6 : 3) * weight * (Number(e.min) || 0)) / 60;
-    });
+  getEntries(day).forEach((e) => {
+    if (e.kind === 's') {
+      const n = e.n != null ? Number(e.n) || 0 : (e.ex || []).reduce((c, x) => c + (x.sets || []).filter((y) => !y.w).length, 0);
+      kcal += setsKcal(n, weight);
+    } else if (e.kind === 'a') kcal += actKcal(Number(e.min) || 0, e.int, weight);
   });
-  return kcal / 7;
+  return kcal;
+}
+export function trainKcalPerDay(weight, end = dayStr()) {
+  return lastDays(7, end).reduce((s, d) => s + trainKcalOfDay(d, weight), 0) / 7;
 }
 const dayAvgSteps = () => {
   let sum = 0, n = 0;

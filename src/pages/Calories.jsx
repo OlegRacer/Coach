@@ -9,6 +9,8 @@ import { MACRO_ICON } from '../lib/macroIcons.jsx';
 import MacroSheet from '../components/MacroSheet.jsx';
 import { CAL_GOALS, bmr, bodyOf, complete, round10, goalValue, readCalGoal, macros, calcTdee, calibrate, readLife, refreshLife, writeCalAdj } from '../lib/calories.js';
 import { myTotals } from '../lib/workouts.js';
+import { dayPlan } from '../lib/goals.js';
+import { readDyn, writeDyn, useDynPlan, weekDays } from '../lib/dyn.js';
 import { dayStr } from '../lib/diary.js';
 
 // Вертикальна карусель: видно один пункт. onSettle(i) — коли прокрутка зупинилась на пункті (за потреби); marks — які крапки підсвічені.
@@ -84,6 +86,7 @@ export default function Calories() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [, setTick] = useState(0);
+  const [dyn, setDynS] = useState(readDyn);
   useEffect(() => {
     const on = () => setTick((x) => x + 1);
     ['work-change', 'diary-change', 'cal-goal'].forEach((e) => window.addEventListener(e, on));
@@ -111,6 +114,7 @@ export default function Calories() {
     supabase.auth.getSession().then(({ data }) => {
       const m = data && data.session && data.session.user && data.session.user.user_metadata;
       if (m && m.cal_level) setLevel(m.cal_level);
+      if (m && m.cal_dyn != null) { try { localStorage.setItem('cal-dyn', m.cal_dyn ? '1' : '0'); } catch { /* ignore */ } setDynS(!!m.cal_dyn); }
       if (m && m.cal_adj != null) { try { localStorage.setItem('cal-adj', String(Number(m.cal_adj) || 0)); } catch { /* ignore */ } }
     });
   }, [user]);
@@ -179,7 +183,13 @@ export default function Calories() {
   const life = readLife();
   const calc = ok ? calcTdee({ ...(details || {}), cal_level: level }) : null;
   const tdee = calc && calc.total > 0 ? calc.total : 0;
+  useDynPlan(body.weight);
   const tot = myTotals(dayStr());
+  const week = dyn && ok ? weekDays(dayStr()).map((d) => ({ d, p: dayPlan({ ...(details || {}), cal_level: level }, d) })) : [];
+  const wvals = week.map((x) => (x.p ? x.p.kcal : 0));
+  const wmax = week.length ? Math.max(...wvals, 1) : 1;
+  const wmin = week.length ? Math.min(...wvals) * 0.9 : 0;
+  const toggleDyn = () => { const v = !dyn; setDynS(v); writeDyn(v); };
   const cal2 = ok ? calibrate() : null;
   const adjNow = calc ? calc.adj : 0;
   const diff = cal2 && cal2.ready && calc ? cal2.actual - (calc.total - adjNow) : 0;
@@ -243,6 +253,24 @@ export default function Calories() {
             <div className="row between"><span>{t('cal.trainWeek')}</span><b className="cal-val">{tot.sets} {t('wk.sets')} · {tot.min} {t('wk.min')}</b></div>
             <span className="muted small">{tot.steps || tot.sets || tot.min ? t('cal.autoHint') : t('cal.noLog')}</span>
           </section>
+
+          {tdee > 0 && (
+            <section className="card stack">
+              <div className="row between">
+                <span><b>{t('dyn.title')}</b><br /><span className="muted small">{t('dyn.hint')}</span></span>
+                <button type="button" className={'sw' + (dyn ? ' on' : '')} role="switch" aria-checked={dyn} aria-label={t('dyn.title')} onClick={toggleDyn}><i /></button>
+              </div>
+              {dyn && week.length > 0 && (
+                <>
+                  <div className="dyn-bars" aria-hidden="true">
+                    {week.map((x) => <i key={x.d} className={x.p && x.p.kind === 'train' ? 't' : ''} style={{ height: 25 + (((x.p ? x.p.kcal : 0) - wmin) / Math.max(1, wmax - wmin)) * 75 + '%' }} />)}
+                  </div>
+                  <div className="dyn-lab">{week.map((x) => <span key={x.d}>{new Date(x.d + 'T12:00:00').toLocaleDateString(locale, { weekday: 'short' })}</span>)}</div>
+                  <span className="muted small">{t('dyn.avg', { n: fmt(week[0].p ? week[0].p.gv : 0) })}</span>
+                </>
+              )}
+            </section>
+          )}
 
           <section className="card stack">
             <h2 className="h2">{t('cal.goalsTitle')}</h2>

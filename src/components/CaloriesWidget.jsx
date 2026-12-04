@@ -7,7 +7,8 @@ import { MACRO_ICON } from '../lib/macroIcons.jsx';
 import MacroSheet from '../components/MacroSheet.jsx';
 import FoodSheet from './FoodSheet.jsx';
 import { dayStr, foodTotals, useDiaryTick } from '../lib/diary.js';
-import { goalsFor } from '../lib/goals.js';
+import { dayPlan, goalsFor } from '../lib/goals.js';
+import { useDynPlan } from '../lib/dyn.js';
 import { bmr, bodyOf, complete, goalValue, macros, readCalGoal, calcTdee, refreshLife } from '../lib/calories.js';
 
 // Велика плитка «Калорії»: денна норма (формула Міффліна — Сан Жеора) і БЖВ у грамах та відсотках.
@@ -19,21 +20,25 @@ export default function CaloriesWidget() {
   useEffect(() => { refreshLife(); }, []);
   const base = ok ? bmr(body) : 0;
   const [goal, setGoal] = useState(readCalGoal);
+  const [, setTk] = useState(0);
   useEffect(() => {
-    const on = () => setGoal(readCalGoal());
+    const on = () => { setGoal(readCalGoal()); setTk((x) => x + 1); };
     window.addEventListener('work-change', on);
     window.addEventListener('cal-goal', on);
     window.addEventListener('focus', on);
     return () => { window.removeEventListener('cal-goal', on); window.removeEventListener('work-change', on); window.removeEventListener('focus', on); };
   }, []);
   const calc = ok ? calcTdee(details) : null;
-  const value = ok ? (calc && calc.total > 0 ? goalValue(calc.total, base, goal) : goalValue(base, base, 'maintain')) : 0;
+  useDynPlan(body.weight);
+  const dp = ok ? dayPlan(details, dayStr()) : null;
+  const value0 = ok ? (calc && calc.total > 0 ? goalValue(calc.total, base, goal) : goalValue(base, base, 'maintain')) : 0;
+  const value = dp ? dp.kcal : value0;
   const [food, setFood] = useState(null);
   const [add, setAdd] = useState(false);
   useDiaryTick();
   const today = dayStr();
   const eaten = foodTotals(today);
-  const mac = ok && body.weight ? macros(value, body.weight, goal) : [];
+  const mac = dp ? dp.mac : ok && body.weight ? macros(value, body.weight, goal) : [];
   return (
     <section className="card cw-card cw-cal" aria-label={t('cw.title')}>
       <div className="cw-head">
@@ -56,6 +61,12 @@ export default function CaloriesWidget() {
             <b>{value.toLocaleString(locale)}</b>
             <span>{t('cw.unitDay')}</span>
           </div>
+          {dp && dp.kind !== 'flat' && (
+            <div className={'cw-dyn ' + dp.kind}>
+              {t(dp.kind === 'train' ? 'dyn.trainDay' : 'dyn.restDay', { n: (dp.delta > 0 ? '+' : '') + dp.delta })}
+              {dp.planned && <small>{t('dyn.planned')}</small>}
+            </div>
+          )}
           {eaten.kcal > 0 && <div className="cw-eaten">{t('food.eaten', { n: eaten.kcal.toLocaleString(locale), goal: value.toLocaleString(locale) })}</div>}
           <div className="cw-macros" role="group" aria-label={t('cal.macroTitle')}>
             {mac.map((m) => (
@@ -68,7 +79,7 @@ export default function CaloriesWidget() {
               </button>
             ))}
           </div>
-          {!lv && <Link to="/calories" className="cw-hint">{t('cw.pickLevel')}</Link>}
+          {!(calc && calc.total > 0) && <Link to="/calories" className="cw-hint">{t('cw.pickLevel')}</Link>}
         </>
       ) : (
         <Link to="/calories" className="cw-empty">
@@ -76,7 +87,7 @@ export default function CaloriesWidget() {
         </Link>
       )}
       <MacroSheet sel={food} onClose={() => setFood(null)} />
-      <FoodSheet open={add} day={today} goals={goalsFor(details)} onClose={() => setAdd(false)} />
+      <FoodSheet open={add} day={today} goals={goalsFor(details, today)} onClose={() => setAdd(false)} />
     </section>
   );
 }
