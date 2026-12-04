@@ -9,7 +9,7 @@ import FoodSheet from './FoodSheet.jsx';
 import { dayStr, foodTotals, useDiaryTick } from '../lib/diary.js';
 import { dayPlan, goalsFor } from '../lib/goals.js';
 import { useDynPlan } from '../lib/dyn.js';
-import { bmr, bodyOf, complete, goalValue, macros, readCalGoal, calcTdee, refreshLife } from '../lib/calories.js';
+import { bmr, ownBody as bodyOf, complete, goalValue, macros, readCalGoal, calcTdee, refreshLife } from '../lib/calories.js';
 
 // Велика плитка «Калорії»: денна норма (формула Міффліна — Сан Жеора) і БЖВ у грамах та відсотках.
 export default function CaloriesWidget() {
@@ -38,7 +38,7 @@ export default function CaloriesWidget() {
   useDiaryTick();
   const today = dayStr();
   const eaten = foodTotals(today);
-  const mac = dp ? dp.mac : ok && body.weight ? macros(value, body.weight, goal) : [];
+  const mac = dp ? dp.mac : ok && body.weight ? macros(value, body.weight, goal, body.lbm) : [];
   return (
     <section className="card cw-card cw-cal" aria-label={t('cw.title')}>
       <div className="cw-head">

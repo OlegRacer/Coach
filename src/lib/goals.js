@@ -1,5 +1,5 @@
 // Добові норми з анкети: вода (з розгоном) і калорії з БЖВ. Спільне для плиток і щоденника.
-import { bmr, bodyOf, complete, goalValue, macros, readCalGoal, calcTdee, activityId } from './calories.js';
+import { bmr, ownBody as bodyOf, complete, goalValue, macros, readCalGoal, calcTdee, activityId } from './calories.js';
 import { dynKcal, readDyn } from './dyn.js';
 import { calculateDailyWater } from './water.js';
 import { readPlan, rampGoal } from './waterPlan.js';
@@ -35,7 +35,7 @@ export function dayPlan(details, day) {
   const base = bmr(body);
   const gv = goalValue(calc.total, base, goal);
   const d = dynKcal(gv, base, body.weight, day);
-  const m0 = macros(gv, body.weight, goal);
+  const m0 = macros(gv, body.weight, goal, body.lbm);
   const p = m0.find((x) => x.id === 'protein').g;
   const f = m0.find((x) => x.id === 'fat').g;
   const c = Math.max(0, Math.round((d.kcal - p * 4 - f * 9) / 4));
@@ -55,7 +55,7 @@ export function goalsFor(details, day) {
   if (complete(body)) {
     const base = bmr(body);
     kcal = calc && calc.total > 0 ? goalValue(calc.total, base, goal) : goalValue(base, base, 'maintain');
-    mac = macros(kcal, body.weight, goal);
+    mac = macros(kcal, body.weight, goal, body.lbm);
     const dp = dayPlan(details, day);
     if (dp) {
       kcal = dp.kcal;

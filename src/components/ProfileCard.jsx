@@ -113,6 +113,7 @@ export default function ProfileCard({ tail = false }) {
   const blocks = {
     pay: user && !isAdmin ? links('/plans', t('pay.title')) : null,
     equip: links('/equipment', t('equip.mine')),
+    body: user ? links('/body', t('body.title')) : null,
     ui: <UiSwitch />,
     theme: <ThemeSwitch />,
     logins: <LinkedLogins />,

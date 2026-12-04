@@ -16,9 +16,19 @@ export function bodyOf(d) {
     year: Number(x.birth_year) || 0
   };
 }
+// Для власних розрахунків учня: якщо ввімкнено «за сухою масою» і є заміри — додаємо суху масу (кг)
+export function ownBody(d) {
+  const b = bodyOf(d);
+  if (readLbm() && b.gender && b.height && b.weight) {
+    const l = leanMass(b.gender, b.height, b.weight);
+    if (l) b.lbm = l;
+  }
+  return b;
+}
 export const complete = (b) => !!(b.gender && b.weight && b.height && b.year);
 
 export function bmr(b) {
+  if (b.lbm) return 370 + 21.6 * b.lbm; // Кетч-Макардл: за сухою масою
   const age = new Date().getFullYear() - b.year;
   return 10 * b.weight + 6.25 * b.height - 5 * age + (b.gender === 'male' ? 5 : -161);
 }
@@ -47,8 +57,9 @@ export const goalValue = (tdee, base, goal) => {
 
 // БЖВ на день: білки за вагою (залежно від цілі), жири ~28% калорій, решта — вуглеводи. Білки/вуглеводи 4 ккал/г, жири 9 ккал/г.
 const PROT_PER_KG = { lose: 2.0, maintain: 1.6, gain: 1.8 };
-export function macros(kcal, weight, goal) {
-  const p = Math.round(weight * (PROT_PER_KG[goal] || 1.6));
+const PROT_PER_LBM = { lose: 2.5, maintain: 2.0, gain: 2.25 };
+export function macros(kcal, weight, goal, lbm) {
+  const p = lbm ? Math.round(lbm * (PROT_PER_LBM[goal] || 2.0)) : Math.round(weight * (PROT_PER_KG[goal] || 1.6));
   const f = Math.round((kcal * 0.28) / 9);
   const c = Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4));
   const tot = p * 4 + f * 9 + c * 4 || 1;
@@ -66,6 +77,7 @@ export function macros(kcal, weight, goal) {
 import { supabase } from './supabase.js';
 import { dayStr, foodTotals, weights } from './diary.js';
 import { getEntries, lastDays } from './workouts.js';
+import { leanMass, readLbm } from './body.js';
 
 export const DEFAULT_LIFE = [
   { id: 'sit', title: { uk: 'Сидяча, висока розумова робота', en: 'Sedentary, heavy mental work', 'zh-TW': '久坐、高腦力工作' }, hint: { uk: 'Більшість дня сидите, мало рухаєтесь', en: 'Mostly seated, little movement', 'zh-TW': '大部分時間坐著，活動少' }, k: 1.2 },
@@ -132,7 +144,7 @@ const dayAvgSteps = () => {
 };
 // Розрахунок норми підтримки: { base, home, steps, train, adj, total, k, opt, legacy }
 export function calcTdee(details) {
-  const body = bodyOf(details);
+  const body = ownBody(details);
   if (!complete(body)) return null;
   const base = bmr(body);
   const id = lsGet('cal-level') || (details && details.cal_level);

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import TopBar from '../components/TopBar.jsx';
 import Locked from '../components/Locked.jsx';
 import { useAuth } from '../auth/index.jsx';
@@ -7,11 +8,12 @@ import { useContent } from '../lib/content.jsx';
 import { supabase } from '../lib/supabase.js';
 import { MACRO_ICON } from '../lib/macroIcons.jsx';
 import MacroSheet from '../components/MacroSheet.jsx';
-import { CAL_GOALS, bmr, bodyOf, complete, round10, goalValue, readCalGoal, macros, calcTdee, calibrate, readLife, refreshLife, writeCalAdj } from '../lib/calories.js';
+import { CAL_GOALS, bmr, ownBody as bodyOf, complete, round10, goalValue, readCalGoal, macros, calcTdee, calibrate, readLife, refreshLife, writeCalAdj } from '../lib/calories.js';
 import { myTotals } from '../lib/workouts.js';
 import { dayPlan } from '../lib/goals.js';
 import { readDyn, writeDyn, useDynPlan, weekDays } from '../lib/dyn.js';
 import { dayStr } from '../lib/diary.js';
+import { lastMeasure, leanMass, readLbm, writeLbm, useBody } from '../lib/body.js';
 
 // Вертикальна карусель: видно один пункт. onSettle(i) — коли прокрутка зупинилась на пункті (за потреби); marks — які крапки підсвічені.
 function VCar({ count, index, initial, onSettle, marks, label, children }) {
@@ -87,6 +89,8 @@ export default function Calories() {
   const [err, setErr] = useState('');
   const [, setTick] = useState(0);
   const [dyn, setDynS] = useState(readDyn);
+  const [lbmOn, setLbmOn] = useState(readLbm);
+  useBody();
   useEffect(() => {
     const on = () => setTick((x) => x + 1);
     ['work-change', 'diary-change', 'cal-goal'].forEach((e) => window.addEventListener(e, on));
@@ -115,6 +119,7 @@ export default function Calories() {
       const m = data && data.session && data.session.user && data.session.user.user_metadata;
       if (m && m.cal_level) { setLevel(m.cal_level); try { localStorage.setItem('cal-level', m.cal_level); } catch { /* ignore */ } }
       if (m && m.cal_dyn != null) { try { localStorage.setItem('cal-dyn', m.cal_dyn ? '1' : '0'); } catch { /* ignore */ } setDynS(!!m.cal_dyn); }
+      if (m && m.cal_lbm != null) { try { localStorage.setItem('cal-lbm', m.cal_lbm ? '1' : '0'); } catch { /* ignore */ } setLbmOn(!!m.cal_lbm); }
       if (m && m.cal_adj != null) { try { localStorage.setItem('cal-adj', String(Number(m.cal_adj) || 0)); } catch { /* ignore */ } }
     });
   }, [user]);
@@ -189,13 +194,15 @@ export default function Calories() {
   const wvals = week.map((x) => (x.p ? x.p.kcal : 0));
   const wmax = week.length ? Math.max(...wvals, 1) : 1;
   const wmin = week.length ? Math.min(...wvals) * 0.9 : 0;
+  const hasLean = !!(lastMeasure() && body.gender && body.height && leanMass(body.gender, body.height, body.weight));
+  const toggleLbm = () => { const v = !lbmOn; setLbmOn(v); writeLbm(v); };
   const toggleDyn = () => { const v = !dyn; setDynS(v); writeDyn(v); };
   const cal2 = ok ? calibrate() : null;
   const adjNow = calc ? calc.adj : 0;
   const diff = cal2 && cal2.ready && calc ? cal2.actual - (calc.total - adjNow) : 0;
   const applyAdj = (n) => writeCalAdj(Math.max(-400, Math.min(400, Math.round(n / 10) * 10)));
   const target = tdee ? goalValue(tdee, base, goal) : 0;
-  const mac = target && body.weight ? macros(target, body.weight, goal) : [];
+  const mac = target && body.weight ? macros(target, body.weight, goal, body.lbm) : [];
   const gIdx = CAL_GOALS.findIndex((g) => g.id === goal);
 
   return (
@@ -276,6 +283,19 @@ export default function Calories() {
               )}
             </section>
           )}
+
+          <section className="card stack">
+            <div className="row between">
+              <span><b>{t('body.title')}</b><br /><span className="muted small">{t('body.calHint')}</span></span>
+              <Link to="/body" className="btn-ghost btn-small">{t('body.open')}</Link>
+            </div>
+            {hasLean && (
+              <div className="row between">
+                <span><b>{t('body.lbmTitle')}</b><br /><span className="muted small">{t('body.lbmHint')}</span></span>
+                <button type="button" className={'sw' + (lbmOn ? ' on' : '')} role="switch" aria-checked={lbmOn} aria-label={t('body.lbmTitle')} onClick={toggleLbm}><i /></button>
+              </div>
+            )}
+          </section>
 
           <section className="card stack">
             <h2 className="h2">{t('cal.goalsTitle')}</h2>

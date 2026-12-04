@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AccessPanel from './AccessPanel.jsx';
 import StudentTraining from './StudentTraining.jsx';
+import StudentBody from './StudentBody.jsx';
 import StudentDiary from './StudentDiary.jsx';
 import { TrainerPicker, NotePanel, StudioEditor } from './StudentExtra.jsx';
 import TopBar from '../components/TopBar.jsx';
@@ -136,6 +137,8 @@ export default function Students() {
     try {
       const det = Array.isArray(x.student_details) ? x.student_details[0] : x.student_details;
       if (det && det.photo_path) await supabase.storage.from('avatars').remove([det.photo_path]);
+      const bp = await supabase.storage.from('body').list(x.id, { limit: 1000 });
+      if (bp.data && bp.data.length) await supabase.storage.from('body').remove(bp.data.map((f) => `${x.id}/${f.name}`));
       const { data } = await supabase.storage.from('payments').list(x.id, { limit: 1000 });
       if (data && data.length) await supabase.storage.from('payments').remove(data.map((f) => `${x.id}/${f.name}`));
     } catch {
@@ -196,7 +199,7 @@ export default function Students() {
     const myStudios = studios.filter((g) => stLinks.some((l) => l.student_id === s.id && l.studio_id === g.id));
     const myClasses = classes.filter((x) => classLinks.some((l) => l.student_id === s.id && l.class_id === x.id));
     const coachOn = !!coach[s.id] && new Date(coach[s.id]) > new Date();
-    const tabs = [['profile', t('students.tabProfile')], ['cal', t('students.tabCal')], ['train', t('wk.title')], ...(coachOn ? [['coach', t('coach.tab')]] : []), ['manage', t('students.tabManage')]];
+    const tabs = [['profile', t('students.tabProfile')], ['cal', t('students.tabCal')], ['train', t('wk.title')], ['body', t('body.title')], ...(coachOn ? [['coach', t('coach.tab')]] : []), ['manage', t('students.tabManage')]];
     const goalsList = (det && det.goals) || [];
     return (
       <main className="page">
@@ -298,6 +301,7 @@ export default function Students() {
           )}
 
           {tab === 'train' && <StudentTraining studentId={s.id} coaching={coachOn} />}
+          {tab === 'body' && <StudentBody studentId={s.id} details={det} />}
           {tab === 'coach' && coachOn && (
             <>
               <p className="muted small">{t('coach.until', { date: new Date(coach[s.id]).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) })}</p>
