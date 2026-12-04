@@ -134,6 +134,7 @@ export default function ProfileCard({ tail = false }) {
     apush: isAdmin ? links('/admin/push', t('bc.title')) : null,
     achal: isAdmin ? links('/admin/challenges', t('chal.admin')) : null,
     acontent: isAdmin ? links('/admin/content', t('content.link')) : null,
+    atraining: isAdmin ? links('/admin/training', t('tradm.title')) : null,
     apartners: isAdmin ? links('/admin/partners', t('partners.title')) : null,
     aequip: isAdmin ? links('/admin/equipment', t('equip.admin')) : null,
     astorage: isAdmin ? links('/admin/storage', t('mem.title')) : null,

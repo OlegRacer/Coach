@@ -6,6 +6,7 @@ import { useL, useContent } from './content.jsx';
 import { itemDate } from './challenges.js';
 
 const KEY = 'schedule:v1';
+const shared = { inflight: null, last: 0 };
 
 const read = (k, fallback) => {
   try {
@@ -86,6 +87,7 @@ const normPersonal = (r) => ({
   pid: r.id,
   personal: true,
   kind: r.kind,
+  wtype: r.wtype || '',
   title: r.title,
   place: r.place || '',
   to: pathFor(r),
@@ -107,15 +109,15 @@ export function useSchedule() {
   const [studios, setStudios] = useState(() => read(KEY + ':g', []));
   const [classes, setClasses] = useState(() => read(KEY + ':k', []));
   const [mineIds, setMineIds] = useState(() => (uid ? read(`${KEY}:m:${uid}`, []) : []));
-  const [myStudios, setMyStudios] = useState([]);
-  const [myClasses, setMyClasses] = useState([]);
+  const [myStudios, setMyStudios] = useState(() => (uid ? read(`${KEY}:ms:${uid}`, []) : []));
+  const [myClasses, setMyClasses] = useState(() => (uid ? read(`${KEY}:mc:${uid}`, []) : []));
   const [personal, setPersonal] = useState(() => (uid ? read(`${KEY}:p:${uid}`, []) : []));
   const [chal, setChal] = useState(() => (uid ? read(`${KEY}:c:${uid}`, null) : null));
   const [loaded, setLoaded] = useState(false);
   const L = useL();
   const content = useContent();
 
-  const load = useCallback(async () => {
+  const fetchAll = useCallback(async () => {
     try {
       const [tr, sl, xs] = await Promise.all([
         supabase.from('trainers').select('*').order('sort').order('created_at'),
@@ -136,7 +138,8 @@ export function useSchedule() {
         setStudios(st.data || []);
         write(KEY + ':g', st.data || []);
       }
-      let ks = await supabase.from('studio_classes').select('id,studio_id,name,equipment');
+      let ks = await supabase.from('studio_classes').select('id,studio_id,name,equipment,kind,sets,intensity');
+      if (ks.error) ks = await supabase.from('studio_classes').select('id,studio_id,name,equipment');
       if (ks.error) ks = await supabase.from('studio_classes').select('id,studio_id,name');
       if (!ks.error) {
         setClasses(ks.data || []);
@@ -150,8 +153,8 @@ export function useSchedule() {
           supabase.from('student_studios').select('studio_id').eq('student_id', uid),
           supabase.from('student_classes').select('class_id').eq('student_id', uid)
         ]);
-        if (!ms.error) setMyStudios((ms.data || []).map((r) => r.studio_id));
-        if (!mc.error) setMyClasses((mc.data || []).map((r) => r.class_id));
+        if (!ms.error) { const v = (ms.data || []).map((r) => r.studio_id); setMyStudios(v); write(`${KEY}:ms:${uid}`, v); }
+        if (!mc.error) { const v = (mc.data || []).map((r) => r.class_id); setMyClasses(v); write(`${KEY}:mc:${uid}`, v); }
         const pi = await supabase.from('student_plan_items').select('*').eq('student_id', uid);
         if (!pi.error) {
           const list = (pi.data || []).map(normPersonal);
@@ -190,6 +193,48 @@ export function useSchedule() {
     }
   }, [uid]);
 
+  // Кілька віджетів на одному екрані не мають вантажити розклад удвічі: запит спільний, інші читають копію з телефону.
+  const hydrate = useCallback(() => {
+    setTrainers(read(KEY + ':t', []));
+    setSlots(read(KEY + ':s', []));
+    setStudios(read(KEY + ':g', []));
+    setClasses(read(KEY + ':k', []));
+    if (uid) {
+      setMineIds(read(`${KEY}:m:${uid}`, []));
+      setPersonal(read(`${KEY}:p:${uid}`, []));
+      setChal(read(`${KEY}:c:${uid}`, null));
+      setMyStudios(read(`${KEY}:ms:${uid}`, []));
+      setMyClasses(read(`${KEY}:mc:${uid}`, []));
+    }
+  }, [uid]);
+  const load = useCallback(async (force) => {
+    if (shared.inflight) {
+      await shared.inflight;
+      hydrate();
+      setLoaded(true);
+      return;
+    }
+    if (force !== true && Date.now() - shared.last < 30000) {
+      hydrate();
+      setLoaded(true);
+      return;
+    }
+    shared.inflight = fetchAll();
+    try {
+      await shared.inflight;
+    } finally {
+      shared.inflight = null;
+      shared.last = Date.now();
+    }
+    window.dispatchEvent(new Event('schedule:loaded'));
+  }, [fetchAll, hydrate]);
+
+  useEffect(() => {
+    const on = () => hydrate();
+    window.addEventListener('schedule:loaded', on);
+    return () => window.removeEventListener('schedule:loaded', on);
+  }, [hydrate]);
+
   useEffect(() => {
     if (!ready) return undefined;
     setMineIds(uid ? read(`${KEY}:m:${uid}`, []) : []);
@@ -198,10 +243,11 @@ export function useSchedule() {
     load();
     const onVisible = () => document.visibilityState === 'visible' && load();
     document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener('schedule:changed', load);
+    const forced = () => load(true);
+    window.addEventListener('schedule:changed', forced);
     return () => {
       document.removeEventListener('visibilitychange', onVisible);
-      window.removeEventListener('schedule:changed', load);
+      window.removeEventListener('schedule:changed', forced);
     };
   }, [ready, uid, load]);
 
@@ -241,5 +287,5 @@ export function useSchedule() {
     return out;
   }, [chal, L, content]);
   const mine = [...assigned, ...personal, ...chalItems];
-  return { trainers, studios, classes, slots, mine, loaded, reload: load };
+  return { trainers, studios, classes, slots, mine, loaded, reload: () => load(true) };
 }

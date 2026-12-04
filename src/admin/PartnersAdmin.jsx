@@ -40,6 +40,8 @@ export default function PartnersAdmin() {
   const edit = (id, patch) => setStudios((x) => x.map((s) => (s.id === id ? { ...s, ...patch } : s)));
   const saveStudio = (s) => run(supabase.from('studios').update({ name: s.name.trim() || s.name, url: (s.url || '').trim(), address: (s.address || '').trim() }).eq('id', s.id));
   const confirm = (k, fn) => { if (armed === k) { setArmed(''); fn(); } else { setArmed(k); setTimeout(() => setArmed((a) => (a === k ? '' : a)), 3000); } };
+  const setClsLocal = (c, p) => setClasses((x) => x.map((k) => (k.id === c.id ? { ...k, ...p } : k)));
+  const setCls = (c, p) => { setClsLocal(c, p); run(supabase.from('studio_classes').update(p).eq('id', c.id)); };
   const toggleEq = (c, id) => {
     const cur = c.equipment || [];
     const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
@@ -77,6 +79,20 @@ export default function PartnersAdmin() {
                         {armed === 'c' + c.id ? t('sa.deleteConfirm') : t('sa.delete')}
                       </button>
                     </div>
+                    <span className="muted small">{t('wk.classType')}</span>
+                    <div className="chips">
+                      {[['', t('wk.typeNone')], ['strength', t('wk.tabS')], ['activity', t('wk.tabA')]].map(([k, lb]) => (
+                        <button key={k || 'none'} type="button" className={'chip' + ((c.kind || '') === k ? ' active' : '')} onClick={() => setCls(c, { kind: k || null })}>{lb}</button>
+                      ))}
+                    </div>
+                    {c.kind === 'strength' && (
+                      <label className="drink-amt"><input type="number" inputMode="numeric" min="1" max="60" value={c.sets == null ? '' : c.sets} placeholder="12" onChange={(e) => setClsLocal(c, { sets: e.target.value })} onBlur={(e) => setCls(c, { sets: Math.max(1, Math.min(60, parseInt(e.target.value, 10) || 12)) })} /><span>{t('wk.setsPerClass')}</span></label>
+                    )}
+                    {c.kind === 'activity' && (
+                      <div className="chips">
+                        {[['m', t('wk.intM')], ['h', t('wk.intH')]].map(([k, lb]) => <button key={k} type="button" className={'chip' + ((c.intensity || 'm') === k ? ' active' : '')} onClick={() => setCls(c, { intensity: k })}>{lb}</button>)}
+                      </div>
+                    )}
                     <span className="muted small">{t('ss.equipment')}</span>
                     <div className="chips">
                       {equip.map((e) => (

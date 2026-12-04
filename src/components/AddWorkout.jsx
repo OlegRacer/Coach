@@ -41,6 +41,7 @@ export default function AddWorkout({ onClose, onSaved }) {
   const [time, setTime] = useState('18:00');
   const [dur, setDur] = useState('60');
   const [busy, setBusy] = useState(false);
+  const [wtype, setWtype] = useState('strength');
   const [err, setErr] = useState('');
 
   useEffect(() => {
@@ -145,7 +146,7 @@ export default function AddWorkout({ onClose, onSaved }) {
       }
       row = { ...item, ref_id: r.data.id };
     }
-    const base = { student_id: user.id, ...row };
+    const base = { student_id: user.id, ...row, wtype: isClass ? ((sd.classes.find((c) => c.id === pick) || {}).kind || '') : wtype };
     const rows = isClass
       ? [{ ...base, weekday: effSlot.weekday, on_date: effSlot.on_date, start_time: effSlot.start_time, duration_min: effSlot.duration_min }]
       : (repeat === 'weekly' ? days : [null]).map((d) => ({
@@ -155,7 +156,8 @@ export default function AddWorkout({ onClose, onSaved }) {
           start_time: d ? timeOf(d) : needTime ? time : '00:00',
           duration_min: 60
         }));
-    const { error } = await supabase.from('student_plan_items').insert(rows);
+    let { error } = await supabase.from('student_plan_items').insert(rows);
+    if (error && /wtype|column|schema/i.test(error.message || '')) ({ error } = await supabase.from('student_plan_items').insert(rows.map(({ wtype: _w, ...r }) => r)));
     setBusy(false);
     if (error) return setErr(t('ob.saveError') + ' [' + (error.code || '') + ' ' + (error.message || '') + ']');
     onSaved();
@@ -302,6 +304,13 @@ export default function AddWorkout({ onClose, onSaved }) {
           )}
           {kind && (kind !== 'class' || other) && (other ? oStudio.trim() && oClass.trim() : pick || (kind === 'app' && mode === 'mine' && name.trim() && chosen.length > 0)) && (
             <div className="stack">
+              {!isClass && (
+                <div className="chips">
+                  {[['strength', t('wk.tabS')], ['activity', t('wk.tabA')]].map(([k, lb]) => (
+                    <button key={k} type="button" className={'chip' + (wtype === k ? ' active' : '')} aria-pressed={wtype === k} onClick={() => setWtype(k)}>{lb}</button>
+                  ))}
+                </div>
+              )}
               <div className="chips">
                 {['weekly', 'once'].map((r) => (
                   <button key={r} type="button" className={'chip' + (repeat === r ? ' active' : '')} onClick={() => setRepeat(r)}>

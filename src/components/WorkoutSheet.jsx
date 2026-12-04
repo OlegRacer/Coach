@@ -1,0 +1,169 @@
+import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import Icon from './Icon.jsx';
+import { useAuth } from '../auth/index.jsx';
+import { useI18n } from '../i18n/index.jsx';
+import { useContent, useL } from '../lib/content.jsx';
+import useScrollLock from '../lib/useScrollLock.js';
+import useSheetDrag from '../lib/useSheetDrag.js';
+import { dayStr } from '../lib/diary.js';
+import { addEntry, lastSetOf, recentNames, setSteps, todaySteps, useTraining } from '../lib/workouts.js';
+
+const PRESETS = ['bike', 'walk', 'run', 'swim', 'badminton', 'dance'];
+const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+
+// «Записати тренування»: силові (кілька вправ, у кожної свої підходи) або активність + кроки.
+export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
+  const { t } = useI18n();
+  const L = useL();
+  const { user } = useAuth();
+  const { rpeOn } = useTraining(user);
+  const { exercises, exerciseOpen } = useContent();
+  useScrollLock(open);
+  const [sheetRef, drag] = useSheetDrag(open, onClose);
+  const [tab, setTab] = useState('s');
+  const [exs, setExs] = useState([]); // {key,id?,name,open,sets:[{r,kg,w}]}
+  const [adding, setAdding] = useState(false);
+  const [q, setQ] = useState('');
+  const [own, setOwn] = useState('');
+  const [rpe, setRpe] = useState(0);
+  const [an, setAn] = useState('');
+  const [min, setMin] = useState('');
+  const [inten, setInten] = useState('m');
+  const [steps, setStepsV] = useState('');
+  useEffect(() => {
+    if (!open) return;
+    setTab('s'); setExs([]); setAdding(false); setQ(''); setOwn(''); setRpe(0); setAn(''); setMin(''); setInten('m');
+    const s = todaySteps();
+    setStepsV(s ? String(s) : '');
+  }, [open]);
+  const lib = useMemo(() => exercises.filter((e) => exerciseOpen(e)), [exercises, exerciseOpen]);
+  const found = q.trim() ? lib.filter((e) => (L(e.title) || '').toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : [];
+  const recent = useMemo(() => (open ? recentNames('s') : []), [open]);
+  const recentA = useMemo(() => (open ? recentNames('a') : []), [open]);
+
+  const addEx = (name, id) => {
+    if (!name.trim()) return;
+    const last = lastSetOf(name, id);
+    setExs((l) => [...l.map((x) => ({ ...x, open: false })), { key: Math.random().toString(36).slice(2), id: id || undefined, name: name.trim(), open: true, sets: [{ r: last ? String(last.r) : '10', kg: last && last.kg ? String(last.kg) : '', w: false }] }]);
+    setAdding(false); setQ(''); setOwn('');
+  };
+  const patchEx = (key, fn) => setExs((l) => l.map((x) => (x.key === key ? fn(x) : x)));
+  const patchSet = (key, i, p) => patchEx(key, (x) => ({ ...x, sets: x.sets.map((s, j) => (j === i ? { ...s, ...p } : s)) }));
+  const addSet = (key) => patchEx(key, (x) => ({ ...x, sets: [...x.sets, { ...(x.sets[x.sets.length - 1] || { r: '10', kg: '' }), w: false }] }));
+  const delSet = (key, i) => patchEx(key, (x) => ({ ...x, sets: x.sets.filter((_, j) => j !== i) }));
+
+  const work = (x) => x.sets.filter((s) => !s.w).length;
+  const okS = exs.some((x) => work(x) > 0);
+  const okA = (an.trim() && num(min) > 0) || (num(steps) > 0 && num(steps) !== todaySteps());
+  const save = () => {
+    if (tab === 's') {
+      if (!okS) return;
+      addEntry(day, {
+        kind: 's',
+        ex: exs.filter((x) => x.sets.length).map((x) => ({ ...(x.id ? { id: x.id } : {}), name: x.name, sets: x.sets.map((s) => ({ r: Math.round(num(s.r)), kg: num(s.kg), ...(s.w ? { w: 1 } : {}) })) })),
+        ...(rpeOn && rpe ? { rpe } : {})
+      });
+    } else {
+      if (!okA) return;
+      if (an.trim() && num(min) > 0) addEntry(day, { kind: 'a', name: an.trim(), min: Math.round(num(min)), int: inten });
+      if (num(steps) !== todaySteps()) setSteps(dayStr(), num(steps));
+    }
+    onClose();
+  };
+
+  return createPortal(
+    <div className={'sheet-root' + (open ? ' open' : '')} aria-hidden={!open}>
+      <div className="sheet-backdrop" onClick={onClose} />
+      <div className="sheet" ref={sheetRef} role="dialog" aria-modal="true" aria-label={t('wk.newRecord')} style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}>
+        <div className="sheet-head"><span className="sheet-grab" aria-hidden="true" /></div>
+        <div className="sheet-body macro-food wk-sheet">
+          <h2 className="h2">{t('wk.newRecord')}</h2>
+          <div className="wk-tabs" role="tablist">
+            {['s', 'a'].map((k) => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(k === 's' ? 'wk.tabS' : 'wk.tabA')}</button>
+            ))}
+          </div>
+
+          {tab === 's' && (
+            <>
+              {exs.map((x) => (
+                <div key={x.key} className="wk-ex">
+                  <button type="button" className="wk-ex-head" aria-expanded={x.open} onClick={() => patchEx(x.key, (y) => ({ ...y, open: !y.open }))}>
+                    <b>{x.name}</b>
+                    <span className="muted small">{work(x)} {t('wk.sets')}</span>
+                    <span className="fold-chev" aria-hidden="true"><Icon name="chevron" size={18} /></span>
+                  </button>
+                  {x.open && (
+                    <div className="wk-sets">
+                      {x.sets.map((s, i) => (
+                        <div key={i} className={'wk-set' + (s.w ? ' warm' : '')}>
+                          <span className="small">{s.w ? t('wk.warm') : t('wk.set', { n: x.sets.slice(0, i + 1).filter((y) => !y.w).length })}</span>
+                          <input type="number" inputMode="numeric" min="0" value={s.r} aria-label={t('wk.reps')} onChange={(e) => patchSet(x.key, i, { r: e.target.value })} onFocus={(e) => e.target.select()} />
+                          <span className="muted small">{t('wk.reps')}</span>
+                          <input type="number" inputMode="decimal" min="0" value={s.kg} placeholder="0" aria-label={t('wk.kg')} onChange={(e) => patchSet(x.key, i, { kg: e.target.value })} onFocus={(e) => e.target.select()} />
+                          <span className="muted small">{t('wk.kg')}</span>
+                          <button type="button" className={'wk-w' + (s.w ? ' on' : '')} aria-pressed={!!s.w} title={t('wk.warm')} onClick={() => patchSet(x.key, i, { w: !s.w })}>W</button>
+                          <button type="button" className="wk-x" aria-label={t('sa.delete')} onClick={() => delSet(x.key, i)}>✕</button>
+                        </div>
+                      ))}
+                      <div className="row">
+                        <button type="button" className="btn-ghost btn-small" onClick={() => addSet(x.key)}>+ {t('wk.addSet')}</button>
+                        <button type="button" className="btn-ghost btn-small" onClick={() => setExs((l) => l.filter((y) => y.key !== x.key))}>{t('sa.delete')}</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {adding ? (
+                <div className="wk-add stack">
+                  <input className="fd-name" type="search" placeholder={t('wk.searchEx')} value={q} onChange={(e) => setQ(e.target.value)} />
+                  {found.map((e) => (
+                    <button type="button" key={e.id} className="wk-pick" onClick={() => addEx(L(e.title) || e.id, e.id)}>{L(e.title) || e.id}<small className="muted">{t('wk.fromApp')}</small></button>
+                  ))}
+                  <div className="row">
+                    <input className="fd-name" placeholder={t('wk.exName')} maxLength={80} value={own} onChange={(e) => setOwn(e.target.value)} />
+                    <button type="button" className="btn-ghost" disabled={!own.trim()} onClick={() => addEx(own)}>{t('wk.ownEx')}</button>
+                  </div>
+                  {recent.length > 0 && <div className="chips">{recent.map((n) => <button key={n} type="button" className="chip" onClick={() => addEx(n)}>{n}</button>)}</div>}
+                </div>
+              ) : (
+                <button type="button" className="btn-ghost" onClick={() => setAdding(true)}>+ {t('wk.addEx')}</button>
+              )}
+              {rpeOn && (
+                <div className="wk-rpe">
+                  <b>{t('wk.fatigueTitle')}</b>
+                  <span className="muted small">{t('wk.fatigueHint')}</span>
+                  <div className="wk-rpe-row">
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                      <button key={n} type="button" className={rpe === n ? 'on' : ''} aria-pressed={rpe === n} onClick={() => setRpe(rpe === n ? 0 : n)}>{n}</button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {tab === 'a' && (
+            <>
+              <input className="fd-name" placeholder={t('wk.actName')} maxLength={60} value={an} onChange={(e) => setAn(e.target.value)} />
+              <div className="chips">
+                {PRESETS.map((p) => <button key={p} type="button" className={'chip' + (an === t('wk.p.' + p) ? ' active' : '')} onClick={() => setAn(t('wk.p.' + p))}>{t('wk.p.' + p)}</button>)}
+                {recentA.filter((n) => !PRESETS.some((p) => t('wk.p.' + p) === n)).map((n) => <button key={n} type="button" className={'chip' + (an === n ? ' active' : '')} onClick={() => setAn(n)}>{n}</button>)}
+              </div>
+              <label className="drink-amt"><input type="number" inputMode="numeric" min="0" max="600" value={min} onChange={(e) => setMin(e.target.value)} onFocus={(e) => e.target.select()} /><span>{t('wk.min')}</span></label>
+              <div className="chips">
+                <button type="button" className={'chip' + (inten === 'm' ? ' active' : '')} onClick={() => setInten('m')}>{t('wk.intM')}</button>
+                <button type="button" className={'chip' + (inten === 'h' ? ' active' : '')} onClick={() => setInten('h')}>{t('wk.intH')}</button>
+              </div>
+              <b>{t('wk.stepsToday')}</b>
+              <label className="drink-amt"><input type="number" inputMode="numeric" min="0" max="100000" value={steps} placeholder="0" onChange={(e) => setStepsV(e.target.value)} onFocus={(e) => e.target.select()} /></label>
+            </>
+          )}
+          <button type="button" className="btn-primary fd-add" disabled={tab === 's' ? !okS : !okA} onClick={save}>{t('wk.save')}</button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
