@@ -116,8 +116,8 @@ export default function TabBar() {
   const small = useRef(false); // стан панелі переживає перехід між вкладками
   useEffect(() => {
     const root = document.documentElement;
-    // на комп'ютері (миша) панель завжди повна: там немає свайпів і нижнього краю для дотику
-    if (!window.matchMedia('(pointer: coarse)').matches) { delete root.dataset.bar; return undefined; }
+    // на комп'ютері (миша) панель теж стискається; розгортається, коли курсор біля нижнього краю
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
     const apply = (show) => { small.current = !show; root.dataset.bar = show ? 'show' : 'hide'; };
     // після переходу на іншу вкладку скрол скидається вгору — це не жест користувача, тож 600 мс ігноруємо
     const quiet = Date.now() + 600;
@@ -164,9 +164,16 @@ export default function TabBar() {
     };
     // перша поява — повна панель; після переходу між вкладками лишається той самий розмір (маленька лишається маленькою)
     if (small.current) { root.dataset.bar = 'hide'; } else { apply(true); settle(); }
+    const onMouse = (e) => {
+      if (Date.now() < quiet) return;
+      const near = e.clientY > window.innerHeight - 110 || (e.target && e.target.closest && e.target.closest('.tabbar, .tab-add'));
+      if (near) { if (root.dataset.bar !== 'show') apply(true); settle(); }
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('touchstart', onTouch, { passive: true });
+    if (coarse) window.addEventListener('touchstart', onTouch, { passive: true });
+    else window.addEventListener('mousemove', onMouse, { passive: true });
     return () => {
+      window.removeEventListener('mousemove', onMouse);
       clearTimeout(hideTimer.current);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('touchstart', onTouch);

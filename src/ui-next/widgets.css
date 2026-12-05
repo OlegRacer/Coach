@@ -97,3 +97,35 @@ html[data-ui] .nh-grid .cw-half { grid-column: 1 / -1; }
   html[data-ui] .widget.mine-only .widget-track { grid-template-columns: minmax(0, 1fr); }
 }
 html[data-ui] .tiles .tile-icon.has-img { width: 64px; height: 64px; border-radius: 18px; }
+
+/* Широкий екран і телефон набік: щільна сітка без дірок (плитки 1/4 ширини, калорії/вода/тренування/якість — по половині) */
+@media (min-width: 720px) {
+  html[data-ui] .nh-grid { grid-auto-flow: dense; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 720px) {
+  html[data-ui] .nh-grid { gap: 12px; }
+  html[data-ui] .nh-grid > .nh-w { grid-column: span 15; }
+  html[data-ui] .nh-grid > .nh-w.span2 { grid-column: 1 / -1; }
+  html[data-ui] .nh-grid > .nh-w.cw-half { grid-column: span 30; }
+  /* віджети по половині ширини: компактніші відступи й кільця */
+  html[data-ui] .nh-grid .tw-card, html[data-ui] .nh-grid .fq-widget { padding: 14px; gap: 8px; }
+  html[data-ui] .nh-grid .tw-big { font-size: 28px; }
+  html[data-ui] .nh-grid .tw-ring { width: 46px; height: 46px; }
+  html[data-ui] .nh-grid .tw-ring > span { width: 36px; height: 36px; font-size: 11px; }
+  html[data-ui] .nh-grid .tw-mini { padding: 8px 10px; gap: 4px; border-radius: 18px; }
+  html[data-ui] .nh-grid .cw-title { font-size: 1.1rem; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 720px) {
+  html[data-ui] .nh-grid .widget-track { align-items: stretch; }
+  html[data-ui] .nh-grid .widget-page { min-height: 0; height: auto; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 720px) {
+  html[data-ui] .nh-grid .w-sessions { height: auto; min-height: 56px; max-height: 120px; }
+}
+
+/* Віджети в одному ряду однакової висоти: вміст заповнює комірку сітки */
+html[data-ui] .nh-grid > .nh-w { display: flex; flex-direction: column; }
+html[data-ui] .nh-grid > .nh-w > :first-child:not(.wd-minus):not(.wd-grip) { flex: 1 1 auto; min-height: 0; box-sizing: border-box; }
+html[data-ui] .nh-grid > .nh-w > .fq-link > section { height: 100%; box-sizing: border-box; }
+html[data-ui] .nh-grid > .nh-w > .fq-link { display: flex; flex-direction: column; }
+html[data-ui] .nh-grid > .nh-w > .fq-link > section { flex: 1; }
