@@ -1291,5 +1291,6 @@
   "trainer.about": "About the trainer",
   "chat.fMine": "My students",
   "chat.fAll": "All",
-  "chat.fNone": "No trainer"
+  "chat.fNone": "No trainer",
+  "trainer.addMe": "Add me as a trainer"
 }

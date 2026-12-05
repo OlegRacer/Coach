@@ -122,7 +122,7 @@ function SlotEditor({ slot, exs, run, t }) {
 // Адмінка розкладу: тренери і заняття (щотижня або на дату).
 export default function ScheduleAdmin() {
   const { t } = useI18n();
-  const { ready, isAdmin } = useAuth();
+  const { ready, isAdmin, user } = useAuth();
   const [trainers, setTrainers] = useState([]);
   const [admins, setAdmins] = useState([]);
   useEffect(() => { supabase.from('profiles').select('id, full_name, email').eq('role', 'admin').then(({ data }) => setAdmins(data || [])); }, []);
@@ -275,6 +275,11 @@ export default function ScheduleAdmin() {
             </button>
           </div>
         ))}
+        {user && !trainers.some((x) => x.user_id === user.id) && (
+          <button type="button" className="btn-ghost" onClick={() => run(supabase.from('trainers').insert({ name: (user.name || user.email || 'Coach').slice(0, 80), user_id: user.id, sort: trainers.length }))}>
+            {t('trainer.addMe')}
+          </button>
+        )}
         <div className="row">
           <input className="field" value={newTrainer} maxLength={80} placeholder={t('sa.trainerName')} onChange={(e) => setNewTrainer(e.target.value)} />
           <button type="button" className="btn-primary" style={{ width: 'auto', padding: '0 18px' }} disabled={!newTrainer.trim()} onClick={addTrainer}>

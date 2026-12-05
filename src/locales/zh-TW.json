@@ -1291,5 +1291,6 @@
   "trainer.about": "教練簡介",
   "chat.fMine": "我的學員",
   "chat.fAll": "全部",
-  "chat.fNone": "無教練"
+  "chat.fNone": "無教練",
+  "trainer.addMe": "將我加為教練"
 }
