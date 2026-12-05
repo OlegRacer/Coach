@@ -7,6 +7,7 @@ import LifestyleAdmin from './admin/LifestyleAdmin.jsx';
 import TrainingAdmin from './admin/TrainingAdmin.jsx';
 import Training from './pages/Training.jsx';
 import Body from './pages/Body.jsx';
+import Soreness from './pages/Soreness.jsx';
 import BodyPhotos from './pages/BodyPhotos.jsx';
 import BodyEstimate from './pages/BodyEstimate.jsx';
 import AdminBoundary from './admin/AdminBoundary.jsx';
@@ -76,6 +77,7 @@ export default function AppRoutes({ extra = null }) {
     <Route path="/section/:category" element={<Section />} />
     <Route path="/training" element={<Training />} />
     <Route path="/body" element={<Body />} />
+    <Route path="/soreness" element={<Soreness />} />
     <Route path="/body/photos" element={<BodyPhotos />} />
     <Route path="/body/estimate" element={<BodyEstimate />} />
     <Route path="/pack/:id" element={<PackPage />} />

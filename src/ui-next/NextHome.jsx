@@ -6,6 +6,7 @@ import EditFab from '../components/EditFab.jsx';
 import ScheduleWidget from '../components/ScheduleWidget.jsx';
 import TrainingWidget from '../components/TrainingWidget.jsx';
 import QualityWidget from '../components/QualityWidget.jsx';
+import SorenessCard from '../components/SorenessCard.jsx';
 import CaloriesWidget from '../components/CaloriesWidget.jsx';
 import PushReminder from '../components/PushReminder.jsx';
 import WeightPrompt from '../components/WeightPrompt.jsx';
@@ -193,6 +194,7 @@ export default function NextHome() {
       )}
       <PushReminder />
       <WeightPrompt />
+      <SorenessCard />
       <div ref={gridRef} className="tiles nh-grid" onPointerDown={(e) => (editing ? startDrag(e) : down(e))} onPointerMove={(e) => (editing ? onDrag(e) : moveCheck(e))} onPointerUp={() => (editing ? endDrag() : cancel())} onPointerCancel={() => (editing ? endDrag() : cancel())} onContextMenu={(e) => e.preventDefault()}>
         {shown.map((id) =>
           id === 'schedule' || id === 'schedule:mine' ? (
@@ -206,12 +208,12 @@ export default function NextHome() {
               {handle(id)}
             </div>
           ) : id === 'training' ? (
-            <div key={id} data-wid={id} className={'nh-w span2' + (dragId === id ? ' drag' : '')}>
+            <div key={id} data-wid={id} className={'nh-w cw-half' + (dragId === id ? ' drag' : '')}>
               <TrainingWidget />
               {handle(id)}
             </div>
           ) : id === 'quality' ? (
-            <div key={id} data-wid={id} className={'nh-w span2' + (dragId === id ? ' drag' : '')}>
+            <div key={id} data-wid={id} className={'nh-w cw-half' + (dragId === id ? ' drag' : '')}>
               <QualityWidget />
               {handle(id)}
             </div>

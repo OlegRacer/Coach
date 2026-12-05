@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import AccessPanel from './AccessPanel.jsx';
 import StudentTraining from './StudentTraining.jsx';
 import StudentBody from './StudentBody.jsx';
+import StudentSoreness from './StudentSoreness.jsx';
 import StudentDiary from './StudentDiary.jsx';
 import { TrainerPicker, NotePanel, StudioEditor } from './StudentExtra.jsx';
 import TopBar from '../components/TopBar.jsx';
@@ -199,7 +200,7 @@ export default function Students() {
     const myStudios = studios.filter((g) => stLinks.some((l) => l.student_id === s.id && l.studio_id === g.id));
     const myClasses = classes.filter((x) => classLinks.some((l) => l.student_id === s.id && l.class_id === x.id));
     const coachOn = !!coach[s.id] && new Date(coach[s.id]) > new Date();
-    const tabs = [['profile', t('students.tabProfile')], ['cal', t('students.tabCal')], ['train', t('wk.title')], ['body', t('body.title')], ...(coachOn ? [['coach', t('coach.tab')]] : []), ['manage', t('students.tabManage')]];
+    const tabs = [['profile', t('students.tabProfile')], ['cal', t('students.tabCal')], ['train', t('wk.title')], ['body', t('body.title')], ['sore', t('sore.coachTab')], ...(coachOn ? [['coach', t('coach.tab')]] : []), ['manage', t('students.tabManage')]];
     const goalsList = (det && det.goals) || [];
     return (
       <main className="page">
@@ -302,6 +303,7 @@ export default function Students() {
 
           {tab === 'train' && <StudentTraining studentId={s.id} coaching={coachOn} />}
           {tab === 'body' && <StudentBody studentId={s.id} details={det} />}
+          {tab === 'sore' && <StudentSoreness studentId={s.id} />}
           {tab === 'coach' && coachOn && (
             <>
               <p className="muted small">{t('coach.until', { date: new Date(coach[s.id]).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) })}</p>

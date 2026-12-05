@@ -26,6 +26,8 @@ const TXT = {
   rejected: { uk: 'Оплату не підтверджено', en: 'Payment not confirmed', 'zh-TW': '付款未確認' },
   coach: { uk: 'Тренер', en: 'Coach', 'zh-TW': '教練' },
   chal: { uk: 'Челендж: час тренування', en: 'Challenge: workout time', 'zh-TW': '挑戰：該訓練了' },
+  sore: { uk: 'Як м\'язи після тренування?', en: 'How are your muscles?', 'zh-TW': '肌肉痠痛程度如何？' },
+  soreBody: { uk: 'Оціни крепатуру від 1 до 10', en: 'Rate your soreness from 1 to 10', 'zh-TW': '請以 1 到 10 評分痠痛程度' },
   test: { uk: 'Сповіщення працюють', en: 'Notifications work', 'zh-TW': '通知正常' }
 };
 
@@ -131,6 +133,16 @@ Deno.serve(async (req) => {
       url: './#/schedule',
       tag: 'chal-' + body.item_id
     }));
+    return json({ sent });
+  }
+
+  // Крепатура: через 2 дні після силового. Викликає soreness_reminders(): спершу пише рядок у soreness_notified.
+  if (body.type === 'soreness') {
+    if (!body.student_id || !body.wd) return json({ error: 'no_id' }, 400);
+    const { data: n } = await db.from('soreness_notified').select('*').eq('user_id', body.student_id).eq('wd', body.wd).maybeSingle();
+    if (!n || n.sent_at || Date.now() - new Date(n.created_at).getTime() > 10 * 60 * 1000) return json({ skipped: true });
+    await db.from('soreness_notified').update({ sent_at: new Date().toISOString() }).eq('user_id', n.user_id).eq('wd', n.wd);
+    const sent = await send([body.student_id], (l) => ({ title: TXT.sore[l], body: TXT.soreBody[l], url: './#/soreness', tag: 'sore-' + body.wd }));
     return json({ sent });
   }
 
