@@ -1279,5 +1279,17 @@
   "sore.history": "History",
   "sore.coachTab": "Soreness",
   "sore.empty": "No ratings yet.",
-  "sore.whole": "Whole body"
+  "sore.whole": "Whole body",
+  "trainer.title": "My trainer",
+  "trainer.hint": "Your chat messages go to them. You can change this any time.",
+  "trainer.empty": "No trainers added yet.",
+  "trainer.clear": "Don't pick a trainer",
+  "trainer.mine": "Trainer: {name}",
+  "trainer.choose": "Choose a trainer",
+  "trainer.account": "Trainer account",
+  "trainer.noAccount": "No account",
+  "trainer.about": "About the trainer",
+  "chat.fMine": "My students",
+  "chat.fAll": "All",
+  "chat.fNone": "No trainer"
 }

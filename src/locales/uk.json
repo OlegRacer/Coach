@@ -1275,5 +1275,17 @@
   "sore.history": "Історія",
   "sore.coachTab": "Крепатура",
   "sore.empty": "Оцінок ще немає.",
-  "sore.whole": "Все тіло"
+  "sore.whole": "Все тіло",
+  "trainer.title": "Мій тренер",
+  "trainer.hint": "Йому йдуть твої повідомлення з чату. Змінити можна будь-коли.",
+  "trainer.empty": "Тренерів ще не додано.",
+  "trainer.clear": "Не вибирати тренера",
+  "trainer.mine": "Тренер: {name}",
+  "trainer.choose": "Вибрати тренера",
+  "trainer.account": "Акаунт тренера",
+  "trainer.noAccount": "Без акаунта",
+  "trainer.about": "Коротко про тренера",
+  "chat.fMine": "Мої учні",
+  "chat.fAll": "Усі",
+  "chat.fNone": "Без тренера"
 }

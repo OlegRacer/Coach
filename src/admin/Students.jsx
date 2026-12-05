@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AccessPanel from './AccessPanel.jsx';
 import StudentTraining from './StudentTraining.jsx';
@@ -22,7 +22,7 @@ const DAY = 864e5;
 // Список зареєстрованих учнів для тренера. Нові реєстрації з'являються самі (Realtime).
 export default function Students() {
   const { t, locale } = useI18n();
-  const { ready, isAdmin } = useAuth();
+  const { ready, isAdmin, user: me } = useAuth();
   const [rows, setRows] = useState(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(null);
@@ -43,6 +43,7 @@ export default function Students() {
   const [classes, setClasses] = useState([]);
   const [studioOpen, setStudioOpen] = useState(null);
   const [filter, setFilter] = useState('all');
+  const defSet = useRef(false);
   const [roleErr, setRoleErr] = useState(false);
   const [ownerErr, setOwnerErr] = useState('');
   const [tab, setTab] = useState('profile');
@@ -63,11 +64,13 @@ export default function Students() {
     const exa = await supabase.from('exercise_access').select('student_id, expires_at');
     setExAccessRows(exa.error ? [] : exa.data || []);
     const [tr, ln, nt] = await Promise.all([
-      supabase.from('trainers').select('id, name').order('sort').order('created_at'),
+      supabase.from('trainers').select('id, name, user_id').order('sort').order('created_at'),
       supabase.from('student_trainers').select('student_id, trainer_id'),
       supabase.from('student_notes').select('student_id, note')
     ]);
     setTrainers(tr.error ? [] : tr.data || []);
+    const mt = !tr.error && (tr.data || []).find((x) => me && x.user_id === me.id);
+    if (mt && !defSet.current) { defSet.current = true; setFilter(mt.id); }
     setLinks(ln.error ? [] : ln.data || []);
     setNotes(nt.error ? {} : Object.fromEntries((nt.data || []).map((x) => [x.student_id, x.note])));
     const [gs, gl, sl2, sls] = await Promise.all([

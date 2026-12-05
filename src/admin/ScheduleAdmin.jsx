@@ -124,6 +124,8 @@ export default function ScheduleAdmin() {
   const { t } = useI18n();
   const { ready, isAdmin } = useAuth();
   const [trainers, setTrainers] = useState([]);
+  const [admins, setAdmins] = useState([]);
+  useEffect(() => { supabase.from('profiles').select('id, full_name, email').eq('role', 'admin').then(({ data }) => setAdmins(data || [])); }, []);
   const [slots, setSlots] = useState([]);
   const [exs, setExs] = useState([]);
   const [params] = useSearchParams();
@@ -246,9 +248,10 @@ export default function ScheduleAdmin() {
       <h2 className="h2 section-title">{t('sched.trainers')}</h2>
       <div className="list">
         {trainers.map((x) => (
-          <div key={x.id} className="list-item">
+          <div key={x.id} className="list-item" style={{ flexWrap: 'wrap', gap: 8 }}>
             <input
               className="field"
+              style={{ flex: '1 1 140px' }}
               defaultValue={x.name}
               maxLength={80}
               aria-label={t('sa.trainerName')}
@@ -257,10 +260,15 @@ export default function ScheduleAdmin() {
                 if (v && v !== x.name) run(supabase.from('trainers').update({ name: v }).eq('id', x.id));
               }}
             />
+            <select className="field" style={{ flex: '1 1 45%', minWidth: 0, order: 2 }} value={x.user_id || ''} aria-label={t('trainer.account')} onChange={(e) => run(supabase.from('trainers').update({ user_id: e.target.value || null }).eq('id', x.id))}>
+              <option value="">{t('trainer.noAccount')}</option>
+              {admins.map((a) => <option key={a.id} value={a.id}>{a.full_name || a.email}</option>)}
+            </select>
+            <input className="field" style={{ flex: '1 1 45%', minWidth: 0, order: 2 }} defaultValue={x.about || ''} maxLength={200} placeholder={t('trainer.about')} aria-label={t('trainer.about')} onBlur={(e) => { const v = e.target.value.trim(); if (v !== (x.about || '')) run(supabase.from('trainers').update({ about: v }).eq('id', x.id)); }} />
             <button
               type="button"
               className="btn-danger"
-              style={{ width: 'auto', padding: '0 14px' }}
+              style={{ width: 'auto', padding: '0 14px', order: 1 }}
               onClick={() => confirm('t' + x.id, () => run(supabase.from('trainers').delete().eq('id', x.id)))}
             >
               {armed === 't' + x.id ? t('sa.deleteTrainerConfirm') : t('sa.delete')}

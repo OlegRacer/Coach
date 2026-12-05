@@ -18,6 +18,18 @@ export default function ChatInbox() {
   const [pick, setPick] = useState(false);
   const [q, setQ] = useState('');
   const [students, setStudents] = useState(null);
+  const { user } = useAuth();
+  const [links, setLinks] = useState([]);
+  const [meT, setMeT] = useState(null);
+  const [fl, setFl] = useState('');
+  useEffect(() => {
+    Promise.all([supabase.from('student_trainers').select('student_id, trainer_id'), user ? supabase.from('trainers').select('id').eq('user_id', user.id).maybeSingle() : Promise.resolve({ data: null })]).then(([a, b]) => {
+      setLinks(a.error ? [] : a.data || []);
+      setMeT(b.data ? b.data.id : '');
+    });
+  }, [user]);
+  const filter = fl || (meT ? 'mine' : 'all');
+  const okThread = (sid) => filter === 'all' || (filter === 'mine' ? links.some((l) => l.student_id === sid && l.trainer_id === meT) : !links.some((l) => l.student_id === sid));
   useEffect(() => {
     if (!pick || students) return;
     supabase.from('profiles').select('id, full_name, email, role, ' + DETAILS).order('full_name').then(({ data }) => setStudents((data || []).filter((p) => p.role !== 'admin')));
@@ -65,10 +77,17 @@ export default function ChatInbox() {
           <span className="muted small chat-section">{t('chat.personal')}</span>
         </>
       )}
+      {meT !== null && (
+        <div className="chips filter-row" role="group">
+          {[...(meT ? [['mine', t('chat.fMine')]] : []), ['all', t('chat.fAll')], ['none', t('chat.fNone')]].map(([id, l]) => (
+            <button key={id} type="button" className={'chip' + (filter === id ? ' active' : '')} aria-pressed={filter === id} onClick={() => setFl(id)}>{l}</button>
+          ))}
+        </div>
+      )}
       {!rows && <p className="muted">{t('admin.loading')}</p>}
       {rows && !rows.length && <p className="muted">{t('chat.inboxEmpty')}</p>}
       <div className="stack">
-        {(rows || []).map((r) => (
+        {(rows || []).filter((r) => okThread(r.student_id)).map((r) => (
           <Link key={r.student_id} to={`/admin/chat/${r.student_id}`} className="list-item chat-thread-row">
             <span className="list-main">
               <b>

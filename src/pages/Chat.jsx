@@ -14,6 +14,11 @@ export default function Chat({ personal = false }) {
   const { user } = useAuth();
   const { rows } = useGroups();
   const [unread, setUnread] = useState(0);
+  const [tn, setTn] = useState(null);
+  useEffect(() => {
+    if (!user) return;
+    supabase.from('student_trainers').select('trainer:trainers(name)').eq('student_id', user.id).then(({ data }) => setTn(((data || [])[0] || {}).trainer ? data[0].trainer.name : ''));
+  }, [user]);
   useEffect(() => {
     if (!user) return undefined;
     const load = () => supabase.from('chat_messages').select('id', { count: 'exact', head: true }).eq('student_id', user.id).is('read_at', null).neq('sender_id', user.id).then(({ count }) => setUnread(count || 0));
@@ -28,6 +33,7 @@ export default function Chat({ personal = false }) {
     return (
       <main className="page">
         <TopBar title={t('chat.title')} to={rows.length ? '/chat' : '/profile'} />
+        {tn !== null && <Link to="/trainer" className="chip chat-tr">{tn ? t('trainer.mine', { name: tn }) : t('trainer.choose')}</Link>}
         <ChatThread studentId={user.id} />
       </main>
     );

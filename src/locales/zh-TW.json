@@ -1279,5 +1279,17 @@
   "sore.history": "紀錄",
   "sore.coachTab": "痠痛",
   "sore.empty": "尚無評分。",
-  "sore.whole": "全身"
+  "sore.whole": "全身",
+  "trainer.title": "我的教練",
+  "trainer.hint": "你的聊天訊息會傳給他。可隨時更換。",
+  "trainer.empty": "尚未新增教練。",
+  "trainer.clear": "不選擇教練",
+  "trainer.mine": "教練：{name}",
+  "trainer.choose": "選擇教練",
+  "trainer.account": "教練帳號",
+  "trainer.noAccount": "無帳號",
+  "trainer.about": "教練簡介",
+  "chat.fMine": "我的學員",
+  "chat.fAll": "全部",
+  "chat.fNone": "無教練"
 }
