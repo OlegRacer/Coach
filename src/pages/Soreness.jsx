@@ -11,9 +11,9 @@ import { dayStr } from '../lib/diary.js';
 // Крепатура (учень): шкала 1-10 на все тіло; у режимі ведення ще й по зонах на моделі.
 export default function Soreness() {
   const { t, locale } = useI18n();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   useSore();
-  const { coachOn } = useTraining(user);
+  const coachOn = useTraining(user).coachOn || !!isAdmin;
   const today = dayStr();
   const mine = soreList().find((x) => x.day === today);
   const [level, setLevel] = useState((mine && mine.level) || 5);
