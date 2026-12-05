@@ -128,6 +128,7 @@ export default function ProfileCard({ tail = false }) {
       </div>
     ),
     chat: user && !isAdmin ? links('/chat', t('chat.title'), cnt(chatUnread)) : null,
+    soreness: user && !isAdmin ? links('/soreness', t('sore.title')) : null,
     mytrainer: user && !isAdmin ? links('/trainer', t('trainer.title')) : null,
     feedback: user && !isAdmin ? links('/feedback', t('fb.title')) : null,
     students: isAdmin ? links('/admin/students', t('students.title')) : null,
