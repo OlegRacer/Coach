@@ -107,9 +107,13 @@ export function removeWater(day, id) {
   touch(d);
   persist();
 }
-export function addFood({ day = dayStr(), name = '', kcal, p = 0, f = 0, c = 0 }) {
+export function addFood({ day = dayStr(), name = '', kcal, p = 0, f = 0, c = 0, fib = null, nv = 0 }) {
   const d = dayOf(day);
-  d.f.push({ id: uid(), ts: new Date().toISOString(), name, kcal: Math.round(kcal) || 0, p: Math.round(p) || 0, f: Math.round(f) || 0, c: Math.round(c) || 0 });
+  d.f.push({
+    id: uid(), ts: new Date().toISOString(), name, kcal: Math.round(kcal) || 0, p: Math.round(p) || 0, f: Math.round(f) || 0, c: Math.round(c) || 0,
+    ...(fib != null && Number.isFinite(Number(fib)) ? { fib: Math.round(Number(fib) * 10) / 10 } : {}),
+    ...(nv >= 1 && nv <= 3 ? { nv } : {})
+  });
   touch(d);
   persist();
 }

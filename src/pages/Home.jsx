@@ -10,6 +10,7 @@ import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import ScheduleWidget from '../components/ScheduleWidget.jsx';
 import TrainingWidget from '../components/TrainingWidget.jsx';
+import QualityWidget from '../components/QualityWidget.jsx';
 import CaloriesWidget from '../components/CaloriesWidget.jsx';
 import PushReminder from '../components/PushReminder.jsx';
 import WeightPrompt from '../components/WeightPrompt.jsx';
@@ -87,6 +88,7 @@ export default function Home() {
           {!(ui === 'next' && widgets.isHidden('water')) && <WaterWidget />}
         </div>
         {!(ui === 'next' && widgets.isHidden('training')) && <TrainingWidget />}
+        {!(ui === 'next' && widgets.isHidden('quality')) && <QualityWidget />}
       </div>
       )}
       <div className="home-sections stack">

@@ -23,7 +23,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const SYSTEM = `Ти — дієтолог. За описом і/або фото страви оціни калорійність і БЖВ усієї порції, яку з'їла людина.
 Якщо вказано вагу чи кількість — використай її; якщо ні — візьми типову порцію. Відповідай ТІЛЬКИ JSON.
 Поле "name" — коротка назва страви мовою користувача. Якщо на вході немає їжі — поверни "ok": false.
-Значення цілі: kcal, protein, fat, carbs (грами).
+Значення цілі: kcal, protein, fat, carbs (грами). "fiber" — клітковина в грамах (одна цифра після коми). "nova": 1 — цілісна або мінімально оброблена їжа (овочі, фрукти, крупи, м'ясо, риба, яйця), 2 — помірно оброблена (хліб, сир, консерви, соуси, олія), 3 — ультрапереоброблена (снеки, солодощі, ковбаси, фастфуд, солодкі напої, готові суміші). Для змішаної страви обери клас, що переважає за калоріями.
 Якщо це напій — у "drink" вкажи тип (water, tea, coffee, juice, milk, soda, isotonic, beer, wine; інше — найближчий тип) і в "ml" — об'єм у мілілітрах (якщо не вказано — типовий: чашка 250, склянка 250, банка 330, пляшка 500). Для їжі "drink":"none", "ml":0. Чиста вода має kcal 0.`;
 
 const SCHEMA = {
@@ -35,10 +35,12 @@ const SCHEMA = {
     protein: { type: 'INTEGER' },
     fat: { type: 'INTEGER' },
     carbs: { type: 'INTEGER' },
+    fiber: { type: 'NUMBER' },
+    nova: { type: 'INTEGER' },
     drink: { type: 'STRING', enum: ['none', 'water', 'tea', 'coffee', 'juice', 'milk', 'soda', 'isotonic', 'beer', 'wine'] },
     ml: { type: 'INTEGER' }
   },
-  required: ['ok', 'name', 'kcal', 'protein', 'fat', 'carbs', 'drink', 'ml']
+  required: ['ok', 'name', 'kcal', 'protein', 'fat', 'carbs', 'fiber', 'nova', 'drink', 'ml']
 };
 
 async function gemini(text: string, image: string, mime: string, lang: string) {
@@ -108,5 +110,5 @@ Deno.serve(async (req) => {
     const { data: st } = await db.rpc('ai_strike', { p_user: u.user.id });
     return json({ error: 'no_food', strike: st ? st.n : 1, until: st ? st.until : null });
   }
-  return json({ ok: true, name: String(d.name || ''), kcal: d.kcal | 0, protein: d.protein | 0, fat: d.fat | 0, carbs: d.carbs | 0, drink: d.drink && d.drink !== 'none' ? String(d.drink) : '', ml: d.drink && d.drink !== 'none' ? Math.min(2000, Math.max(0, d.ml | 0)) : 0 });
+  return json({ ok: true, name: String(d.name || ''), kcal: d.kcal | 0, protein: d.protein | 0, fat: d.fat | 0, carbs: d.carbs | 0, fiber: Math.max(0, Math.min(150, Math.round((Number(d.fiber) || 0) * 10) / 10)), nova: d.nova === 1 || d.nova === 2 || d.nova === 3 ? d.nova : 0, drink: d.drink && d.drink !== 'none' ? String(d.drink) : '', ml: d.drink && d.drink !== 'none' ? Math.min(2000, Math.max(0, d.ml | 0)) : 0 });
 });

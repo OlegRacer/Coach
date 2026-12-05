@@ -5,6 +5,7 @@ import Icon from '../components/Icon.jsx';
 import EditFab from '../components/EditFab.jsx';
 import ScheduleWidget from '../components/ScheduleWidget.jsx';
 import TrainingWidget from '../components/TrainingWidget.jsx';
+import QualityWidget from '../components/QualityWidget.jsx';
 import CaloriesWidget from '../components/CaloriesWidget.jsx';
 import PushReminder from '../components/PushReminder.jsx';
 import WeightPrompt from '../components/WeightPrompt.jsx';
@@ -54,11 +55,11 @@ export default function NextHome() {
   const last = useRef(0);
 
   const packs = usePacks();
-  const allIds = ['schedule', 'schedule:mine', 'calories', 'water', 'training', ...packs.map((p) => 'pack:' + p.id), ...sections.map((x) => 'sec:' + x.id)];
+  const allIds = ['schedule', 'schedule:mine', 'calories', 'water', 'training', 'quality', ...packs.map((p) => 'pack:' + p.id), ...sections.map((x) => 'sec:' + x.id)];
   const ids = orderIds(allIds, w.order);
   const shown = ids.filter((id) => !w.isHidden(id));
   const hiddenIds = ids.filter((id) => w.isHidden(id));
-  const label = (id) => (id === 'schedule' ? t('wd.schedFull') : id === 'schedule:mine' ? t('home.schedule') : id === 'calories' ? t('wd.cal') : id === 'water' ? t('wd.water') : id === 'training' ? t('wd.training') : id.startsWith('pack:') ? L((packs.find((p) => 'pack:' + p.id === id) || { plan: {} }).plan.title) : L((sections.find((x) => 'sec:' + x.id === id) || {}).title));
+  const label = (id) => (id === 'schedule' ? t('wd.schedFull') : id === 'schedule:mine' ? t('home.schedule') : id === 'calories' ? t('wd.cal') : id === 'water' ? t('wd.water') : id === 'training' ? t('wd.training') : id === 'quality' ? t('fq.title') : id.startsWith('pack:') ? L((packs.find((p) => 'pack:' + p.id === id) || { plan: {} }).plan.title) : L((sections.find((x) => 'sec:' + x.id === id) || {}).title));
 
   useEffect(() => () => setEditing(false), [setEditing]);
 
@@ -209,6 +210,11 @@ export default function NextHome() {
               <TrainingWidget />
               {handle(id)}
             </div>
+          ) : id === 'quality' ? (
+            <div key={id} data-wid={id} className={'nh-w span2' + (dragId === id ? ' drag' : '')}>
+              <QualityWidget />
+              {handle(id)}
+            </div>
           ) : id.startsWith('pack:') ? (
             (() => {
               const pk = packs.find((q) => 'pack:' + q.id === id);
@@ -269,11 +275,11 @@ export default function NextHome() {
                       }}
                     >
                       <span className="wd-row-icon" style={x ? { background: x.color, color: '#101214' } : undefined}>
-                        <Icon name={x ? x.icon : id === 'water' ? 'heart' : id === 'calories' ? 'target' : id === 'training' ? 'barbell' : 'calendar'} size={28} />
+                        <Icon name={x ? x.icon : id === 'water' ? 'heart' : id === 'calories' ? 'target' : id === 'training' ? 'barbell' : id === 'quality' ? 'check' : 'calendar'} size={28} />
                       </span>
                       <span className="wd-row-text">
                         <b>{label(id)}</b>
-                        <span className="muted">{x ? L(x.hint) : id === 'calories' || id === 'water' || id === 'training' ? '' : id === 'schedule:mine' ? t('wd.schedMineSub') : t('wd.scheduleSub')}</span>
+                        <span className="muted">{x ? L(x.hint) : id === 'calories' || id === 'water' || id === 'training' || id === 'quality' ? '' : id === 'schedule:mine' ? t('wd.schedMineSub') : t('wd.scheduleSub')}</span>
                       </span>
                       <span className="wd-row-add" aria-hidden="true">
                         <Icon name="plus" size={22} />

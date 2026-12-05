@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import { WeightChart } from '../pages/Diary.jsx';
+import { QualityCard } from '../components/QualityCard.jsx';
 import { supabase } from '../lib/supabase.js';
 import { useI18n } from '../i18n/index.jsx';
 
@@ -115,6 +116,7 @@ export default function StudentDiary({ studentId }) {
           ))}
         </div>
       )}
+      {food.length > 0 && <QualityCard foods={food} />}
       {!cur && !wOf(sel) && !loading && <p className="muted small">{t('diary.empty')}</p>}
       {recent.length > 1 && (
         <>

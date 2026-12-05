@@ -825,3 +825,31 @@ button.set-row.link-row { padding: 0; margin: 0; font: inherit; text-align: left
 .ft-lock { display: flex; align-items: center; gap: 12px; background: var(--card-2); border-radius: 18px; padding: 12px 14px; margin-top: 8px; }
 .ft-lock > span { flex: 1; min-width: 0; }
 .ft-lock .btn-ghost { width: auto; flex: none; }
+
+/* Якість їжі */
+.fq-form { display: flex; flex-direction: column; gap: 8px; }
+.fq-form label { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--card-2); border-radius: 16px; padding: 8px 14px; }
+.fq-form label input { width: 90px; text-align: right; background: transparent; border: 0; color: inherit; font-size: 16px; font-weight: 600; }
+.fq-nv { display: flex; gap: 8px; }
+.fq-chip { flex: 1; padding: 10px 6px; border-radius: 16px; border: 0; background: var(--card-2); color: inherit; font-size: 13px; }
+.fq-chip.nv1.on { background: #7fbf5f; color: #10150b; font-weight: 700; }
+.fq-chip.nv2.on { background: #d9c25a; color: #10150b; font-weight: 700; }
+.fq-chip.nv3.on { background: #d97a7a; color: #10150b; font-weight: 700; }
+.fq-tag { align-self: flex-start; width: fit-content; font-size: 10px; border-radius: 8px; padding: 2px 6px; margin: 2px 0; }
+.fq-tag.nv1 { background: rgba(127, 191, 95, 0.2); color: #a9e08f; }
+.fq-tag.nv2 { background: rgba(217, 194, 90, 0.2); color: #e8cf7a; }
+.fq-tag.nv3 { background: rgba(217, 122, 122, 0.2); color: #f09b9b; }
+.fq-hero { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.fq-bar { height: 12px; border-radius: 6px; background: var(--card-2); overflow: hidden; display: flex; }
+.fq-bar i { display: block; height: 100%; }
+.fq-bar i.nv1, .fq-leg b.nv1 { background: #7fbf5f; }
+.fq-bar i.nv2, .fq-leg b.nv2 { background: #d9c25a; }
+.fq-bar i.nv3, .fq-leg b.nv3 { background: #d97a7a; }
+.fq-leg { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; opacity: 0.75; }
+.fq-leg b { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; }
+.fq-days { display: flex; gap: 6px; align-items: flex-end; height: 90px; }
+.fq-days i { flex: 1; border-radius: 8px 8px 4px 4px; background: #8ba66a; display: block; }
+.fq-dl { display: flex; gap: 6px; font-size: 11px; opacity: 0.7; }
+.fq-dl span { flex: 1; text-align: center; }
+.fq-widget { display: block; text-decoration: none; color: inherit; }
+.fq-w-n { font-size: 28px; }

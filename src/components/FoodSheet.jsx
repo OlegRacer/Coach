@@ -8,8 +8,10 @@ import FeatureLock from './FeatureLock.jsx';
 import { useFeature } from '../lib/features.js';
 import { DRINKS } from '../lib/waterPlan.js';
 import { useDishes, saveDish, removeDish, touchDish, findDish } from '../lib/dishes.js';
+import { NV_IDS, NV_KEY } from '../lib/quality.js';
 import { addWater, addFood, removeFood, getDay, foodTotals, useDiaryTick } from '../lib/diary.js';
 
+const BLANK = { name: '', kcal: '', p: '', f: '', c: '', fib: '', nv: 0 };
 const n0 = (v) => {
   const n = parseFloat(String(v).replace(',', '.'));
   return Number.isFinite(n) && n > 0 ? n : 0;
@@ -24,7 +26,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
   useDiaryTick();
   useScrollLock(open);
   const [sheetRef, drag] = useSheetDrag(open, onClose);
-  const [f, setF] = useState({ name: '', kcal: '', p: '', f: '', c: '' });
+  const [f, setF] = useState(BLANK);
   const [dk, setDk] = useState(null);
   const dishes = useDishes();
   const [dq, setDq] = useState('');
@@ -32,7 +34,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
   const banned = !!ban && new Date(ban).getTime() > Date.now();
   useEffect(() => {
     if (open) {
-      setF({ name: '', kcal: '', p: '', f: '', c: '' });
+      setF(BLANK);
       setAi({ text: '', img: '', imgUrl: '', busy: false, msg: '' });
       setDk(null);
     }
@@ -58,7 +60,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
       onWait: (sec) => setAi((a) => ({ ...a, msg: t('ai.queue', { n: sec }) }))
     });
     if (r && r.ok) {
-      setF({ name: r.name || ai.text.trim().slice(0, 60), kcal: String(r.kcal), p: String(r.protein), f: String(r.fat), c: String(r.carbs) });
+      setF({ name: r.name || ai.text.trim().slice(0, 60), kcal: String(r.kcal), p: String(r.protein), f: String(r.fat), c: String(r.carbs), fib: r.fiber != null ? String(r.fiber) : '', nv: r.nova >= 1 && r.nova <= 3 ? r.nova : 0 });
       setDk(r.drink && DRINKS.some((d) => d.id === r.drink) ? { id: r.drink, ml: String(r.ml || 250), on: true } : null);
       setAi((a) => ({ ...a, busy: false, msg: t('ai.done') }));
     } else {
@@ -91,17 +93,17 @@ export default function FoodSheet({ open, day, goals, onClose }) {
   const add = () => {
     if (!kcal && !dml) return;
     if (f.name.trim()) touchDish(f.name);
-    if (kcal) addFood({ day, name: f.name.trim(), kcal, p: n0(f.p), f: n0(f.f), c: n0(f.c) });
+    if (kcal) addFood({ day, name: f.name.trim(), kcal, p: n0(f.p), f: n0(f.f), c: n0(f.c), fib: String(f.fib).trim() === '' ? null : n0(f.fib), nv: f.nv });
     if (dml && dmeta) addWater({ day, drink: dmeta.id, raw_ml: dml, ml: Math.round(dml * dmeta.k) });
-    setF({ name: '', kcal: '', p: '', f: '', c: '' });
+    setF(BLANK);
     setDk(null);
   };
   const pick = (d) => {
-    setF({ name: d.name, kcal: String(d.kcal || ''), p: String(d.p || ''), f: String(d.f || ''), c: String(d.c || '') });
+    setF({ name: d.name, kcal: String(d.kcal || ''), p: String(d.p || ''), f: String(d.f || ''), c: String(d.c || ''), fib: d.fib != null ? String(d.fib) : '', nv: d.nv || 0 });
     setDk(d.drink && DRINKS.some((x) => x.id === d.drink) ? { id: d.drink, ml: String(d.ml || 250), on: true } : null);
   };
   const saved = f.name.trim() ? findDish(f.name) : null;
-  const doSave = () => saveDish({ name: f.name, kcal, p: n0(f.p), f: n0(f.f), c: n0(f.c), ...(dmeta ? { drink: dmeta.id, ml: Math.round(n0(dk.ml)) } : {}) });
+  const doSave = () => saveDish({ name: f.name, kcal, p: n0(f.p), f: n0(f.f), c: n0(f.c), ...(String(f.fib).trim() !== '' ? { fib: n0(f.fib) } : {}), ...(f.nv ? { nv: f.nv } : {}), ...(dmeta ? { drink: dmeta.id, ml: Math.round(n0(dk.ml)) } : {}) });
   const shown = dishes.filter((d) => !dq.trim() || d.name.toLowerCase().includes(dq.trim().toLowerCase()));
   const tot = foodTotals(day);
   const list = getDay(day).f.slice().reverse();
@@ -161,6 +163,15 @@ export default function FoodSheet({ open, day, goals, onClose }) {
             <label><span>{t('cal.macro.fat')}</span><input type="number" inputMode="decimal" min="0" placeholder="0" value={f.f} onChange={set('f')} /></label>
             <label><span>{t('cal.macro.carbs')}</span><input type="number" inputMode="decimal" min="0" placeholder="0" value={f.c} onChange={set('c')} /></label>
           </div>
+          <div className="fq-form">
+            <label><span>{t('fq.fiber')}</span><input type="number" inputMode="decimal" min="0" placeholder="0" value={f.fib} onChange={set('fib')} /></label>
+            <div className="fq-nv" role="group" aria-label={t('fq.proc')}>
+              {NV_IDS.map((id) => (
+                <button type="button" key={id} className={'fq-chip nv' + id + (f.nv === id ? ' on' : '')} aria-pressed={f.nv === id} onClick={() => setF((x) => ({ ...x, nv: x.nv === id ? 0 : id }))}>{t('fq.' + NV_KEY[id])}</button>
+              ))}
+            </div>
+            <small className="muted">{t('fq.procHint')}</small>
+          </div>
           {dk && dmeta && (
             <div className="ai-drink">
               <label className="ai-drink-on">
@@ -187,7 +198,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
                 {list.map((e) => (
                   <div className="macro-food-row" key={e.id}>
                     <span className="macro-food-name">
-                      {e.name || t('food.meal')}
+                      {e.name || t('food.meal')}{e.nv ? <span className={'fq-tag nv' + e.nv}>{t('fq.' + NV_KEY[e.nv])}</span> : null}
                       <small className="muted">{e.p} / {e.f} / {e.c} {t('cal.gram')} · {new Date(e.ts).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}</small>
                     </span>
                     <span className="macro-food-g drink-row-r">

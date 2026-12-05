@@ -3,12 +3,15 @@ import TopBar from '../components/TopBar.jsx';
 import Icon from '../components/Icon.jsx';
 import WeightSheet from '../components/WeightSheet.jsx';
 import FoodSheet from '../components/FoodSheet.jsx';
+import { QualityCard, QualityWeek } from '../components/QualityCard.jsx';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { goalsFor } from '../lib/goals.js';
 import { useDynPlan } from '../lib/dyn.js';
 import { bodyOf } from '../lib/calories.js';
 import { supabase } from '../lib/supabase.js';
+import { addDays } from '../lib/workouts.js';
+import { NV_KEY } from '../lib/quality.js';
 import { dayStr, ensureMonth, foodTotals, getDay, waterMl, weights, useDiaryTick } from '../lib/diary.js';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -81,6 +84,7 @@ export function DiaryBody() {
   const ml = waterMl(sel);
   const ft = foodTotals(sel);
   const sd = getDay(sel);
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(sel, i - 6));
   const selLabel = new Date(sel).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
   const bar = (label, v, g, unit) => (
     <div className="fd-bal">
@@ -138,7 +142,7 @@ export function DiaryBody() {
           <div className="macro-food-list">
             {sd.f.map((e) => (
               <div className="macro-food-row" key={e.id}>
-                <span className="macro-food-name">{e.name || t('food.meal')}<small className="muted">{e.p} / {e.f} / {e.c} {t('cal.gram')}</small></span>
+                <span className="macro-food-name">{e.name || t('food.meal')}{e.nv ? <span className={'fq-tag nv' + e.nv}>{t('fq.' + NV_KEY[e.nv])}</span> : null}<small className="muted">{e.p} / {e.f} / {e.c} {t('cal.gram')}{e.fib != null ? ` · ${e.fib} ${t('fq.fibShort')}` : ''}</small></span>
                 <span className="macro-food-g"><b>{e.kcal} {t('cw.unit')}</b></span>
               </div>
             ))}
@@ -148,6 +152,9 @@ export function DiaryBody() {
         <button type="button" className="btn-ghost" onClick={() => setFOpen(true)}>{t('food.add')}</button>
         <p className="muted small">{t('diary.goalNote')}</p>
       </section>
+
+      <QualityCard foods={sd.f} />
+      <QualityWeek dayFoods={weekDays.map((k) => getDay(k).f)} labels={weekDays.map((k) => new Date(k + 'T12:00:00').toLocaleDateString(locale, { weekday: 'short' }))} />
 
       <section className="card stack">
         <div className="dy-head">
