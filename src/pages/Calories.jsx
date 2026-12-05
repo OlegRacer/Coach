@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import FeatureLock from '../components/FeatureLock.jsx';
+import { useFeature } from '../lib/features.js';
 import TopBar from '../components/TopBar.jsx';
 import Locked from '../components/Locked.jsx';
 import { useAuth } from '../auth/index.jsx';
@@ -90,6 +92,7 @@ export default function Calories() {
   const [, setTick] = useState(0);
   const [dyn, setDynS] = useState(readDyn);
   const [lbmOn, setLbmOn] = useState(readLbm);
+  const dynOk = useFeature('dyn');
   useBody();
   useEffect(() => {
     const on = () => setTick((x) => x + 1);
@@ -190,7 +193,7 @@ export default function Calories() {
   const tdee = calc && calc.total > 0 ? calc.total : 0;
   useDynPlan(body.weight);
   const tot = myTotals(dayStr());
-  const week = dyn && ok ? weekDays(dayStr()).map((d) => ({ d, p: dayPlan({ ...(details || {}), cal_level: level }, d) })) : [];
+  const week = dyn && dynOk && ok ? weekDays(dayStr()).map((d) => ({ d, p: dayPlan({ ...(details || {}), cal_level: level }, d) })) : [];
   const wvals = week.map((x) => (x.p ? x.p.kcal : 0));
   const wmax = week.length ? Math.max(...wvals, 1) : 1;
   const wmin = week.length ? Math.min(...wvals) * 0.9 : 0;
@@ -268,11 +271,13 @@ export default function Calories() {
 
           {tdee > 0 && (
             <section className="card stack">
-              <div className="row between">
-                <span><b>{t('dyn.title')}</b><br /><span className="muted small">{t('dyn.hint')}</span></span>
-                <button type="button" className={'sw' + (dyn ? ' on' : '')} role="switch" aria-checked={dyn} aria-label={t('dyn.title')} onClick={toggleDyn}><i /></button>
-              </div>
-              {dyn && week.length > 0 && (
+              {dynOk ? (
+                <div className="row between">
+                  <span><b>{t('dyn.title')}</b><br /><span className="muted small">{t('dyn.hint')}</span></span>
+                  <button type="button" className={'sw' + (dyn ? ' on' : '')} role="switch" aria-checked={dyn} aria-label={t('dyn.title')} onClick={toggleDyn}><i /></button>
+                </div>
+              ) : <FeatureLock id="dyn" />}
+              {dyn && dynOk && week.length > 0 && (
                 <>
                   <div className="dyn-bars" aria-hidden="true">
                     {week.map((x) => <i key={x.d} className={x.p && x.p.kind === 'train' ? 't' : ''} style={{ height: 25 + (((x.p ? x.p.kcal : 0) - wmin) / Math.max(1, wmax - wmin)) * 75 + '%' }} />)}

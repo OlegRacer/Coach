@@ -147,7 +147,7 @@ function Requests() {
   );
 }
 
-const emptyPlan = () => ({ title: {}, description: {}, sections: [], exercises: [], studios: [], classes: [], days: '30', price: '', currency: 'TWD', active: false, audience: [], coaching: false });
+const emptyPlan = () => ({ title: {}, description: {}, sections: [], exercises: [], studios: [], classes: [], days: '30', price: '', currency: 'TWD', active: false, audience: [], coaching: false, ai_food: false, ai_body: false, dyn: false });
 
 function Plans() {
   const { t, locale } = useI18n();
@@ -183,10 +183,10 @@ function Plans() {
   const save = async () => {
     const days = parseInt(edit.days, 10);
     const price = parseFloat(String(edit.price).replace(',', '.'));
-    if ((!edit.sections.length && !(edit.exercises || []).length && !edit.coaching) || !(days > 0) || !(price >= 0)) return setErr(t('pay.planInvalid'));
+    if ((!edit.sections.length && !(edit.exercises || []).length && !edit.coaching && !edit.ai_food && !edit.ai_body && !edit.dyn) || !(days > 0) || !(price >= 0)) return setErr(t('pay.planInvalid'));
     setBusy(true);
     setErr('');
-    const row = { title: edit.title, description: edit.description, sections: edit.sections, exercises: edit.exercises || [], studios: edit.studios || [], classes: edit.classes || [], days, price, currency: (edit.currency || 'TWD').toUpperCase().slice(0, 3), active: edit.active, coaching: !!edit.coaching, audience: edit.active ? edit.audience || [] : [] };
+    const row = { title: edit.title, description: edit.description, sections: edit.sections, exercises: edit.exercises || [], studios: edit.studios || [], classes: edit.classes || [], days, price, currency: (edit.currency || 'TWD').toUpperCase().slice(0, 3), active: edit.active, coaching: !!edit.coaching, ai_food: !!edit.ai_food, ai_body: !!edit.ai_body, dyn: !!edit.dyn, audience: edit.active ? edit.audience || [] : [] };
     const q = edit.id ? supabase.from('access_plans').update(row).eq('id', edit.id) : supabase.from('access_plans').insert({ ...row, position: (plans || []).length });
     const { error } = await q;
     setBusy(false);
@@ -225,6 +225,12 @@ function Plans() {
           <input type="checkbox" checked={!!edit.coaching} onChange={(e) => setEdit({ ...edit, coaching: e.target.checked })} />
           <span>{t('coach.planOpt')}<small>{t('coach.planOptHint')}</small></span>
         </label>
+        {['ai_food', 'ai_body', 'dyn'].map((k) => (
+          <label className="access-row" key={k}>
+            <input type="checkbox" checked={!!edit[k]} onChange={(e) => setEdit({ ...edit, [k]: e.target.checked })} />
+            <span>{t('feat.' + k)}<small>{t('feat.' + k + 'Hint')}</small></span>
+          </label>
+        ))}
         <details className="ex-pick ex-top">
           <summary>{t('pay.planSections')}{edit.sections.length > 0 ? ` · ${edit.sections.length}` : ''}</summary>
           <div className="chips pick-list">

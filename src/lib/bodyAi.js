@@ -26,6 +26,6 @@ export async function estimateBody({ front, side, height, gender, weight, onWait
     if (onWait) onWait(wait);
     await sleep(wait * 1000);
   }
-  if (res && res.error && !['no_person', 'banned'].includes(res.error)) writeLog(readLog().filter((x) => x !== stamp));
+  if (res && res.error && !['no_person', 'banned', 'no_access'].includes(res.error)) writeLog(readLog().filter((x) => x !== stamp));
   return res;
 }

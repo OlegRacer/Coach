@@ -38,7 +38,7 @@ export async function analyzeFood({ text, image, lang, onWait }) {
   writeLog([...log, stamp]);
   const res = await run({ text, image, lang, onWait });
   // збій сервісу — спробу не рахуємо
-  if (res && res.error && !['no_food', 'banned', 'hour_limit'].includes(res.error)) writeLog(readLog().filter((x) => x !== stamp));
+  if (res && res.error && !['no_food', 'banned', 'hour_limit', 'no_access'].includes(res.error)) writeLog(readLog().filter((x) => x !== stamp));
   return res;
 }
 

@@ -6,6 +6,7 @@ import { iso, slotsOn, useSchedule } from './schedule.js';
 import { actKcal, setsKcal, trainKcalOfDay } from './calories.js';
 import { credited, skipped } from './workouts.js';
 import { supabase } from './supabase.js';
+import { hasFeature } from './features.js';
 
 const PLAN = 'cal:plan';
 let plan = (() => {
@@ -17,7 +18,7 @@ let plan = (() => {
   }
 })();
 export const readDyn = () => {
-  try { return localStorage.getItem('cal-dyn') === '1'; } catch { return false; }
+  try { return localStorage.getItem('cal-dyn') === '1' && hasFeature('dyn'); } catch { return false; }
 };
 export const writeDyn = (on) => {
   try { localStorage.setItem('cal-dyn', on ? '1' : '0'); } catch { /* ignore */ }

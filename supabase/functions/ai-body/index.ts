@@ -97,6 +97,8 @@ Deno.serve(async (req) => {
   if (!front || !side || height < 100 || height > 230) return json({ error: 'empty' }, 400);
   if (front.length > 1_400_000 || side.length > 1_400_000) return json({ error: 'too_big' }, 413);
 
+  const { data: okf, error: okErr } = await db.rpc('feature_ok', { p_user: u.user.id, p_feature: 'ai_body' });
+  if (!okErr && okf === false) return json({ error: 'no_access' });
   const { data: ban } = await db.rpc('ai_ban_check', { p_user: u.user.id });
   if (ban && ban.banned) return json({ error: 'banned', until: ban.until });
 

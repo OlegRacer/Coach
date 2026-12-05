@@ -822,3 +822,6 @@ button.set-row.link-row { padding: 0; margin: 0; font: inherit; text-align: left
 .bc-x { position: absolute; top: calc(16px + env(safe-area-inset-top)); left: 16px; width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.5); border: 0; color: #fff; font-size: 18px; }
 .bc-chip { position: absolute; top: calc(24px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.5); border-radius: 16px; padding: 7px 14px; font-size: 13px; color: #fff; }
 .bc-fail { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 32px; text-align: center; color: #fff; }
+.ft-lock { display: flex; align-items: center; gap: 12px; background: var(--card-2); border-radius: 18px; padding: 12px 14px; margin-top: 8px; }
+.ft-lock > span { flex: 1; min-width: 0; }
+.ft-lock .btn-ghost { width: auto; flex: none; }

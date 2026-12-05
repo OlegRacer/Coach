@@ -4,6 +4,8 @@ import { useI18n } from '../i18n/index.jsx';
 import useScrollLock from '../lib/useScrollLock.js';
 import useSheetDrag from '../lib/useSheetDrag.js';
 import { analyzeFood, shrinkPhoto } from '../lib/ai.js';
+import FeatureLock from './FeatureLock.jsx';
+import { useFeature } from '../lib/features.js';
 import { DRINKS } from '../lib/waterPlan.js';
 import { useDishes, saveDish, removeDish, touchDish, findDish } from '../lib/dishes.js';
 import { addWater, addFood, removeFood, getDay, foodTotals, useDiaryTick } from '../lib/diary.js';
@@ -18,6 +20,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
   const { t, locale } = useI18n();
   const [ai, setAi] = useState({ text: '', img: '', imgUrl: '', busy: false, msg: '' });
   const fileRef = useRef(null);
+  const aiOk = useFeature('ai_food');
   useDiaryTick();
   useScrollLock(open);
   const [sheetRef, drag] = useSheetDrag(open, onClose);
@@ -70,7 +73,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
         setAi((a) => ({ ...a, busy: false, msg: t('ai.err.no_food_warn') }));
         return;
       }
-      const key = ['hour_limit', 'no_food', 'not_configured', 'busy', 'too_big', 'auth'].includes(r && r.error) ? r.error : 'failed';
+      const key = ['hour_limit', 'no_food', 'not_configured', 'busy', 'too_big', 'auth', 'no_access'].includes(r && r.error) ? r.error : 'failed';
       setAi((a) => ({ ...a, busy: false, msg: t('ai.err.' + key, { n: r && r.limit, min: Math.max(1, Math.ceil(((r && r.retry_after) || 60) / 60)) }) }));
     }
   };
@@ -138,17 +141,19 @@ export default function FoodSheet({ open, day, goals, onClose }) {
               ))}
             </div>
           </details>
+          {!aiOk ? <FeatureLock id="ai_food" /> : (
           <div className="ai-box">
-            <textarea className="fd-name ai-text" rows={2} maxLength={500} placeholder={t('ai.placeholder')} value={ai.text} onChange={(e) => setAi((a) => ({ ...a, text: e.target.value }))} />
-            <div className="ai-row">
-              <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickPhoto} />
-              <button type="button" className="btn-ghost btn-small" onClick={() => fileRef.current && fileRef.current.click()}>{ai.img ? t('ai.photoChange') : t('ai.photo')}</button>
-              {ai.imgUrl && <img className="ai-thumb" src={ai.imgUrl} alt="" />}
-              <button type="button" className="btn-primary btn-small ai-go" disabled={banned || ai.busy || (!ai.text.trim() && !ai.img)} onClick={recognize}>{ai.busy ? '…' : t('ai.go')}</button>
+              <textarea className="fd-name ai-text" rows={2} maxLength={500} placeholder={t('ai.placeholder')} value={ai.text} onChange={(e) => setAi((a) => ({ ...a, text: e.target.value }))} />
+              <div className="ai-row">
+                <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickPhoto} />
+                <button type="button" className="btn-ghost btn-small" onClick={() => fileRef.current && fileRef.current.click()}>{ai.img ? t('ai.photoChange') : t('ai.photo')}</button>
+                {ai.imgUrl && <img className="ai-thumb" src={ai.imgUrl} alt="" />}
+                <button type="button" className="btn-primary btn-small ai-go" disabled={banned || ai.busy || (!ai.text.trim() && !ai.img)} onClick={recognize}>{ai.busy ? '…' : t('ai.go')}</button>
+              </div>
+              {banned && !ai.msg && <p className="muted small ai-msg" role="status">{t('ai.err.banned', { time: new Date(ban).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</p>}
+              {ai.msg && <p className="muted small ai-msg" role="status">{ai.msg}</p>}
             </div>
-            {banned && !ai.msg && <p className="muted small ai-msg" role="status">{t('ai.err.banned', { time: new Date(ban).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</p>}
-            {ai.msg && <p className="muted small ai-msg" role="status">{ai.msg}</p>}
-          </div>
+          )}
           <input className="fd-name" type="text" placeholder={t('food.name')} value={f.name} onChange={set('name')} maxLength={60} />
           <div className="fd-grid">
             <label><span>{t('food.kcal')}</span><input type="number" inputMode="decimal" min="0" placeholder={auto ? String(auto) : '0'} value={f.kcal} onChange={set('kcal')} /></label>

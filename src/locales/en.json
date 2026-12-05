@@ -1225,5 +1225,15 @@
   "body.ai.e.busy": "Service busy. Try again in a minute.",
   "body.ai.e.not_configured": "Estimation is not set up on the server yet.",
   "body.ai.e.too_big": "Photo too large. Take it again.",
-  "body.ai.e.failed": "Failed. Check your connection and try again."
+  "body.ai.e.failed": "Failed. Check your connection and try again.",
+  "feat.ai_food": "AI food recognition",
+  "feat.ai_foodHint": "Calories and macros from a photo or description",
+  "feat.ai_body": "AI photo estimate",
+  "feat.ai_bodyHint": "Estimates girths and body fat from two photos",
+  "feat.dyn": "Dynamic calorie target",
+  "feat.dynHint": "Calories depending on training days",
+  "feat.lockHint": "Available in a package with this feature",
+  "feat.packs": "Packages",
+  "ai.err.no_access": "AI recognition is not available: it is not in your package.",
+  "body.ai.e.no_access": "Photo estimate is not available: it is not in your package."
 }

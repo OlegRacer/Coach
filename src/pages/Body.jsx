@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import TopBar from '../components/TopBar.jsx';
 import BodySheet from '../components/BodySheet.jsx';
 import BodyStats from '../components/BodyStats.jsx';
+import FeatureLock from '../components/FeatureLock.jsx';
 import { useAuth } from '../auth/index.jsx';
+import { useFeature } from '../lib/features.js';
 import { useI18n } from '../i18n/index.jsx';
 import { bodyOf } from '../lib/calories.js';
 import { weights } from '../lib/diary.js';
@@ -14,6 +16,7 @@ export default function Body() {
   const { t, locale } = useI18n();
   const { user, details } = useAuth();
   useBody();
+  const aiOk = useFeature('ai_body');
   const [open, setOpen] = useState(false);
   const [see, setSee] = useState(readSee);
   const [rem, setRem] = useState(readRem);
@@ -46,7 +49,7 @@ export default function Body() {
       {due && <p className="tw-warn">{t('body.due')}</p>}
       <BodyStats list={list} gender={b.gender} height={b.height} weightAt={weightAt} />
       <button type="button" className="btn-primary" onClick={() => setOpen(true)}>{t('body.new')}</button>
-      <Link to="/body/estimate" className="btn-ghost bd-link">{t('body.ai.title')}</Link>
+      {aiOk ? <Link to="/body/estimate" className="btn-ghost bd-link">{t('body.ai.title')}</Link> : <FeatureLock id="ai_body" />}
       <Link to="/body/photos" className="btn-ghost bd-link">{t('body.photos')}</Link>
       {list.length > 0 && (
         <section className="card stack">

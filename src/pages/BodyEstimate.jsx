@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TopBar from '../components/TopBar.jsx';
 import BodyCamera from '../components/BodyCamera.jsx';
+import FeatureLock from '../components/FeatureLock.jsx';
+import { useFeature } from '../lib/features.js';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { bodyOf } from '../lib/calories.js';
@@ -17,6 +19,7 @@ export default function BodyEstimate() {
   const { user, details } = useAuth();
   const nav = useNavigate();
   const b = bodyOf(details);
+  const aiOk = useFeature('ai_body');
   const [cam, setCam] = useState('');
   const [shots, setShots] = useState({});
   const [agree, setAgree] = useState(false);
@@ -39,6 +42,7 @@ export default function BodyEstimate() {
     addMeasure(user, vals, dayStr(), { bf: res.bf });
     nav('/body');
   };
+  if (!aiOk) return <main className="page wide bd-page"><TopBar title={t('body.ai.title')} /><FeatureLock id="ai_body" /></main>;
   if (!b.gender || !b.height) {
     return <main className="page wide bd-page"><TopBar title={t('body.ai.title')} /><p className="err" role="alert">{t('body.needProfile')}</p></main>;
   }

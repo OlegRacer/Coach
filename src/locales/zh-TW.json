@@ -1225,5 +1225,15 @@
   "body.ai.e.busy": "服務忙碌，請稍後再試。",
   "body.ai.e.not_configured": "伺服器尚未設定估算功能。",
   "body.ai.e.too_big": "照片太大，請重新拍攝。",
-  "body.ai.e.failed": "失敗。請檢查網路後再試。"
+  "body.ai.e.failed": "失敗。請檢查網路後再試。",
+  "feat.ai_food": "AI 食物辨識",
+  "feat.ai_foodHint": "依照片或描述計算熱量與營養素",
+  "feat.ai_body": "AI 照片估算",
+  "feat.ai_bodyHint": "由兩張照片估算圍度與體脂",
+  "feat.dyn": "動態熱量目標",
+  "feat.dynHint": "依訓練日調整熱量",
+  "feat.lockHint": "包含此功能的方案可使用",
+  "feat.packs": "方案",
+  "ai.err.no_access": "AI 辨識無法使用：您的方案不包含此功能。",
+  "body.ai.e.no_access": "照片估算無法使用：您的方案不包含此功能。"
 }

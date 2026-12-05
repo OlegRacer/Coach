@@ -78,7 +78,7 @@ export default function Plans() {
   const planContents = (p) => {
     const secs = (p.sections || []).map((id) => section(id)).filter(Boolean).map((x) => L(x.title));
     const exs = (p.exercises || []).map((id) => exercise(id)).filter(Boolean).map((x) => L(x.title));
-    return [...(p.coaching ? [t('coach.planTag')] : []), ...secs, ...(exs.length ? [t('pay.exercisesList', { list: exs.length > 4 ? exs.slice(0, 4).join(', ') + ` +${exs.length - 4}` : exs.join(', ') })] : [])].join(' · ');
+    return [...(p.coaching ? [t('coach.planTag')] : []), ...['ai_food', 'ai_body', 'dyn'].filter((k) => p[k]).map((k) => t('feat.' + k)), ...secs, ...(exs.length ? [t('pay.exercisesList', { list: exs.length > 4 ? exs.slice(0, 4).join(', ') + ` +${exs.length - 4}` : exs.join(', ') })] : [])].join(' · ');
   };
 
   const copy = async (text) => {
@@ -109,7 +109,7 @@ export default function Plans() {
       student_id: user.id,
       plan_id: chosen.id,
       plan: {
-        title: chosen.title, sections: chosen.sections, exercises: chosen.exercises || [], coaching: !!chosen.coaching, days: chosen.days, price: chosen.price, currency: chosen.currency,
+        title: chosen.title, sections: chosen.sections, exercises: chosen.exercises || [], coaching: !!chosen.coaching, ai_food: !!chosen.ai_food, ai_body: !!chosen.ai_body, dyn: !!chosen.dyn, days: chosen.days, price: chosen.price, currency: chosen.currency,
         ...(chosen.challenge_id ? { challenge_id: chosen.challenge_id, start_date: chosen.start_date || null } : {})
       },
       note: note.trim(),
