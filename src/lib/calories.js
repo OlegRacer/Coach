@@ -76,7 +76,7 @@ export function macros(kcal, weight, goal, lbm) {
 // ---------- Норма з розбивкою: базовий обмін + побут + кроки + тренування (+ поправка за вагою) ----------
 import { supabase } from './supabase.js';
 import { dayStr, foodTotals, weights } from './diary.js';
-import { getEntries, lastDays } from './workouts.js';
+import { addDays, getEntries, lastDays } from './workouts.js';
 import { leanMass, readLbm } from './body.js';
 
 export const DEFAULT_LIFE = [
@@ -134,13 +134,24 @@ export function trainKcalOfDay(day, weight) {
 export function trainKcalPerDay(weight, end = dayStr()) {
   return lastDays(7, end).reduce((s, d) => s + trainKcalOfDay(d, weight), 0) / 7;
 }
-const dayAvgSteps = () => {
+// Кроки для норми: середнє за останні 3 ДНІ БЕЗ сьогодні (кроки вносять увечері, тож норма не стрибає протягом дня; сьогоднішні кроки
+// враховуються з завтра). Мало записів за 3 дні — беремо те, що є; зовсім нема — тиждень до вчора; зовсім нічого — сьогоднішні.
+export const STEP_WIN = 3;
+const avgOf = (days) => {
   let sum = 0, n = 0;
-  lastDays(7).forEach((day) => {
+  days.forEach((day) => {
     const k = getEntries(day).filter((e) => e.kind === 'k');
     if (k.length) { sum += Number(k[k.length - 1].n) || 0; n += 1; }
   });
-  return n ? sum / n : 0;
+  return { avg: n ? sum / n : 0, n };
+};
+export const dayAvgSteps = () => {
+  const y = addDays(dayStr(), -1);
+  const a = avgOf(lastDays(STEP_WIN, y));
+  if (a.n) return a.avg;
+  const w = avgOf(lastDays(7, y));
+  if (w.n) return w.avg;
+  return avgOf([dayStr()]).avg;
 };
 // Розрахунок норми підтримки: { base, home, steps, train, adj, total, k, opt, legacy }
 export function calcTdee(details) {

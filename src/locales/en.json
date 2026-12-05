@@ -1104,7 +1104,7 @@
   "cal.lifeTitle": "Work and daily life",
   "cal.legacyHint": "You chose an older activity option. Pick a new one for a more accurate target.",
   "cal.moveTitle": "Movement and workouts",
-  "cal.stepsAvg": "Steps (7-day average)",
+  "cal.stepsAvg": "Steps (3-day average)",
   "cal.trainWeek": "Workouts (7 days)",
   "cal.autoHint": "From your workout log, automatic",
   "cal.noLog": "No entries? Log workouts or steps and the target will adjust.",
@@ -1235,5 +1235,6 @@
   "feat.lockHint": "Available in a package with this feature",
   "feat.packs": "Packages",
   "ai.err.no_access": "AI recognition is not available: it is not in your package.",
-  "body.ai.e.no_access": "Photo estimate is not available: it is not in your package."
+  "body.ai.e.no_access": "Photo estimate is not available: it is not in your package.",
+  "cal.stepsHint": "The average of the last 3 days excluding today: steps are entered in the evening, so the target does not jump during the day. Today’s steps count from tomorrow."
 }

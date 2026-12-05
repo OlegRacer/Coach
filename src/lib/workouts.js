@@ -50,7 +50,7 @@ const touch = (d) => {
 export const setsOf = (e) => (e.kind === 's' ? (e.n != null ? Number(e.n) || 0 : (e.ex || []).reduce((s, x) => s + (x.sets || []).filter((y) => !y.w).length, 0)) : 0);
 export const minutesOf = (e) => (e.kind === 'a' ? (Number(e.min) || 0) * (e.int === 'h' ? 2 : 1) : 0);
 export const getEntries = (day) => (load().days[day] ? load().days[day].t : []);
-const addDays = (day, n) => {
+export const addDays = (day, n) => {
   const d = new Date(day + 'T12:00:00');
   d.setDate(d.getDate() + n);
   return dayStr(d);

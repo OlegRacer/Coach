@@ -10,7 +10,7 @@ import { useContent } from '../lib/content.jsx';
 import { supabase } from '../lib/supabase.js';
 import { MACRO_ICON } from '../lib/macroIcons.jsx';
 import MacroSheet from '../components/MacroSheet.jsx';
-import { CAL_GOALS, bmr, ownBody as bodyOf, complete, round10, goalValue, readCalGoal, macros, calcTdee, calibrate, readLife, refreshLife, writeCalAdj } from '../lib/calories.js';
+import { CAL_GOALS, bmr, ownBody as bodyOf, complete, round10, goalValue, readCalGoal, macros, calcTdee, dayAvgSteps, calibrate, readLife, refreshLife, writeCalAdj } from '../lib/calories.js';
 import { myTotals } from '../lib/workouts.js';
 import { dayPlan } from '../lib/goals.js';
 import { readDyn, writeDyn, useDynPlan, weekDays } from '../lib/dyn.js';
@@ -264,9 +264,10 @@ export default function Calories() {
 
           <section className="card stack">
             <h2 className="h2">{t('cal.moveTitle')}</h2>
-            <div className="row between"><span>{t('cal.stepsAvg')}</span><b className="cal-val">{tot.steps.toLocaleString(locale)}</b></div>
+            <div className="row between"><span>{t('cal.stepsAvg')}</span><b className="cal-val">{Math.round(dayAvgSteps()).toLocaleString(locale)}</b></div>
             <div className="row between"><span>{t('cal.trainWeek')}</span><b className="cal-val">{tot.sets} {t('wk.sets')} · {tot.min} {t('wk.min')}</b></div>
             <span className="muted small">{tot.steps || tot.sets || tot.min ? t('cal.autoHint') : t('cal.noLog')}</span>
+            <span className="muted small">{t('cal.stepsHint')}</span>
           </section>
 
           {tdee > 0 && (

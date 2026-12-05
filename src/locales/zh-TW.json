@@ -1104,7 +1104,7 @@
   "cal.lifeTitle": "工作與日常",
   "cal.legacyHint": "你選擇的是舊版活動選項，請改選新的以提高準確度。",
   "cal.moveTitle": "活動與訓練",
-  "cal.stepsAvg": "步數（7 天平均）",
+  "cal.stepsAvg": "步數（3 日平均）",
   "cal.trainWeek": "訓練（7 天）",
   "cal.autoHint": "來自訓練紀錄，自動計算",
   "cal.noLog": "尚無紀錄？新增訓練或步數，目標會自動調整。",
@@ -1235,5 +1235,6 @@
   "feat.lockHint": "包含此功能的方案可使用",
   "feat.packs": "方案",
   "ai.err.no_access": "AI 辨識無法使用：您的方案不包含此功能。",
-  "body.ai.e.no_access": "照片估算無法使用：您的方案不包含此功能。"
+  "body.ai.e.no_access": "照片估算無法使用：您的方案不包含此功能。",
+  "cal.stepsHint": "取最近 3 天（不含今天）的平均：步數通常在晚上輸入，因此目標不會在一天內跳動。今天的步數從明天起計入。"
 }
