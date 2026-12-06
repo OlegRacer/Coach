@@ -1316,5 +1316,7 @@
   "fc.less": "更少",
   "fc.more": "更多",
   "fc.real": "有秤嗎？輸入克數",
-  "fc.noCard": "畫面中看不到卡片，估算較不精準。"
+  "fc.noCard": "畫面中看不到卡片，估算較不精準。",
+  "trainer.runSql": "請執行 supabase-trainers.sql",
+  "chat.general": "一般"
 }

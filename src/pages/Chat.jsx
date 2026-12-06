@@ -4,7 +4,7 @@ import TopBar from '../components/TopBar.jsx';
 import ChatThread from '../components/ChatThread.jsx';
 import Icon from '../components/Icon.jsx';
 import { supabase } from '../lib/supabase.js';
-import { useGroups } from '../lib/chat.js';
+import { useGroups, useStudentConvos } from '../lib/chat.js';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 
@@ -13,6 +13,8 @@ export default function Chat({ personal = false }) {
   const { t } = useI18n();
   const { user } = useAuth();
   const { rows } = useGroups();
+  const convos = useStudentConvos();
+  const [pickT, setPickT] = useState(undefined);
   const [unread, setUnread] = useState(0);
   const [tn, setTn] = useState(null);
   useEffect(() => {
@@ -29,12 +31,25 @@ export default function Chat({ personal = false }) {
 
   if (!user) return <main className="page"><TopBar title={t('chat.title')} to="/profile" /><p className="muted">{t('chat.needLogin')}</p></main>;
   if (!rows) return <main className="page"><TopBar title={t('chat.title')} to="/profile" /></main>;
+  const cv = convos.rows || [];
+  const curRow = cv.find((c) => c.is_current);
+  const curT = pickT !== undefined ? pickT : curRow ? curRow.trainer_id : '';
+  const cur = cv.find((c) => (c.trainer_id || '') === curT);
   if (personal || !rows.length) {
     return (
       <main className="page">
         <TopBar title={t('chat.title')} to={rows.length ? '/chat' : '/profile'} />
         {tn !== null && <Link to="/trainer" className="chip chat-tr">{tn ? t('trainer.mine', { name: tn }) : t('trainer.choose')}</Link>}
-        <ChatThread studentId={user.id} />
+        {cv.length > 1 && (
+          <div className="pb-chips chat-convos" role="tablist">
+            {cv.map((c) => (
+              <button key={c.trainer_id || 'gen'} type="button" role="tab" aria-selected={(c.trainer_id || '') === curT} className={'chip' + ((c.trainer_id || '') === curT ? ' active' : '')} onClick={() => setPickT(c.trainer_id || '')}>
+                {c.trainer_name || t('chat.general')}{c.unread > 0 ? ` · ${c.unread}` : ''}
+              </button>
+            ))}
+          </div>
+        )}
+        <ChatThread key={curT} studentId={user.id} trainerId={curT || null} readOnly={!!cur && !cur.is_current && !!cur.trainer_id} />
       </main>
     );
   }

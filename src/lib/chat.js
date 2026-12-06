@@ -28,7 +28,7 @@ function useLive(filter, onChange, everyMs, table = 'chat_messages') {
 }
 
 // Розмова учня: повідомлення, надсилання, редагування, видалення, закріплення, мут.
-export function useThread(studentId) {
+export function useThread(studentId, trainerId = null) {
   const { user } = useAuth();
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -38,13 +38,13 @@ export function useThread(studentId) {
   const load = useCallback(async () => {
     if (!studentId) return;
     const [m, mu] = await Promise.all([
-      supabase.from('chat_messages').select('*').eq('student_id', studentId).order('created_at', { ascending: false }).limit(PAGE),
+      (trainerId ? supabase.from('chat_messages').select('*').eq('student_id', studentId).eq('trainer_id', trainerId) : supabase.from('chat_messages').select('*').eq('student_id', studentId).is('trainer_id', null)).order('created_at', { ascending: false }).limit(PAGE),
       supabase.from('chat_mutes').select('student_id').eq('student_id', studentId).maybeSingle()
     ]);
     if (!m.error) setMessages((m.data || []).slice().reverse());
     setMuted(!!mu.data);
     setLoading(false);
-  }, [studentId]);
+  }, [studentId, trainerId]);
 
   useEffect(() => {
     setLoading(true);
@@ -56,8 +56,8 @@ export function useThread(studentId) {
   const unreadMine = messages.some((m) => !m.read_at && m.sender_id !== (user && user.id));
   useEffect(() => {
     if (!studentId || !unreadMine || document.visibilityState !== 'visible') return;
-    supabase.rpc('chat_mark_read', { p_student: studentId }).then(() => window.dispatchEvent(new Event('chat:read')));
-  }, [studentId, unreadMine]);
+    supabase.rpc('chat_mark_read', { p_student: studentId, p_trainer: trainerId || null }).then(() => window.dispatchEvent(new Event('chat:read')));
+  }, [studentId, trainerId, unreadMine]);
 
   const run = async (p) => {
     setError('');
@@ -72,12 +72,12 @@ export function useThread(studentId) {
     loading,
     muted,
     error,
-    send: (text) => run(supabase.from('chat_messages').insert({ student_id: studentId, sender_id: user.id, body: text.trim() })),
+    send: (text) => run(supabase.from('chat_messages').insert({ student_id: studentId, trainer_id: trainerId || null, sender_id: user.id, body: text.trim() })),
     edit: (id, text) => run(supabase.rpc('chat_edit', { p_id: id, p_body: text.trim() })),
     remove: (id) => run(supabase.rpc('chat_delete', { p_id: id })),
     pin: (id, pin) => run(supabase.rpc('chat_pin', { p_id: id, p_pin: pin })),
     setMute: (v) => run(supabase.rpc('chat_mute', { p_student: studentId, p_mute: v })),
-    clear: () => run(supabase.rpc('chat_clear', { p_student: studentId }))
+    clear: () => run(supabase.rpc('chat_clear', { p_student: studentId, p_trainer: trainerId || null }))
   };
 }
 
@@ -98,6 +98,25 @@ export function useChatUnread() {
   useLive(null, load, 60000);
   useLive(null, load, 60000, 'chat_group_messages');
   return n;
+}
+
+// Розмови учня: з кожним тренером, з яким було листування, і з поточним.
+export function useStudentConvos() {
+  const { user } = useAuth();
+  const [rows, setRows] = useState(null);
+  const load = useCallback(async () => {
+    if (!user) return;
+    const { data, error } = await supabase.rpc('chat_student_convos');
+    if (!error) setRows(data || []);
+    else setRows([]);
+  }, [user]);
+  useEffect(() => {
+    load();
+    window.addEventListener('chat:read', load);
+    return () => window.removeEventListener('chat:read', load);
+  }, [load]);
+  useLive(null, load, 30000);
+  return { rows, reload: load };
 }
 
 // Список розмов для тренера.

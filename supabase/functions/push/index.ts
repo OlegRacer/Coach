@@ -156,12 +156,14 @@ Deno.serve(async (req) => {
     const text = String(m.body).replace(/\s+/g, ' ').slice(0, 140);
     if (m.sender_id === m.student_id) {
       const who = await nameOf(m.student_id);
-      // Тренерам учня (student_trainers -> trainers.user_id); якщо тренера нема, усім адмінам
-      const { data: lk } = await db.from('student_trainers').select('trainer:trainers(user_id)').eq('student_id', m.student_id);
-      const mine = new Set((lk || []).map((x: any) => x.trainer && x.trainer.user_id).filter(Boolean));
+      // Розмова з конкретним тренером: пуш лише йому (trainers.user_id); у загальну розмову (без тренера) усім адмінам
       const all = await adminsFor('chat');
-      const to = mine.size ? all.filter((id) => mine.has(id)) : all;
-      const n = await send(to, () => ({ title: who || 'Чат', body: text, url: './#/admin/chat/' + m.student_id, tag: 'chat-' + m.student_id }));
+      let to = all;
+      if (m.trainer_id) {
+        const { data: tr } = await db.from('trainers').select('user_id').eq('id', m.trainer_id).maybeSingle();
+        if (tr && tr.user_id) to = all.filter((id) => id === tr.user_id);
+      }
+      const n = await send(to, () => ({ title: who || 'Чат', body: text, url: './#/admin/chat/' + m.student_id + (m.trainer_id ? '?t=' + m.trainer_id : ''), tag: 'chat-' + m.student_id }));
       return json({ sent: n });
     }
     const n = await send([m.student_id], (l) => ({ title: TXT.coach[l], body: text, url: './#/chat', tag: 'chat-' + m.student_id }));

@@ -1316,5 +1316,7 @@
   "fc.less": "less",
   "fc.more": "more",
   "fc.real": "Have a scale? Enter grams",
-  "fc.noCard": "The card is not visible in the shot, so the estimate is less precise."
+  "fc.noCard": "The card is not visible in the shot, so the estimate is less precise.",
+  "trainer.runSql": "run supabase-trainers.sql",
+  "chat.general": "General"
 }

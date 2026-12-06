@@ -29,7 +29,7 @@ export default function ChatInbox() {
     });
   }, [user]);
   const filter = fl || (meT ? 'mine' : 'all');
-  const okThread = (sid) => filter === 'all' || (filter === 'mine' ? links.some((l) => l.student_id === sid && l.trainer_id === meT) : !links.some((l) => l.student_id === sid));
+  const okThread = (r) => filter === 'all' || (filter === 'mine' ? r.trainer_id === meT : !r.trainer_id);
   useEffect(() => {
     if (!pick || students) return;
     supabase.from('profiles').select('id, full_name, email, role, ' + DETAILS).order('full_name').then(({ data }) => setStudents((data || []).filter((p) => p.role !== 'admin')));
@@ -87,11 +87,12 @@ export default function ChatInbox() {
       {!rows && <p className="muted">{t('admin.loading')}</p>}
       {rows && !rows.length && <p className="muted">{t('chat.inboxEmpty')}</p>}
       <div className="stack">
-        {(rows || []).filter((r) => okThread(r.student_id)).map((r) => (
-          <Link key={r.student_id} to={`/admin/chat/${r.student_id}`} className="list-item chat-thread-row">
+        {(rows || []).filter(okThread).map((r) => (
+          <Link key={r.student_id + ':' + (r.trainer_id || '')} to={`/admin/chat/${r.student_id}?t=${r.trainer_id || '0'}`} className="list-item chat-thread-row">
             <span className="list-main">
               <b>
                 {r.full_name || r.email}
+                <span className="badge-link">{r.trainer_name || t('chat.general')}</span>
                 {r.muted && <span className="badge-link">{t('chat.muted')}</span>}
               </b>
               <span className="muted small chat-last">{r.last_by_student ? '' : t('chat.you') + ' '}{r.last_body}</span>

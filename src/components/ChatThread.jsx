@@ -6,7 +6,7 @@ import { useGroupThread, useThread } from '../lib/chat.js';
 const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
 // Розмова: бульбашки, поле вводу, редагування/видалення своїх, для тренера ще закріплення й мут.
-export default function ChatThread({ studentId, groupId, admin = false }) {
+export default function ChatThread({ studentId, groupId, trainerId = null, readOnly = false, admin = false }) {
   // у розмові нижня панель вкладок ховається (як у месенджерах), поле вводу стоїть унизу екрана
   useEffect(() => {
     document.documentElement.dataset.chat = '1';
@@ -14,7 +14,7 @@ export default function ChatThread({ studentId, groupId, admin = false }) {
   }, []);
   const { t, lang } = useI18n();
   const { user } = useAuth();
-  const personal = useThread(groupId ? null : studentId);
+  const personal = useThread(groupId ? null : studentId, trainerId);
   const grp = useGroupThread(groupId || null);
   const th = groupId ? grp : personal;
   const isGroup = !!groupId;
@@ -50,7 +50,7 @@ export default function ChatThread({ studentId, groupId, admin = false }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const canWrite = !th.muted || admin;
+  const canWrite = (!th.muted || admin) && !readOnly;
   const submit = async () => {
     const v = text.trim();
     if (!v || busy) return;
