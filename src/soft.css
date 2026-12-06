@@ -934,3 +934,6 @@ button.set-row.link-row { padding: 0; margin: 0; font: inherit; text-align: left
 .cw-mc-ic{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
 .cw-mc-ic small{font-size:11px;font-weight:600;color:var(--muted);line-height:1}
 .cw-mc-t b i{font-size:12px}
+.cw-mc-ic small{font-size:9.5px !important;font-weight:600}
+.cw-mc .cw-mc-t{align-items:center}
+.cw-mc .cw-mc-t small{font-size:14px;font-weight:700;color:var(--muted)}
