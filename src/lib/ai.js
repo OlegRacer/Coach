@@ -31,20 +31,20 @@ const writeLog = (a) => {
   try { localStorage.setItem(LOG, JSON.stringify(a)); } catch { /* ignore */ }
 };
 
-export async function analyzeFood({ text, image, lang, onWait }) {
+export async function analyzeFood({ text, image, lang, ctx, onWait }) {
   const log = readLog();
   if (log.length >= AI_PER_HOUR) return { error: 'hour_limit', limit: AI_PER_HOUR, retry_after: Math.ceil((log[0] + 3600e3 - Date.now()) / 1000) };
   const stamp = Date.now();
   writeLog([...log, stamp]);
-  const res = await run({ text, image, lang, onWait });
+  const res = await run({ text, image, lang, ctx, onWait });
   // збій сервісу — спробу не рахуємо
   if (res && res.error && !['no_food', 'banned', 'hour_limit', 'no_access'].includes(res.error)) writeLog(readLog().filter((x) => x !== stamp));
   return res;
 }
 
-async function run({ text, image, lang, onWait }) {
+async function run({ text, image, lang, ctx, onWait }) {
   for (let i = 0; i < 4; i += 1) {
-    const { data, error } = await supabase.functions.invoke('ai-food', { body: { text, image, mime: 'image/jpeg', lang } });
+    const { data, error } = await supabase.functions.invoke('ai-food', { body: { text, image, mime: 'image/jpeg', lang, ctx } });
     if (error || !data) return { error: 'failed' };
     if (data.error !== 'busy') return data;
     if (i === 3) return data;

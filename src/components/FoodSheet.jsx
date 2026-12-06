@@ -5,6 +5,9 @@ import useScrollLock from '../lib/useScrollLock.js';
 import useSheetDrag from '../lib/useSheetDrag.js';
 import { analyzeFood, shrinkPhoto } from '../lib/ai.js';
 import FeatureLock from './FeatureLock.jsx';
+import FoodCamera from './FoodCamera.jsx';
+import PlatesBox from './PlatesBox.jsx';
+import { getPlates, usePlates, noteAdjust, adjustHint } from '../lib/plates.js';
 import { useFeature } from '../lib/features.js';
 import { DRINKS } from '../lib/waterPlan.js';
 import { useDishes, saveDish, removeDish, touchDish, findDish } from '../lib/dishes.js';
@@ -22,6 +25,13 @@ export default function FoodSheet({ open, day, goals, onClose }) {
   const { t, locale } = useI18n();
   const [ai, setAi] = useState({ text: '', img: '', imgUrl: '', busy: false, msg: '' });
   const fileRef = useRef(null);
+  const plates = usePlates();
+  const [cam, setCam] = useState(false);
+  const [plateId, setPlateId] = useState('');
+  const [shot, setShot] = useState(null); // { plate, card } — фото зроблено камерою з посудом
+  const [base, setBase] = useState(null); // оцінка ШІ до поправки: { kcal,p,f,c,fib,grams,cardFound,card }
+  const [pct, setPct] = useState(100);
+  const [real, setReal] = useState('');
   const aiOk = useFeature('ai_food');
   useDiaryTick();
   useScrollLock(open);
@@ -37,6 +47,10 @@ export default function FoodSheet({ open, day, goals, onClose }) {
       setF(BLANK);
       setAi({ text: '', img: '', imgUrl: '', busy: false, msg: '' });
       setDk(null);
+      setShot(null);
+      setBase(null);
+      setPct(100);
+      setReal('');
     }
   }, [open]);
   const pickPhoto = async (e) => {
@@ -45,10 +59,35 @@ export default function FoodSheet({ open, day, goals, onClose }) {
     if (!file) return;
     try {
       const img = await shrinkPhoto(file);
+      setShot(null);
       setAi((a) => ({ ...a, img, imgUrl: 'data:image/jpeg;base64,' + img, msg: '' }));
     } catch {
       setAi((a) => ({ ...a, msg: t('ai.err.failed') }));
     }
+  };
+  const curPlate = () => { const pl = getPlates(); return pl.list.find((x) => x.id === (plateId || pl.def)) || pl.list[0] || null; };
+  const openCam = async () => {
+    if (!curPlate()) { setAi((a) => ({ ...a, msg: t('fc.needDish') })); return; }
+    // iPhone просить дозвіл на датчик нахилу саме після дотику
+    try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch { /* ignore */ }
+    setCam(true);
+  };
+  const onShot = ({ b64, url }) => {
+    setCam(false);
+    setShot({ plate: curPlate(), card: plates.card });
+    setAi((a) => ({ ...a, img: b64, imgUrl: url, msg: '' }));
+  };
+  const scaled = (v, k) => (v === '' || v == null ? '' : String(Math.round(parseFloat(v) * k * 10) / 10));
+  const applyPct = (k) => {
+    if (!base) return;
+    setPct(k);
+    setF((x) => ({ ...x, kcal: String(Math.round(base.kcal * k / 100)), p: scaled(base.p, k / 100), f: scaled(base.f, k / 100), c: scaled(base.c, k / 100), fib: base.fib === '' ? '' : scaled(base.fib, k / 100) }));
+    setDk((d) => (d && base.ml ? { ...d, ml: String(Math.round(base.ml * k / 100)) } : d));
+  };
+  const onReal = (v) => {
+    setReal(v);
+    const g = n0(v);
+    if (base && base.grams > 0 && g > 0) applyPct(Math.round(Math.max(20, Math.min(300, (g / base.grams) * 100))));
   };
   const recognize = async () => {
     if (banned || ai.busy || (!ai.text.trim() && !ai.img)) return;
@@ -57,11 +96,15 @@ export default function FoodSheet({ open, day, goals, onClose }) {
       text: ai.text.trim(),
       image: ai.img,
       lang: locale,
+      ctx: shot && shot.plate ? { plate_cm: shot.plate.cm, plate_name: shot.plate.name, card: !!shot.card, adj: adjustHint(shot.plate) } : undefined,
       onWait: (sec) => setAi((a) => ({ ...a, msg: t('ai.queue', { n: sec }) }))
     });
     if (r && r.ok) {
       setF({ name: r.name || ai.text.trim().slice(0, 60), kcal: String(r.kcal), p: String(r.protein), f: String(r.fat), c: String(r.carbs), fib: r.fiber != null ? String(r.fiber) : '', nv: r.nova >= 1 && r.nova <= 3 ? r.nova : 0 });
       setDk(r.drink && DRINKS.some((d) => d.id === r.drink) ? { id: r.drink, ml: String(r.ml || 250), on: true } : null);
+      setBase({ kcal: r.kcal, p: r.protein, f: r.fat, c: r.carbs, fib: r.fiber != null ? r.fiber : '', grams: r.grams || 0, ml: r.drink ? r.ml || 250 : 0, cardMiss: !!(shot && shot.card && r.card_found === false) });
+      setPct(100);
+      setReal('');
       setAi((a) => ({ ...a, busy: false, msg: t('ai.done') }));
     } else {
       if (r && (r.error === 'banned' || (r.error === 'no_food' && r.until))) {
@@ -92,11 +135,15 @@ export default function FoodSheet({ open, day, goals, onClose }) {
   const dml = dk && dk.on ? Math.round(n0(dk.ml)) : 0;
   const add = () => {
     if (!kcal && !dml) return;
+    if (shot && shot.plate && base && pct !== 100) noteAdjust(shot.plate.id, pct / 100);
     if (f.name.trim()) touchDish(f.name);
     if (kcal) addFood({ day, name: f.name.trim(), kcal, p: n0(f.p), f: n0(f.f), c: n0(f.c), fib: String(f.fib).trim() === '' ? null : n0(f.fib), nv: f.nv });
     if (dml && dmeta) addWater({ day, drink: dmeta.id, raw_ml: dml, ml: Math.round(dml * dmeta.k) });
     setF(BLANK);
     setDk(null);
+    setBase(null);
+    setPct(100);
+    setReal('');
   };
   const pick = (d) => {
     setF({ name: d.name, kcal: String(d.kcal || ''), p: String(d.p || ''), f: String(d.f || ''), c: String(d.c || ''), fib: d.fib != null ? String(d.fib) : '', nv: d.nv || 0 });
@@ -149,11 +196,22 @@ export default function FoodSheet({ open, day, goals, onClose }) {
               <div className="ai-row">
                 <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickPhoto} />
                 <button type="button" className="btn-ghost btn-small" onClick={() => fileRef.current && fileRef.current.click()}>{ai.img ? t('ai.photoChange') : t('ai.photo')}</button>
+                <button type="button" className="btn-ghost btn-small" onClick={openCam}>{t('fc.camera')}</button>
                 {ai.imgUrl && <img className="ai-thumb" src={ai.imgUrl} alt="" />}
                 <button type="button" className="btn-primary btn-small ai-go" disabled={banned || ai.busy || (!ai.text.trim() && !ai.img)} onClick={recognize}>{ai.busy ? '…' : t('ai.go')}</button>
               </div>
+              {(shot || cam || plates.list.length === 0 || ai.msg === t('fc.needDish')) && <PlatesBox sel={plateId} onSel={setPlateId} />}
               {banned && !ai.msg && <p className="muted small ai-msg" role="status">{t('ai.err.banned', { time: new Date(ban).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</p>}
               {ai.msg && <p className="muted small ai-msg" role="status">{ai.msg}</p>}
+            </div>
+          )}
+          {base && (
+            <div className="fc-adj">
+              <div className="row between"><b>{t('fc.portion')}</b><span>{pct}%{base.grams > 0 ? ` · ${Math.round(base.grams * pct / 100)} ${t('fc.g')}` : ''}</span></div>
+              <input type="range" min="50" max="150" step="5" value={Math.min(150, Math.max(50, pct))} onChange={(e) => applyPct(+e.target.value)} aria-label={t('fc.portion')} />
+              <div className="row between muted small"><span>{t('fc.less')}</span><span>{t('fc.more')}</span></div>
+              {base.cardMiss && <p className="muted small">{t('fc.noCard')}</p>}
+              <label className="fc-real"><span>{t('fc.real')}</span><input type="number" inputMode="decimal" min="0" placeholder={t('fc.g')} value={real} onChange={(e) => onReal(e.target.value)} /></label>
             </div>
           )}
           <input className="fd-name" type="text" placeholder={t('food.name')} value={f.name} onChange={set('name')} maxLength={60} />
@@ -212,6 +270,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
           )}
         </div>
       </div>
+      <FoodCamera open={cam} plate={curPlate()} card={plates.card} onShot={onShot} onClose={() => setCam(false)} />
     </div>,
     document.body
   );
