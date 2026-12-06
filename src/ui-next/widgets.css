@@ -123,9 +123,13 @@ html[data-ui] .tiles .tile-icon.has-img { width: 64px; height: 64px; border-radi
   html[data-ui] .nh-grid .w-sessions { height: auto; min-height: 56px; max-height: 120px; }
 }
 
-/* Віджети в одному ряду однакової висоти: вміст заповнює комірку сітки */
-html[data-ui] .nh-grid > .nh-w { display: flex; flex-direction: column; }
-html[data-ui] .nh-grid > .nh-w > :first-child:not(.wd-minus):not(.wd-grip) { flex: 1 1 auto; min-height: 0; box-sizing: border-box; }
-html[data-ui] .nh-grid > .nh-w > .fq-link > section { height: 100%; box-sizing: border-box; }
-html[data-ui] .nh-grid > .nh-w > .fq-link { display: flex; flex-direction: column; }
-html[data-ui] .nh-grid > .nh-w > .fq-link > section { flex: 1; }
+/* Віджети не розтягуємо: вони зберігають свої пропорції, а схожі за розміром стоять поряд (див. NextHome) */
+@media (min-width: 720px) { html[data-ui] .nh-grid { align-items: start; } }
+
+/* Телефон набік: нижня панель компактна і зникає, коли прокручуєш; з'являється, коли торкнешся нижнього краю */
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  html[data-ui="next"] .tabbar { width: min(calc(100% - 32px), 380px); padding: 4px; border-radius: 28px; gap: 2px; }
+  html[data-ui="next"] .tab { min-height: 42px; gap: 1px; border-radius: 22px; }
+  html[data-ui="next"][data-bar] .tabbar { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease; }
+  html[data-ui="next"][data-bar="hide"] .tabbar { transform: translateX(-50%) translateY(150%); opacity: 0; pointer-events: none; }
+}

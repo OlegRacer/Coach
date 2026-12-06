@@ -58,7 +58,17 @@ export default function NextHome() {
   const packs = usePacks();
   const allIds = ['schedule', 'schedule:mine', 'calories', 'water', 'training', 'quality', ...packs.map((p) => 'pack:' + p.id), ...sections.map((x) => 'sec:' + x.id)];
   const ids = orderIds(allIds, w.order);
-  const shown = ids.filter((id) => !w.isHidden(id));
+  // Широкий екран і телефон набік: групуємо за розміром (великі з великими, середні з середніми, дрібні заповнюють решту), доки не редагуємо
+  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 720px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 720px)');
+    const on = () => setWide(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  const rank = (id) => (id.startsWith('schedule') ? 0 : id === 'calories' || id === 'quality' ? 1 : id === 'training' || id === 'water' ? 2 : 3);
+  const visible = ids.filter((id) => !w.isHidden(id));
+  const shown = wide && !editing ? visible.map((id, i) => [id, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]) : visible;
   const hiddenIds = ids.filter((id) => w.isHidden(id));
   const label = (id) => (id === 'schedule' ? t('wd.schedFull') : id === 'schedule:mine' ? t('home.schedule') : id === 'calories' ? t('wd.cal') : id === 'water' ? t('wd.water') : id === 'training' ? t('wd.training') : id === 'quality' ? t('fq.title') : id.startsWith('pack:') ? L((packs.find((p) => 'pack:' + p.id === id) || { plan: {} }).plan.title) : L((sections.find((x) => 'sec:' + x.id === id) || {}).title));
 
