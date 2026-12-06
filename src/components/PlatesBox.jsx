@@ -3,12 +3,12 @@ import { useI18n } from '../i18n/index.jsx';
 import { usePlates, savePlate, removePlate, setDefaultPlate, setUseCard } from '../lib/plates.js';
 
 // Мій посуд: вибір, додавання, діаметр; перемикач «з карткою».
-export default function PlatesBox({ sel, onSel, onSaved, startOpen = false }) {
+export default function PlatesBox({ sel, onSel }) {
   const { t } = useI18n();
   const s = usePlates();
-  const [ed, setEd] = useState(startOpen ? { name: '', cm: '' } : null); // { id?, name, cm }
+  const [ed, setEd] = useState(null); // { id?, name, cm }
   const cur = sel || s.def || (s.list[0] && s.list[0].id) || '';
-  const save = () => { if (ed) { const id = savePlate(ed); setEd(null); if (id && onSaved) onSaved(id); } };
+  const save = () => { if (ed) { const id = savePlate(ed); setEd(null); if (id) onSel(id); } };
   return (
     <div className="pb">
       <div className="pb-chips" role="group" aria-label={t('fc.dishes')}>

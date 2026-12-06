@@ -65,17 +65,16 @@ export default function FoodSheet({ open, day, goals, onClose }) {
       setAi((a) => ({ ...a, msg: t('ai.err.failed') }));
     }
   };
-  const [wantCam, setWantCam] = useState(false);
+  const effCard = () => plates.card || !curPlate(); // без посуду міряємо лише по картці
   const curPlate = () => { const pl = getPlates(); return pl.list.find((x) => x.id === (plateId || pl.def)) || pl.list[0] || null; };
   const openCam = async () => {
-    if (!curPlate()) { setAi((a) => ({ ...a, msg: t('fc.needDish') })); setWantCam(true); return; }
-    // iPhone просить дозвіл на датчик нахилу саме після дотику
+        // iPhone просить дозвіл на датчик нахилу саме після дотику
     try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch { /* ignore */ }
     setCam(true);
   };
   const onShot = ({ b64, url }) => {
     setCam(false);
-    setShot({ plate: curPlate(), card: plates.card });
+    setShot({ plate: curPlate(), card: effCard() });
     setAi((a) => ({ ...a, img: b64, imgUrl: url, msg: '' }));
   };
   const scaled = (v, k) => (v === '' || v == null ? '' : String(Math.round(parseFloat(v) * k * 10) / 10));
@@ -97,7 +96,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
       text: ai.text.trim(),
       image: ai.img,
       lang: locale,
-      ctx: shot && shot.plate ? { plate_cm: shot.plate.cm, plate_name: shot.plate.name, card: !!shot.card, adj: adjustHint(shot.plate) } : undefined,
+      ctx: shot ? { plate_cm: shot.plate ? shot.plate.cm : undefined, plate_name: shot.plate ? shot.plate.name : undefined, card: !!shot.card, adj: shot.plate ? adjustHint(shot.plate) : 0 } : undefined,
       onWait: (sec) => setAi((a) => ({ ...a, msg: t('ai.queue', { n: sec }) }))
     });
     if (r && r.ok) {
@@ -201,7 +200,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
                 {ai.imgUrl && <img className="ai-thumb" src={ai.imgUrl} alt="" />}
                 <button type="button" className="btn-primary btn-small ai-go" disabled={banned || ai.busy || (!ai.text.trim() && !ai.img)} onClick={recognize}>{ai.busy ? '…' : t('ai.go')}</button>
               </div>
-              {(shot || cam || plates.list.length === 0 || ai.msg === t('fc.needDish')) && <PlatesBox key={wantCam ? 'w' : 'n'} sel={plateId} onSel={setPlateId} startOpen={wantCam} onSaved={(id) => { setPlateId(id); if (wantCam) { setWantCam(false); setAi((a) => ({ ...a, msg: '' })); openCam(); } }} />}
+              {(shot || cam || plates.list.length === 0) && <PlatesBox sel={plateId} onSel={setPlateId} />}
               {banned && !ai.msg && <p className="muted small ai-msg" role="status">{t('ai.err.banned', { time: new Date(ban).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</p>}
               {ai.msg && <p className="muted small ai-msg" role="status">{ai.msg}</p>}
             </div>
@@ -271,7 +270,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
           )}
         </div>
       </div>
-      <FoodCamera open={cam} plate={curPlate()} card={plates.card} onShot={onShot} onClose={() => setCam(false)} />
+      <FoodCamera open={cam} plate={curPlate()} card={effCard()} onShot={onShot} onClose={() => setCam(false)} />
     </div>,
     document.body
   );

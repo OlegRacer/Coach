@@ -48,10 +48,15 @@ const SCHEMA = {
 
 type Ctx = { plate_cm?: number; plate_name?: string; card?: boolean; adj?: number };
 function scaleBlock(c: Ctx | undefined) {
-  if (!c || !c.plate_cm) return '';
-  const cm = Math.max(8, Math.min(50, Number(c.plate_cm) || 0));
-  let s = `\nМасштаб: фото зверху; посуд "${String(c.plate_name || '').slice(0, 30)}" діаметром ${cm} см.`;
-  if (c.card) s += ' Поруч на столі лежить банківська картка 85,6×54 мм для масштабу.';
+  if (!c || (!c.plate_cm && !c.card)) return '';
+  let s = '\nМасштаб: фото зверху.';
+  if (c.plate_cm) {
+    const cm = Math.max(8, Math.min(50, Number(c.plate_cm) || 0));
+    s += ` Посуд "${String(c.plate_name || '').slice(0, 30)}" діаметром ${cm} см.`;
+  } else {
+    s += ' Діаметр посуду невідомий (може бути прямокутний): орієнтуйся лише на картку.';
+  }
+  if (c.card) s += ' Поруч на столі лежить банківська картка 85,6×54 мм для масштабу: виміряй по ній розмір страви.';
   const a = Math.round(Number(c.adj) || 0);
   if (a && Math.abs(a) <= 50) s += ` Ця людина зазвичай коригує твою оцінку для цього посуду на ${a > 0 ? '+' : ''}${a}%.`;
   return s;
