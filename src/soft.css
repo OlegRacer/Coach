@@ -921,3 +921,7 @@ button.set-row.link-row { padding: 0; margin: 0; font: inherit; text-align: left
 .ai-row { flex-wrap: wrap; }
 .ai-box { min-width: 0; }
 .fc-lv { top: auto; bottom: 215px; }
+
+/* Вкладки учня: усі видно, переносяться на другий рядок (раніше «Керування» ховалась за краєм) */
+.sd-tabs { flex-wrap: wrap; }
+.sd-tab { flex: 1 1 auto; padding: 0 12px; white-space: nowrap; }
