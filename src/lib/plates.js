@@ -29,15 +29,19 @@ export function usePlates() {
 export function savePlate({ id, name, cm }) {
   const s = read();
   const d = Math.round(Math.max(8, Math.min(50, Number(String(cm).replace(',', '.')) || 0)) * 2) / 2;
-  const nm = String(name || '').trim().slice(0, 30);
-  if (!nm || !d) return;
+  const nm = String(name || '').trim().slice(0, 30) || (s.list.length ? 'Посуд ' + (s.list.length + 1) : 'Тарілка');
+  if (!d) return null;
+  let nid = id;
   if (id) s.list = s.list.map((p) => (p.id === id ? { ...p, name: nm, cm: d } : p));
   else {
+    nid = null;
     const p = { id: Math.random().toString(36).slice(2, 9), name: nm, cm: d, adj: { n: 0, s: 0 } };
     s.list.push(p);
     if (!s.def) s.def = p.id;
+    nid = p.id;
   }
   write(s);
+  return nid;
 }
 export function removePlate(id) {
   const s = read();

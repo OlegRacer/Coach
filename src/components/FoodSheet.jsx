@@ -65,9 +65,10 @@ export default function FoodSheet({ open, day, goals, onClose }) {
       setAi((a) => ({ ...a, msg: t('ai.err.failed') }));
     }
   };
+  const [wantCam, setWantCam] = useState(false);
   const curPlate = () => { const pl = getPlates(); return pl.list.find((x) => x.id === (plateId || pl.def)) || pl.list[0] || null; };
   const openCam = async () => {
-    if (!curPlate()) { setAi((a) => ({ ...a, msg: t('fc.needDish') })); return; }
+    if (!curPlate()) { setAi((a) => ({ ...a, msg: t('fc.needDish') })); setWantCam(true); return; }
     // iPhone просить дозвіл на датчик нахилу саме після дотику
     try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch { /* ignore */ }
     setCam(true);
@@ -200,7 +201,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
                 {ai.imgUrl && <img className="ai-thumb" src={ai.imgUrl} alt="" />}
                 <button type="button" className="btn-primary btn-small ai-go" disabled={banned || ai.busy || (!ai.text.trim() && !ai.img)} onClick={recognize}>{ai.busy ? '…' : t('ai.go')}</button>
               </div>
-              {(shot || cam || plates.list.length === 0 || ai.msg === t('fc.needDish')) && <PlatesBox sel={plateId} onSel={setPlateId} />}
+              {(shot || cam || plates.list.length === 0 || ai.msg === t('fc.needDish')) && <PlatesBox key={wantCam ? 'w' : 'n'} sel={plateId} onSel={setPlateId} startOpen={wantCam} onSaved={(id) => { setPlateId(id); if (wantCam) { setWantCam(false); setAi((a) => ({ ...a, msg: '' })); openCam(); } }} />}
               {banned && !ai.msg && <p className="muted small ai-msg" role="status">{t('ai.err.banned', { time: new Date(ban).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</p>}
               {ai.msg && <p className="muted small ai-msg" role="status">{ai.msg}</p>}
             </div>
