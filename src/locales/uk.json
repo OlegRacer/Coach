@@ -1314,5 +1314,7 @@
   "fc.real": "Є вага з ваг? Введи грами",
   "fc.noCard": "Картку в кадрі не видно, оцінка менш точна.",
   "trainer.runSql": "виконай supabase-trainers.sql",
-  "chat.general": "Загальна"
+  "chat.general": "Загальна",
+  "chat.writeTo": "Кому написати",
+  "chat.pickHint": "Натисни «+» і вибери тренера, якому хочеш написати."
 }

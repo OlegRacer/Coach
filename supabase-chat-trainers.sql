@@ -4,7 +4,7 @@
 alter table public.chat_messages add column if not exists trainer_id uuid references public.trainers (id) on delete set null;
 create index if not exists chat_messages_conv on public.chat_messages (student_id, trainer_id, created_at desc);
 
--- Учень пише лише в загальну розмову або своєму поточному тренеру; тренер у будь-яку
+-- Учень пише будь-якому тренеру з акаунтом; тренер у будь-яку
 drop policy if exists chat_insert on public.chat_messages;
 create policy chat_insert on public.chat_messages for insert to authenticated
   with check (
@@ -12,7 +12,7 @@ create policy chat_insert on public.chat_messages for insert to authenticated
     and (
       coalesce(public.is_admin(), false)
       or trainer_id is null
-      or exists (select 1 from public.student_trainers st where st.student_id = auth.uid() and st.trainer_id = chat_messages.trainer_id)
+      or exists (select 1 from public.trainers tr where tr.id = chat_messages.trainer_id and tr.user_id is not null)
     )
   );
 

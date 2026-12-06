@@ -27,6 +27,7 @@ const Feedback = lazy(() => import('./pages/Feedback.jsx'));
 const ChatInbox = lazy(() => import('./admin/ChatInbox.jsx'));
 const ChatAdminThread = lazy(() => import('./admin/ChatAdminThread.jsx'));
 const Chat = lazy(() => import('./pages/Chat.jsx'));
+const ChatTrainerPage = lazy(() => import('./pages/Chat.jsx').then((m) => ({ default: m.ChatTrainerPage })));
 const ChatGroupPage = lazy(() => import('./pages/Chat.jsx').then((m) => ({ default: m.ChatGroupPage })));
 const ChatGroupAdmin = lazy(() => import('./admin/ChatGroupAdmin.jsx'));
 const ChatGroupEditor = lazy(() => import('./admin/ChatGroupEditor.jsx'));
@@ -132,6 +133,7 @@ export default function AppRoutes({ extra = null }) {
     <Route path="/admin/partners" element={<AdminBoundary><PartnersAdmin /></AdminBoundary>} />
     <Route path="/chat" element={<Chat />} />
     <Route path="/chat/me" element={<Chat personal />} />
+    <Route path="/chat/t/:tid" element={<ChatTrainerPage />} />
     <Route path="/chat/g/:gid" element={<ChatGroupPage />} />
     <Route path="/admin/chat/new" element={<AdminBoundary><ChatGroupEditor /></AdminBoundary>} />
     <Route path="/admin/chat/g/:gid" element={<AdminBoundary><ChatGroupAdmin /></AdminBoundary>} />

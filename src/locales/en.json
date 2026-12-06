@@ -1318,5 +1318,7 @@
   "fc.real": "Have a scale? Enter grams",
   "fc.noCard": "The card is not visible in the shot, so the estimate is less precise.",
   "trainer.runSql": "run supabase-trainers.sql",
-  "chat.general": "General"
+  "chat.general": "General",
+  "chat.writeTo": "Write to",
+  "chat.pickHint": "Tap “+” and pick a trainer to write to."
 }

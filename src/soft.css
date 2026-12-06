@@ -925,3 +925,6 @@ button.set-row.link-row { padding: 0; margin: 0; font: inherit; text-align: left
 /* Вкладки учня: усі видно, переносяться на другий рядок (раніше «Керування» ховалась за краєм) */
 .sd-tabs { flex-wrap: wrap; }
 .sd-tab { flex: 1 1 auto; padding: 0 12px; white-space: nowrap; }
+
+.chat-fab{position:fixed;right:20px;bottom:calc(96px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;font-size:30px;line-height:1;background:var(--m-primary,var(--accent,#7fb069));color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:30;cursor:pointer}
+.chat-fab-menu{position:fixed;right:20px;bottom:calc(164px + env(safe-area-inset-bottom));min-width:200px;max-width:calc(100vw - 40px);display:grid;gap:6px;padding:12px;border-radius:20px;background:var(--card,#fff);box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:30}

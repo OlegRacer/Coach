@@ -1318,5 +1318,7 @@
   "fc.real": "有秤嗎？輸入克數",
   "fc.noCard": "畫面中看不到卡片，估算較不精準。",
   "trainer.runSql": "請執行 supabase-trainers.sql",
-  "chat.general": "一般"
+  "chat.general": "一般",
+  "chat.writeTo": "傳訊息給",
+  "chat.pickHint": "點「+」選擇要聯絡的教練。"
 }
