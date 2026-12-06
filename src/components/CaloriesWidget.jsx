@@ -11,6 +11,8 @@ import { dayPlan, goalsFor } from '../lib/goals.js';
 import { useDynPlan } from '../lib/dyn.js';
 import { bmr, ownBody as bodyOf, complete, goalValue, macros, readCalGoal, calcTdee, refreshLife } from '../lib/calories.js';
 
+const MK = { protein: 'p', fat: 'f', carbs: 'c' };
+
 // Велика плитка «Калорії»: денна норма (формула Міффліна — Сан Жеора) і БЖВ у грамах та відсотках.
 export default function CaloriesWidget() {
   const { t, locale } = useI18n();
@@ -40,7 +42,7 @@ export default function CaloriesWidget() {
   const eaten = foodTotals(today);
   const mac = dp ? dp.mac : ok && body.weight ? macros(value, body.weight, goal, body.lbm) : [];
   return (
-    <section className="card cw-card cw-cal" aria-label={t('cw.title')}>
+    <section className="card cw-card cw-cal cw-tap" aria-label={t('cw.title')} onClick={(e) => { if (!e.target.closest('button, a, [role="dialog"], .sheet-root')) setAdd(true); }}>
       <div className="cw-head">
         <h2 className="cw-title">{t('cw.title')}</h2>
         <div className="cw-acts">
@@ -73,7 +75,7 @@ export default function CaloriesWidget() {
               <button type="button" className={'cw-mc cw-mc-' + m.id} key={m.id} onClick={() => setFood({ id: m.id, g: m.g })}>
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-label={t(`cal.macro.${m.id}`)} role="img">{MACRO_ICON[m.id]}</svg>
                 <span className="cw-mc-t">
-                  <b>{m.g} <i>{t('cal.gram')}</i></b>
+                  <b>{Math.round(eaten[MK[m.id]] || 0)} <i>/ {m.g} {t('cal.gram')}</i></b>
                   <small>{m.pct}%</small>
                 </span>
               </button>
