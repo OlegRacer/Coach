@@ -1320,5 +1320,8 @@
   "trainer.runSql": "run supabase-trainers.sql",
   "chat.general": "General",
   "chat.writeTo": "Write to",
-  "chat.pickHint": "Tap “+” and pick a trainer to write to."
+  "chat.pickHint": "Tap “+” and pick a trainer to write to.",
+  "food.todayHint": "What you ate today with this:",
+  "food.todayNone": "Nothing logged yet today.",
+  "food.leftHint": "To cover the rest ({n} g), roughly:"
 }

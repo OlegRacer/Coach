@@ -73,10 +73,13 @@ export default function CaloriesWidget() {
           <div className="cw-macros" role="group" aria-label={t('cal.macroTitle')}>
             {mac.map((m) => (
               <button type="button" className={'cw-mc cw-mc-' + m.id} key={m.id} onClick={() => setFood({ id: m.id, g: m.g })}>
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-label={t(`cal.macro.${m.id}`)} role="img">{MACRO_ICON[m.id]}</svg>
-                <span className="cw-mc-t">
-                  <b>{Math.round(eaten[MK[m.id]] || 0)} <i>/ {m.g} {t('cal.gram')}</i></b>
+                <span className="cw-mc-ic">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-label={t(`cal.macro.${m.id}`)} role="img">{MACRO_ICON[m.id]}</svg>
                   <small>{m.pct}%</small>
+                </span>
+                <span className="cw-mc-t">
+                  <b>{m.g} <i>{t('cal.gram')}</i></b>
+                  <small>{Math.round(eaten[MK[m.id]] || 0)} {t('cal.gram')}</small>
                 </span>
               </button>
             ))}

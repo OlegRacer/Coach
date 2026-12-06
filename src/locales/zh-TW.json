@@ -1320,5 +1320,8 @@
   "trainer.runSql": "請執行 supabase-trainers.sql",
   "chat.general": "一般",
   "chat.writeTo": "傳訊息給",
-  "chat.pickHint": "點「+」選擇要聯絡的教練。"
+  "chat.pickHint": "點「+」選擇要聯絡的教練。",
+  "food.todayHint": "今天吃到的來源：",
+  "food.todayNone": "今天還沒有記錄。",
+  "food.leftHint": "要補足剩下的 {n} 克，大約："
 }
