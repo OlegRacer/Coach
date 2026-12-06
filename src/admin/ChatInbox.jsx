@@ -92,7 +92,7 @@ export default function ChatInbox() {
             <span className="list-main">
               <b>
                 {r.full_name || r.email}
-                <span className="badge-link">{r.trainer_name || t('chat.general')}</span>
+                {r.trainer_name && <span className="badge-link">{r.trainer_name}</span>}
                 {r.muted && <span className="badge-link">{t('chat.muted')}</span>}
               </b>
               <span className="muted small chat-last">{r.last_by_student ? '' : t('chat.you') + ' '}{r.last_body}</span>

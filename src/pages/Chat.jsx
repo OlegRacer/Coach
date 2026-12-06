@@ -31,9 +31,10 @@ export default function Chat({ personal = false }) {
 
   if (!user) return <main className="page"><TopBar title={t('chat.title')} to="/profile" /><p className="muted">{t('chat.needLogin')}</p></main>;
   if (!rows) return <main className="page"><TopBar title={t('chat.title')} to="/profile" /></main>;
-  const cv = convos.rows || [];
+  const all = convos.rows || [];
+  const cv = all.some((c) => c.trainer_id) ? all.filter((c) => c.trainer_id) : all;
   const curRow = cv.find((c) => c.is_current);
-  const curT = pickT !== undefined ? pickT : curRow ? curRow.trainer_id : '';
+  const curT = pickT !== undefined ? pickT : curRow && curRow.trainer_id ? curRow.trainer_id : cv[0] ? cv[0].trainer_id || '' : '';
   const cur = cv.find((c) => (c.trainer_id || '') === curT);
   if (personal || !rows.length) {
     return (
