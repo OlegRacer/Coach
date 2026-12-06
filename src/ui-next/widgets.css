@@ -124,7 +124,17 @@ html[data-ui] .tiles .tile-icon.has-img { width: 64px; height: 64px; border-radi
 }
 
 /* Віджети не розтягуємо: вони зберігають свої пропорції, а схожі за розміром стоять поряд (див. NextHome) */
-@media (min-width: 720px) { html[data-ui] .nh-grid { align-items: start; } }
+/* Пари однакової висоти: плитка розтягується до сусіда, а блоки всередині розходяться рівномірно */
+@media (min-width: 720px) {
+  html[data-ui] .nh-grid { align-items: stretch; }
+  html[data-ui] .nh-grid > .nh-w { display: flex; flex-direction: column; }
+  html[data-ui] .nh-grid > .nh-w > :first-child:not(.wd-minus):not(.wd-grip) { flex: 1 1 auto; min-height: 0; box-sizing: border-box; }
+  html[data-ui] .nh-grid > .nh-w > .cw-card,
+  html[data-ui] .nh-grid > .nh-w > .tw-card,
+  html[data-ui] .nh-grid > .nh-w > .fq-link > section { justify-content: space-between; }
+  html[data-ui] .nh-grid > .nh-w > .fq-link { display: flex; flex-direction: column; }
+  html[data-ui] .nh-grid > .nh-w > .fq-link > section { flex: 1; box-sizing: border-box; }
+}
 
 /* Телефон набік: нижня панель компактна і зникає, коли прокручуєш; з'являється, коли торкнешся нижнього краю */
 @media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
