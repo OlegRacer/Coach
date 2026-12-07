@@ -121,11 +121,12 @@ export default function PushAdmin() {
 
         <span className="muted small">{kind === 'survey' ? t('bc.textOpt') : t('bc.text')}</span>
         <textarea className="field" rows={4} maxLength={300} value={text} placeholder={t('bc.textPh')} onChange={(e) => setText(e.target.value)} />
-        <span className="muted small">{text.length}/300</span>
-
-        <p className="small bc-count">
-          {count ? t('bc.count', { r: count.reachable, n: count.recipients }) : (mode !== 'all' && !ids.length ? t('bc.pick') : t('admin.loading'))}
-        </p>
+        <div className="small" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <span className="bc-recv">
+            {count ? t('bc.count', { r: count.reachable, n: count.recipients }) : (mode !== 'all' && !ids.length ? t('bc.pick') : t('admin.loading'))}
+          </span>
+          <span className="muted">{text.length}/300</span>
+        </div>
         <button type="button" className="btn-primary" disabled={!canSend} onClick={send}>
           {busy ? t('bc.sending') : t('bc.send')}
         </button>

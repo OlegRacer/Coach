@@ -938,3 +938,5 @@ button.set-row.link-row { padding: 0; margin: 0; font: inherit; text-align: left
 .cw-mc .cw-mc-t{align-items:center}
 .cw-mc .cw-mc-t small{font-size:14px;font-weight:700;color:var(--muted)}
 .cal-car .also-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
+.bc-recv { font-weight: 500; }
