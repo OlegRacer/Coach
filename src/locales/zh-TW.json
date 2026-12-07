@@ -1346,5 +1346,10 @@
   "sa.privateTag": "私人",
   "sa.met": "課程 MET",
   "sa.metHint": "課程的能量消耗（用於熱量）：瑜伽約 2.5–3，舞蹈約 4–6。留空：4。",
-  "sa.metOpt": "選填"
+  "sa.metOpt": "選填",
+  "wk.myLevel": "我的強度",
+  "wk.lvTeach": "帶課",
+  "wk.lvLight": "輕鬆",
+  "wk.lvDef": "依課程",
+  "wk.lvHard": "吃力"
 }

@@ -11,6 +11,10 @@ import { readLife } from '../lib/calories.js';
 import { useSchedule, slotsOn } from '../lib/schedule.js';
 import { addEntry, credited, lastSetOf, recentNames, setSteps, todaySteps, useTraining } from '../lib/workouts.js';
 
+// Мій рівень у груповому занятті (запам'ятовується для кожного класу): веду, легко, як у класі, важко
+const LV = { teach: 2.5, light: 3, hard: 6 };
+const LV_KEY = 'grp:lvl';
+const readLv = () => { try { return JSON.parse(localStorage.getItem(LV_KEY)) || {}; } catch { return {}; } };
 const PRESETS = ['bike', 'walk', 'run', 'swim', 'badminton', 'dance'];
 const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
 
@@ -53,15 +57,22 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
       slotsOn(base, d).forEach((sl) => {
         const cls = sch.classes.find((c) => c.id === sl.class_id);
         const st = sch.studios.find((c) => c.id === sl.studio_id);
-        out.push({ key: `${sl.id}:${dd}`, day: dd, today: n === 0, time: sl.start_time, name: (cls && cls.name) || sl.title || (st && st.name) || t('wk.tabG'), min: Number(sl.duration_min) || 60, met: Number(sl.met) || (cls && Number(cls.met)) || (cls && cls.intensity === 'h' ? 6 : cls && cls.intensity === 'm' ? 3 : 4) });
+        out.push({ ck: sl.class_id || sl.title || sl.id, key: `${sl.id}:${dd}`, day: dd, today: n === 0, time: sl.start_time, name: (cls && cls.name) || sl.title || (st && st.name) || t('wk.tabG'), min: Number(sl.duration_min) || 60, met: Number(sl.met) || (cls && Number(cls.met)) || (cls && cls.intensity === 'h' ? 6 : cls && cls.intensity === 'm' ? 3 : 4) });
       });
     });
     return out;
   }, [open, sch.slots, sch.mine, sch.classes, sch.studios, isAdmin, t]);
+  const [lv, setLv] = useState(readLv);
+  const pickLv = (ck, v) => {
+    const n = { ...lv, [ck]: v };
+    setLv(n);
+    try { localStorage.setItem(LV_KEY, JSON.stringify(n)); } catch { /* ignore */ }
+  };
+  const metOf = (g) => (LV[lv[g.ck]] || g.met);
   const addGroup = (g) => {
     if (credited(g.day, g.key)) return;
     // активність: хвилини заняття й MET класу (калорії); службова позначка kind 's' запускає питання про крепатуру (в т.ч. пуш)
-    addEntry(g.day, { kind: 'a', name: g.name, min: g.min, met: g.met, key: g.key, src: 'group' });
+    addEntry(g.day, { kind: 'a', name: g.name, min: g.min, met: metOf(g), key: g.key, src: 'group' });
     addEntry(g.day, { kind: 's', n: 0, src: 'mark', of: g.key });
     bump((x) => x + 1);
   };
@@ -198,10 +209,17 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
               {groups.map((g) => {
                 const done = credited(g.day, g.key);
                 return (
-                  <button key={g.key} type="button" className={'wk-pick' + (done ? ' on' : '')} disabled={done} onClick={() => addGroup(g)}>
+                  <div key={g.key} className={'wk-pick' + (done ? ' on' : '')} style={{ display: 'grid', gap: 8 }}>
                     <span><b>{g.name}</b><small className="muted"> · {g.today ? t('wk.today') : t('wk.yesterday')} {g.time}</small></span>
-                    <small className="muted">{done ? '✓ ' + t('wk.added') : '+ ' + t('wk.addGroup')}</small>
-                  </button>
+                    {!done && (
+                      <div className="chips" role="group" aria-label={t('wk.myLevel')}>
+                        {[['teach', 'wk.lvTeach'], ['light', 'wk.lvLight'], ['def', 'wk.lvDef'], ['hard', 'wk.lvHard']].map(([k, lb]) => (
+                          <button key={k} type="button" className={'chip' + ((lv[g.ck] || 'def') === k ? ' active' : '')} aria-pressed={(lv[g.ck] || 'def') === k} onClick={() => pickLv(g.ck, k)}>{t(lb)}</button>
+                        ))}
+                      </div>
+                    )}
+                    <button type="button" className="btn-ghost btn-small" disabled={done} onClick={() => addGroup(g)}>{done ? '✓ ' + t('wk.added') : '+ ' + t('wk.addGroup')}</button>
+                  </div>
                 );
               })}
             </>
