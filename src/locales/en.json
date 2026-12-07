@@ -1332,12 +1332,5 @@
   "life.info.perKg": "Per 1000 steps above base, per kg",
   "life.info.per1000": "For you per 1000 steps",
   "life.info.note": "Mental work adds no calories. Steps add to your target only above the base, using the average of the last 3 days.",
-  "wk.stepsBase": "−{b} steps are already included in your daily balance. Above base: {n}.",
-  "wk.tabG": "Group",
-  "wk.groupHint": "Classes from the schedule for today and yesterday. Tap to log it; in 2 days I’ll ask about soreness.",
-  "wk.groupNone": "No classes in the schedule for today or yesterday.",
-  "wk.today": "today",
-  "wk.yesterday": "yesterday",
-  "wk.added": "added",
-  "wk.addGroup": "add"
+  "wk.stepsBase": "−{b} steps are already included in your daily balance. Above base: {n}."
 }
