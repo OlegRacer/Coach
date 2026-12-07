@@ -1363,5 +1363,11 @@
   "fat.hint": "滑動數字：1 表示精神飽滿，10 表示精疲力盡。",
   "fat.none": "精神好",
   "fat.hard": "精疲力盡",
-  "fat.short": "疲勞"
+  "fat.short": "疲勞",
+  "sa.sub": "代課教練",
+  "sa.subTrainer": "誰代課",
+  "sa.subOnce": "單次",
+  "sa.subPeriod": "一段期間",
+  "sa.subSave": "新增代課",
+  "sub.badge": "代課"
 }

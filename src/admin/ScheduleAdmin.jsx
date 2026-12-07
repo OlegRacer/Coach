@@ -16,7 +16,10 @@ const fmt = (d) => `${d.slice(8, 10)}.${d.slice(5, 7)}`;
 const parse = (d) => new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
 
 // Редагування одного заняття: скасувати/перенести окрему дату, пауза серії, зміна часу для всіх
-function SlotEditor({ slot, exs, run, t }) {
+function SlotEditor({ slot, exs, run, t, trainers, subs }) {
+  const [sb, setSb] = useState({ trainer_id: '', from: '', to: '', period: false });
+  const mySubs = subs.filter((x) => x.slot_id === slot.id).sort((a, b) => a.from_date.localeCompare(b.from_date));
+  const trName = (id) => (trainers.find((x) => x.id === id) || {}).name || '?';
   const [pick, setPick] = useState('');
   const [mv, setMv] = useState(null);
   const [pf, setPf] = useState(slot.pause_from || '');
@@ -79,6 +82,31 @@ function SlotEditor({ slot, exs, run, t }) {
           ))}
         </div>
       )}
+      <div className="stack">
+        <span className="muted small">{t('sa.sub')}</span>
+        <select className="field" value={sb.trainer_id} onChange={(e) => setSb({ ...sb, trainer_id: e.target.value })} aria-label={t('sa.subTrainer')}>
+          <option value="">{t('sa.subTrainer')}</option>
+          {trainers.filter((x) => x.id !== slot.trainer_id).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+        </select>
+        <div className="chips">
+          {[false, true].map((p) => (
+            <button key={String(p)} type="button" className={'chip' + (sb.period === p ? ' active' : '')} onClick={() => setSb({ ...sb, period: p })}>{t(p ? 'sa.subPeriod' : 'sa.subOnce')}</button>
+          ))}
+        </div>
+        <div className="row">
+          <input className="field" type="date" value={sb.from} onChange={(e) => setSb({ ...sb, from: e.target.value })} aria-label={t('sa.from')} />
+          {sb.period && <input className="field" type="date" value={sb.to} min={sb.from} onChange={(e) => setSb({ ...sb, to: e.target.value })} aria-label={t('sa.to')} />}
+        </div>
+        <button type="button" className="btn-primary" disabled={!sb.trainer_id || !sb.from || (sb.period && (!sb.to || sb.to < sb.from))} onClick={async () => { if (await run(supabase.from('slot_subs').insert({ slot_id: slot.id, trainer_id: sb.trainer_id, from_date: sb.from, to_date: sb.period ? sb.to : sb.from }))) setSb({ trainer_id: '', from: '', to: '', period: false }); }}>
+          {t('sa.subSave')}
+        </button>
+        {mySubs.map((x) => (
+          <div key={x.id} className="row" style={{ alignItems: 'center' }}>
+            <span style={{ flex: 1 }}>{x.from_date === x.to_date ? fmt(x.from_date) : `${fmt(x.from_date)} – ${fmt(x.to_date)}`} · {trName(x.trainer_id)}</span>
+            <button type="button" className="btn-ghost" style={{ width: 'auto', padding: '0 14px' }} onClick={() => run(supabase.from('slot_subs').delete().eq('id', x.id))}>{t('sa.restore')}</button>
+          </div>
+        ))}
+      </div>
       {slot.weekday != null && (
         <div className="stack">
           <span className="muted small">{t('sa.pause')}</span>
@@ -128,6 +156,7 @@ export default function ScheduleAdmin() {
   useEffect(() => { supabase.from('profiles').select('id, full_name, email').eq('role', 'admin').then(({ data }) => setAdmins(data || [])); }, []);
   const [slots, setSlots] = useState([]);
   const [exs, setExs] = useState([]);
+  const [subs, setSubs] = useState([]);
   const [params] = useSearchParams();
   const [editId, setEditId] = useState(params.get('edit'));
   const [openTr, setOpenTr] = useState(() => new Set());
@@ -167,6 +196,8 @@ export default function ScheduleAdmin() {
       supabase.from('slot_exceptions').select('*')
     ]);
     setExs(xs.error ? [] : xs.data || []);
+    const sbq = await supabase.from('slot_subs').select('*');
+    setSubs(sbq.error ? [] : sbq.data || []);
     if (tr.error || sl.error) {
       setErr(true);
       return;
@@ -471,7 +502,7 @@ export default function ScheduleAdmin() {
                     {armed === 's' + s.id ? <span className="small">{t('sa.deleteConfirm')}</span> : <Icon name="trash" size={22} />}
                   </button>
                 </div>
-                {editId === s.id && <SlotEditor key={s.id + (s.pause_from || '') + s.start_time + s.weekday} slot={s} exs={exs} run={run} t={t} />}
+                {editId === s.id && <SlotEditor key={s.id + (s.pause_from || '') + s.start_time + s.weekday} slot={s} exs={exs} run={run} t={t} trainers={trainers} subs={subs} />}
               </div>
               );
             })}

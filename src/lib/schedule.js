@@ -29,6 +29,13 @@ export const iso = (d) =>
 
 // Заняття на конкретну дату: щотижневі за днем тижня + одноразові за датою.
 // Враховує паузу серії (pause_from..pause_to) та винятки: скасовані й перенесені дати.
+// Заміна тренера на дату: діє в межах from_date..to_date (одна дата або період)
+const withSub = (s, key) => {
+  const u = (s.subs || []).filter((x) => key >= x.from_date && key <= x.to_date).sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))[0];
+  return u ? { ...s, sub_for: s.trainer_id, trainer_id: u.trainer_id } : s;
+};
+
+// s.forTrainer: показати лише заняття, які в цей день веде саме цей тренер (з урахуванням замін)
 export function slotsOn(slots, date) {
   const wd = weekdayOf(date);
   const key = iso(date);
@@ -37,11 +44,12 @@ export function slotsOn(slots, date) {
     const ex = s.ex || {};
     const base = s.weekday != null ? s.weekday === wd : s.on_date === key;
     const paused = s.pause_from && s.pause_to && key >= s.pause_from && key <= s.pause_to;
-    if (base && !paused && !ex[key]) out.push(s);
+    const add = (o) => { const e = withSub(o, key); if (!s.forTrainer || e.trainer_id === s.forTrainer) out.push(e); };
+    if (base && !paused && !ex[key]) add(s);
     Object.keys(ex).forEach((orig) => {
       const e = ex[orig];
       if (e.kind === 'move' && e.new_date === key) {
-        out.push({ ...s, id: `${s.id}@${orig}`, moved: true, orig_date: orig, start_time: e.new_time || s.start_time });
+        add({ ...s, id: `${s.id}@${orig}`, moved: true, orig_date: orig, start_time: e.new_time || s.start_time });
       }
     });
   });
@@ -98,11 +106,11 @@ const normPersonal = (r) => ({
   trainer_id: null
 });
 
-const norm = (s, ex = {}) => ({ ...s, start_time: String(s.start_time).slice(0, 5), ex });
+const norm = (s, ex = {}, subs = []) => ({ ...s, start_time: String(s.start_time).slice(0, 5), ex, subs });
 
 // Розклад із бази. Остання копія лежить у телефоні, тому працює й без інтернету.
 export function useSchedule() {
-  const { user, ready } = useAuth();
+  const { user, ready, isAdmin } = useAuth();
   const uid = user ? user.id : null;
   const [trainers, setTrainers] = useState(() => read(KEY + ':t', []));
   const [slots, setSlots] = useState(() => read(KEY + ':s', []));
@@ -119,17 +127,20 @@ export function useSchedule() {
 
   const fetchAll = useCallback(async () => {
     try {
-      const [tr, sl, xs] = await Promise.all([
+      const [tr, sl, xs, sb] = await Promise.all([
         supabase.from('trainers').select('*').order('sort').order('created_at'),
         supabase.from('schedule_slots').select('*'),
-        supabase.from('slot_exceptions').select('*')
+        supabase.from('slot_exceptions').select('*'),
+        supabase.from('slot_subs').select('*')
       ]);
+      const subBy = {};
+      (sb.error ? [] : sb.data || []).forEach((r) => { (subBy[r.slot_id] = subBy[r.slot_id] || []).push({ trainer_id: r.trainer_id, from_date: r.from_date, to_date: r.to_date, created_at: r.created_at }); });
       if (tr.error || sl.error) throw tr.error || sl.error;
       const byId = {};
       (xs.error ? [] : xs.data || []).forEach((e) => {
         (byId[e.slot_id] = byId[e.slot_id] || {})[e.orig_date] = { kind: e.kind, new_date: e.new_date, new_time: e.new_time ? String(e.new_time).slice(0, 5) : null };
       });
-      const s = (sl.data || []).map((x) => norm(x, byId[x.id]));
+      const s = (sl.data || []).map((x) => norm(x, byId[x.id], subBy[x.id]));
       setTrainers(tr.data || []);
       setSlots(s);
       let st = await supabase.from('studios').select('id,name,url,address');
@@ -287,6 +298,10 @@ export function useSchedule() {
     });
     return out;
   }, [chal, L, content]);
-  const mine = [...assigned, ...personal, ...chalItems];
-  return { trainers, studios, classes, slots, mine, loaded, reload: () => load(true) };
+  // Адмін-тренер: «Мій розклад» = класи, які я веду (з замінами) + мої тренування. Інакше як у учня.
+  const myTrainer = isAdmin && uid ? trainers.find((x) => x.user_id === uid) : null;
+  const mine = myTrainer
+    ? [...slots.map((s) => ({ ...s, forTrainer: myTrainer.id })), ...personal, ...chalItems]
+    : [...assigned, ...personal, ...chalItems];
+  return { trainers, studios, classes, slots: slots, mine, myTrainerId: myTrainer ? myTrainer.id : null, loaded, reload: () => load(true) };
 }

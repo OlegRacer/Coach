@@ -46,7 +46,7 @@ export default function Schedule() {
     if (who === 'bzhv') el.dataset.schedView = 'bzhv'; else delete el.dataset.schedView;
     return () => { delete el.dataset.schedView; };
   }, [who]);
-  const listOf = (k) => (k === 'mine' ? mine : slots.filter((x) => x.trainer_id === k));
+  const listOf = (k) => (k === 'mine' ? mine : slots.map((x) => ({ ...x, forTrainer: k })));
   const wide = useWide();
   const [trainerId, setTrainerId] = useState(null);
   const activeTr = trainerId && trainers.some((x) => x.id === trainerId) ? trainerId : trainers[0] && trainers[0].id;
@@ -103,7 +103,7 @@ export default function Schedule() {
     k === 'mine' && !mine.length ? (
       <p className="muted">{t('sched.noMine')}</p>
     ) : (
-      <SessionList items={slotsOn(list, day)} trainers={trainers} studios={studios} classes={classes} showStudio={k !== 'mine'} onDelete={removeItem} />
+      <SessionList items={slotsOn(list, day).map((x) => (x.sub_for ? { ...x, title: `${t('sub.badge')} · ${x.title}` } : x))} trainers={trainers} studios={studios} classes={classes} showStudio={k !== 'mine'} onDelete={removeItem} />
     );
 
   return (

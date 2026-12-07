@@ -1363,5 +1363,11 @@
   "fat.hint": "Swipe the numbers: 1 — fresh, 10 — exhausted.",
   "fat.none": "Fresh",
   "fat.hard": "Exhausted",
-  "fat.short": "fatigue"
+  "fat.short": "fatigue",
+  "sa.sub": "Substitute trainer",
+  "sa.subTrainer": "Who substitutes",
+  "sa.subOnce": "One time",
+  "sa.subPeriod": "For a period",
+  "sa.subSave": "Add substitution",
+  "sub.badge": "Substitute"
 }
