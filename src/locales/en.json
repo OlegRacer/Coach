@@ -1331,5 +1331,6 @@
   "life.info.baseSteps": "Base steps (already included)",
   "life.info.perKg": "Per 1000 steps above base, per kg",
   "life.info.per1000": "For you per 1000 steps",
-  "life.info.note": "Mental work adds no calories. Steps add to your target only above the base, using the average of the last 3 days."
+  "life.info.note": "Mental work adds no calories. Steps add to your target only above the base, using the average of the last 3 days.",
+  "wk.stepsBase": "−{b} steps are already included in your daily balance. Above base: {n}."
 }

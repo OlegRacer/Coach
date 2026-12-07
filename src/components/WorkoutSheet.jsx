@@ -7,6 +7,7 @@ import { useContent, useL } from '../lib/content.jsx';
 import useScrollLock from '../lib/useScrollLock.js';
 import useSheetDrag from '../lib/useSheetDrag.js';
 import { dayStr } from '../lib/diary.js';
+import { readLife } from '../lib/calories.js';
 import { addEntry, lastSetOf, recentNames, setSteps, todaySteps, useTraining } from '../lib/workouts.js';
 
 const PRESETS = ['bike', 'walk', 'run', 'swim', 'badminton', 'dance'];
@@ -54,6 +55,8 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
   const delSet = (key, i) => patchEx(key, (x) => ({ ...x, sets: x.sets.filter((_, j) => j !== i) }));
 
   const work = (x) => x.sets.filter((s) => !s.w).length;
+  const baseSteps = Number(readLife().set.base_steps) || 0;
+  const overSteps = Math.max(0, num(steps) - baseSteps);
   const okS = exs.some((x) => work(x) > 0);
   const okA = (an.trim() && num(min) > 0) || (num(steps) > 0 && num(steps) !== todaySteps());
   const save = () => {
@@ -158,6 +161,7 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
               </div>
               <b>{t('wk.stepsToday')}</b>
               <label className="drink-amt"><input type="number" inputMode="numeric" min="0" max="100000" value={steps} placeholder="0" onChange={(e) => setStepsV(e.target.value)} onFocus={(e) => e.target.select()} /></label>
+              {baseSteps > 0 && <span className="muted small">{t('wk.stepsBase', { b: baseSteps.toLocaleString(), n: Math.round(overSteps).toLocaleString() })}</span>}
             </>
           )}
           <button type="button" className="btn-primary fd-add" disabled={tab === 's' ? !okS : !okA} onClick={save}>{t('wk.save')}</button>
