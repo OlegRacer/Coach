@@ -138,7 +138,8 @@ export function useSchedule() {
         setStudios(st.data || []);
         write(KEY + ':g', st.data || []);
       }
-      let ks = await supabase.from('studio_classes').select('id,studio_id,name,equipment,kind,sets,intensity');
+      let ks = await supabase.from('studio_classes').select('id,studio_id,name,equipment,kind,sets,intensity,met');
+      if (ks.error) ks = await supabase.from('studio_classes').select('id,studio_id,name,equipment,kind,sets,intensity');
       if (ks.error) ks = await supabase.from('studio_classes').select('id,studio_id,name,equipment');
       if (ks.error) ks = await supabase.from('studio_classes').select('id,studio_id,name');
       if (!ks.error) {

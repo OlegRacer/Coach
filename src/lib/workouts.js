@@ -97,7 +97,8 @@ export function updateEntry(day, id, patch) {
 }
 export function removeEntry(day, id) {
   const d = dayOf(day);
-  d.t = d.t.filter((e) => e.id !== id);
+  const gone = d.t.find((e) => e.id === id);
+  d.t = d.t.filter((e) => e.id !== id && !(gone && gone.key && e.of === gone.key)); // разом зі службовою позначкою крепатури
   touch(d);
   persist();
 }
@@ -249,6 +250,7 @@ export function warnings(tot, level, settings, rpeOn) {
 export const lvName = (l, locale) => (l && l.title ? l.title[locale] || l.title.uk || Object.values(l.title)[0] || '' : '');
 // Короткий опис запису для списків
 export function entryText(e, t) {
+  if (e.src === 'mark') return '';
   if (e.kind === 's') return `${e.name || (e.ex || []).map((x) => x.name).join(', ') || t('wk.tabS')}${e.src === 'group' && !setsOf(e) ? ' · ' + t('wk.tabG') : ` · ${setsOf(e)} ${t('wk.sets')}`}`;
   if (e.kind === 'a') return `${e.name} · ${e.min} ${t('wk.min')}${e.int === 'h' ? ' ×2' : ''}`;
   return `${t('wk.steps')} · ${e.n}`;

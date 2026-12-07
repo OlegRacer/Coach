@@ -1334,7 +1334,7 @@
   "life.info.note": "腦力工作不增加熱量。步數只有超過基礎部分才會加入目標，依最近 3 天平均計算。",
   "wk.stepsBase": "已計入每日平衡的 {b} 步需扣除。超過基礎：{n} 步。",
   "wk.tabG": "團體課",
-  "wk.groupHint": "今天與昨天課表中的課程。點一下加入記錄，2 天後會詢問痠痛程度。",
+  "wk.groupHint": "今天與昨天課表中的課程。點一下加入記錄（熱量依課程 MET 計算），2 天後會詢問痠痛程度。",
   "wk.groupNone": "今天與昨天課表沒有課程。",
   "wk.today": "今天",
   "wk.yesterday": "昨天",
@@ -1343,5 +1343,7 @@
   "sa.private": "私人課程",
   "sa.privateHint": "僅教練、管理員與所選學員可見，同班其他學員看不到。",
   "sa.privateStudent": "學員（選填）",
-  "sa.privateTag": "私人"
+  "sa.privateTag": "私人",
+  "sa.met": "課程 MET",
+  "sa.metHint": "課程的能量消耗（用於熱量）：瑜伽約 2.5–3，舞蹈約 4–6。留空：4。"
 }

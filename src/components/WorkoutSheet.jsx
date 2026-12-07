@@ -53,15 +53,16 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
       slotsOn(base, d).forEach((sl) => {
         const cls = sch.classes.find((c) => c.id === sl.class_id);
         const st = sch.studios.find((c) => c.id === sl.studio_id);
-        out.push({ key: `${sl.id}:${dd}`, day: dd, today: n === 0, time: sl.start_time, name: (cls && cls.name) || sl.title || (st && st.name) || t('wk.tabG'), sets: cls && Number(cls.sets) > 0 ? Number(cls.sets) : 0 });
+        out.push({ key: `${sl.id}:${dd}`, day: dd, today: n === 0, time: sl.start_time, name: (cls && cls.name) || sl.title || (st && st.name) || t('wk.tabG'), min: Number(sl.duration_min) || 60, met: (cls && Number(cls.met)) || (cls && cls.intensity === 'h' ? 6 : cls && cls.intensity === 'm' ? 3 : 4) });
       });
     });
     return out;
   }, [open, sch.slots, sch.mine, sch.classes, sch.studios, isAdmin, t]);
   const addGroup = (g) => {
     if (credited(g.day, g.key)) return;
-    // kind 's' з n підходів (0, якщо навантаження ще не задане): тоді запускається питання про крепатуру
-    addEntry(g.day, { kind: 's', n: g.sets, name: g.name, key: g.key, src: 'group' });
+    // активність: хвилини заняття й MET класу (калорії); службова позначка kind 's' запускає питання про крепатуру (в т.ч. пуш)
+    addEntry(g.day, { kind: 'a', name: g.name, min: g.min, met: g.met, key: g.key, src: 'group' });
+    addEntry(g.day, { kind: 's', n: 0, src: 'mark', of: g.key });
     bump((x) => x + 1);
   };
   const lib = useMemo(() => exercises.filter((e) => exerciseOpen(e)), [exercises, exerciseOpen]);

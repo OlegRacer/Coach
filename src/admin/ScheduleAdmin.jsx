@@ -321,6 +321,7 @@ export default function ScheduleAdmin() {
                 {cls.map((c) => (
                   <div key={c.id} className="studio-row">
                     <span className="studio-cls">{c.name}</span>
+                    <input className="field" style={{ width: 84, textAlign: 'center' }} inputMode="decimal" defaultValue={c.met || ''} placeholder="MET" aria-label={t('sa.met')} title={t('sa.metHint')} onBlur={(e) => { const v = parseFloat(String(e.target.value).replace(',', '.')); const n = Number.isFinite(v) && v >= 1 && v <= 15 ? Math.round(v * 10) / 10 : null; if (n !== (c.met == null ? null : Number(c.met))) run(supabase.from('studio_classes').update({ met: n }).eq('id', c.id)); }} />
                     <button
                       type="button"
                       className={'icon-btn trash-btn' + (armed === 'c' + c.id ? ' armed' : '')}

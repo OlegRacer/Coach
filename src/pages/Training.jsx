@@ -64,11 +64,11 @@ export default function Training() {
 
       <section className="card stack">
         <h2 className="h2">{t('wk.entries')}</h2>
-        {days.every((d) => !getEntries(d).length) && <p className="muted">{t('wk.noEntries')}</p>}
-        {days.map((d) => getEntries(d).length > 0 && (
+        {days.every((d) => !getEntries(d).filter((e) => e.src !== 'mark').length) && <p className="muted">{t('wk.noEntries')}</p>}
+        {days.map((d) => getEntries(d).some((e) => e.src !== 'mark') && (
           <div key={d} className="stack">
             <span className="muted small">{new Date(d + 'T12:00:00').toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
-            {getEntries(d).map((e) => (
+            {getEntries(d).filter((e) => e.src !== 'mark').map((e) => (
               <div key={e.id} className="wk-entry">
                 <span>{entryText(e, t)}{e.rpe ? <small className="muted"> · {t('wk.rpe')} {e.rpe}</small> : null}</span>
                 <button type="button" className={'btn-danger studio-del' + (armed === e.id ? ' armed' : '')} onClick={() => del(d, e.id)}>{armed === e.id ? t('sa.deleteConfirm') : t('sa.delete')}</button>

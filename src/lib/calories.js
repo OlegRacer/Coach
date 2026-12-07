@@ -127,7 +127,7 @@ export function trainKcalOfDay(day, weight) {
     if (e.kind === 's') {
       const n = e.n != null ? Number(e.n) || 0 : (e.ex || []).reduce((c, x) => c + (x.sets || []).filter((y) => !y.w).length, 0);
       kcal += setsKcal(n, weight);
-    } else if (e.kind === 'a') kcal += actKcal(Number(e.min) || 0, e.int, weight);
+    } else if (e.kind === 'a') kcal += e.met ? (Number(e.met) * weight * (Number(e.min) || 0)) / 60 : actKcal(Number(e.min) || 0, e.int, weight);
   });
   return kcal;
 }

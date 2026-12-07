@@ -1334,7 +1334,7 @@
   "life.info.note": "Mental work adds no calories. Steps add to your target only above the base, using the average of the last 3 days.",
   "wk.stepsBase": "−{b} steps are already included in your daily balance. Above base: {n}.",
   "wk.tabG": "Group",
-  "wk.groupHint": "Classes from the schedule for today and yesterday. Tap to log it; in 2 days I’ll ask about soreness.",
+  "wk.groupHint": "Classes from the schedule for today and yesterday. Tap to log it (calories use the class MET); in 2 days I’ll ask about soreness.",
   "wk.groupNone": "No classes in the schedule for today or yesterday.",
   "wk.today": "today",
   "wk.yesterday": "yesterday",
@@ -1343,5 +1343,7 @@
   "sa.private": "Private session",
   "sa.privateHint": "Visible only to trainers, admins and the chosen student. Other students of the class cannot see it.",
   "sa.privateStudent": "Student (optional)",
-  "sa.privateTag": "Private"
+  "sa.privateTag": "Private",
+  "sa.met": "Class MET",
+  "sa.metHint": "Energy cost of the class for calories: yoga ≈ 2.5–3, dance ≈ 4–6. Empty: 4."
 }
