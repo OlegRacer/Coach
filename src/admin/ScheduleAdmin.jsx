@@ -291,7 +291,7 @@ export default function ScheduleAdmin() {
   const when = (s) => (s.weekday != null ? t(`day.short.${s.weekday}`) : fmt(s.on_date));
 
   return (
-    <main className="page">
+    <main className="page sa-page">
       <TopBar title={t('sa.title')} />
       {err && <p className="err" role="alert">{t('sa.error')}</p>}
 
