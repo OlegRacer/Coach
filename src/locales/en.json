@@ -1351,5 +1351,6 @@
   "wk.lvTeach": "Teaching",
   "wk.lvLight": "Light",
   "wk.lvDef": "Class default",
-  "wk.lvHard": "Hard"
+  "wk.lvHard": "Hard",
+  "aw.manualTime": "Other day or duration"
 }

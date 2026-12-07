@@ -47,6 +47,7 @@ export default function AddWorkout({ onClose, onSaved }) {
   const [priv, setPriv] = useState(false);
   const [privStudent, setPrivStudent] = useState('');
   const [privMet, setPrivMet] = useState('');
+  const [manual, setManual] = useState(false); // свій день і тривалість замість заняття з розкладу
   const [people, setPeople] = useState([]);
 
   useEffect(() => {
@@ -123,6 +124,8 @@ export default function AddWorkout({ onClose, onSaved }) {
   };
   const item = kind && (pick || (kind === 'app' && mode === 'mine') || custom) ? resolve() : null;
   const isClass = kind === 'class' && !custom;
+  const manualClass = isClass && !!pick && (manual || !classSlots.length);
+  const slotMode = isClass && !manualClass;
   // Скільки днів на тиждень можна обрати: у програмі від тренера — скільки він задав; у власній — до 7; в інших — 1
   const progSec = kind === 'app' && mode === 'prog' && pick.startsWith('section:') ? rawSections.find((x) => x.id === pick.slice(8)) : null;
   const maxDays = kind === 'app' ? (mode === 'mine' ? 7 : progSec && progSec.days_per_week ? progSec.days_per_week : 7) : 1;
@@ -146,7 +149,7 @@ export default function AddWorkout({ onClose, onSaved }) {
     }, 450);
   };
   const endPress = () => clearTimeout(press.current.timer);
-  const ok = item && (isClass ? !!effSlot : time && (repeat === 'weekly' || date));
+  const ok = item && (slotMode ? !!effSlot : time && (repeat === 'weekly' || date));
 
   const save = async () => {
     setBusy(true);
@@ -166,7 +169,7 @@ export default function AddWorkout({ onClose, onSaved }) {
       if (!tr) { setBusy(false); return setErr(t('sa.needTrainer')); }
       const slotRows = (repeat === 'weekly' ? days : [null]).map((d) => ({
         trainer_id: tr.id, title: oClass.trim(), studio_id: studio, place: null,
-        weekday: d, on_date: d ? null : date, start_time: d ? timeOf(d) : time, duration_min: 60, private: true,
+        weekday: d, on_date: d ? null : date, start_time: d ? timeOf(d) : time, duration_min: Math.max(5, parseInt(dur, 10) || 60), private: true,
         met: (() => { const v = parseFloat(String(privMet).replace(',', '.')); return Number.isFinite(v) && v >= 1 && v <= 15 ? Math.round(v * 10) / 10 : null; })()
       }));
       const ins = await supabase.from('schedule_slots').insert(slotRows).select();
@@ -181,14 +184,14 @@ export default function AddWorkout({ onClose, onSaved }) {
       return;
     }
     const base = { student_id: user.id, ...row, wtype: isClass ? ((sd.classes.find((c) => c.id === pick) || {}).kind || '') : wtype };
-    const rows = isClass
+    const rows = slotMode
       ? [{ ...base, weekday: effSlot.weekday, on_date: effSlot.on_date, start_time: effSlot.start_time, duration_min: effSlot.duration_min }]
       : (repeat === 'weekly' ? days : [null]).map((d) => ({
           ...base,
           weekday: d,
           on_date: repeat === 'once' ? date : null,
           start_time: d ? timeOf(d) : needTime ? time : '00:00',
-          duration_min: 60
+          duration_min: kind === 'class' ? Math.max(5, parseInt(dur, 10) || 60) : 60
         }));
     let { error } = await supabase.from('student_plan_items').insert(rows);
     if (error && /wtype|column|schema/i.test(error.message || '')) ({ error } = await supabase.from('student_plan_items').insert(rows.map(({ wtype: _w, ...r }) => r)));
@@ -298,7 +301,7 @@ export default function AddWorkout({ onClose, onSaved }) {
           )}
           {kind === 'class' && (
             <>
-              <select className="field" value={studio} onChange={(e) => { setStudio(e.target.value); setPick(''); setTrainer(''); setSlotId(''); }} aria-label={t('sa.studio')}>
+              <select className="field" value={studio} onChange={(e) => { setStudio(e.target.value); setPick(''); setTrainer(''); setSlotId(''); setManual(false); }} aria-label={t('sa.studio')}>
                 <option value="" disabled>{t('sa.pickStudio')}</option>
                 {sd.studios.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 <option value={OTHER}>{t('aw.otherStudio')}</option>
@@ -310,7 +313,7 @@ export default function AddWorkout({ onClose, onSaved }) {
                 </>
               )}
               {studio && !other && (
-                <select className="field" value={pick} onChange={(e) => { setPick(e.target.value); setTrainer(''); setSlotId(''); }} aria-label={t('sa.class')}>
+                <select className="field" value={pick} onChange={(e) => { setPick(e.target.value); setTrainer(''); setSlotId(''); setManual(false); }} aria-label={t('sa.class')}>
                   <option value="" disabled>{t('sa.pickClass')}</option>
                   {classOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   <option value={NEWC}>{t('sa.newClass')}</option>
@@ -354,12 +357,15 @@ export default function AddWorkout({ onClose, onSaved }) {
           )}
 
           {isClass && pick && !classSlots.length && <p className="muted small">{t('aw.noSlots')}</p>}
-          {isClass && effSlot && (
+          {isClass && classSlots.length > 0 && (
+            <button type="button" className={'chip' + (manual ? ' active' : '')} aria-pressed={manual} onClick={() => setManual((m) => !m)}>{t('aw.manualTime')}</button>
+          )}
+          {slotMode && effSlot && (
             <p className="body">
               <b>{effSlot.weekday != null ? t(`day.long.${effSlot.weekday}`) : effSlot.on_date}, {effSlot.start_time}</b> · {t('common.minutes', { n: effSlot.duration_min })}
             </p>
           )}
-          {kind && (kind !== 'class' || custom) && (custom ? oClass.trim() && (!other || oStudio.trim()) : pick || (kind === 'app' && mode === 'mine' && name.trim() && chosen.length > 0)) && (
+          {kind && (kind !== 'class' || custom || manualClass) && (custom || manualClass ? (!custom || (oClass.trim() && (!other || oStudio.trim()))) : pick || (kind === 'app' && mode === 'mine' && name.trim() && chosen.length > 0)) && (
             <div className="stack">
               {!isClass && (
                 <div className="chips">
@@ -417,6 +423,7 @@ export default function AddWorkout({ onClose, onSaved }) {
               )}
               <div className="row">
                 {repeat === 'once' && <input className="field" type="time" value={time} onChange={(e) => setTime(e.target.value)} aria-label={t('sa.time')} />}
+                {kind === 'class' && <label className="drink-amt"><input type="number" inputMode="numeric" min="5" max="600" value={dur} onChange={(e) => setDur(e.target.value)} onFocus={(e) => e.target.select()} aria-label={t('sa.duration')} /><span>{t('wk.min')}</span></label>}
               </div>
             </div>
           )}
