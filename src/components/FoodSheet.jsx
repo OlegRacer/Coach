@@ -200,7 +200,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
                 {ai.imgUrl && <img className="ai-thumb" src={ai.imgUrl} alt="" />}
                 <button type="button" className="btn-primary btn-small ai-go" disabled={banned || ai.busy || (!ai.text.trim() && !ai.img)} onClick={recognize}>{ai.busy ? '…' : t('ai.go')}</button>
               </div>
-              {(shot || cam || plates.list.length === 0) && <PlatesBox sel={plateId} onSel={setPlateId} />}
+              <PlatesBox sel={plateId} onSel={setPlateId} />
               {banned && !ai.msg && <p className="muted small ai-msg" role="status">{t('ai.err.banned', { time: new Date(ban).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</p>}
               {ai.msg && <p className="muted small ai-msg" role="status">{ai.msg}</p>}
             </div>
