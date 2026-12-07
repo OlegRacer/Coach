@@ -1323,5 +1323,13 @@
   "chat.pickHint": "點「+」選擇要聯絡的教練。",
   "food.todayHint": "今天吃到的來源：",
   "food.todayNone": "今天還沒有記錄。",
-  "food.leftHint": "要補足剩下的 {n} 克，大約："
+  "food.leftHint": "要補足剩下的 {n} 克，大約：",
+  "life.info.press": "長按選項可查看其內含設定。",
+  "life.info.k": "活動係數",
+  "life.info.base": "你的基礎代謝",
+  "life.info.home": "生活型態加成",
+  "life.info.baseSteps": "基礎步數（已計入）",
+  "life.info.perKg": "超過基礎每 1000 步，每公斤",
+  "life.info.per1000": "對你而言每 1000 步",
+  "life.info.note": "腦力工作不增加熱量。步數只有超過基礎部分才會加入目標，依最近 3 天平均計算。"
 }

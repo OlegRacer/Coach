@@ -1323,5 +1323,13 @@
   "chat.pickHint": "Tap “+” and pick a trainer to write to.",
   "food.todayHint": "What you ate today with this:",
   "food.todayNone": "Nothing logged yet today.",
-  "food.leftHint": "To cover the rest ({n} g), roughly:"
+  "food.leftHint": "To cover the rest ({n} g), roughly:",
+  "life.info.press": "Press and hold an option to see what it includes.",
+  "life.info.k": "Activity coefficient",
+  "life.info.base": "Your basal metabolism",
+  "life.info.home": "Lifestyle adds to it",
+  "life.info.baseSteps": "Base steps (already included)",
+  "life.info.perKg": "Per 1000 steps above base, per kg",
+  "life.info.per1000": "For you per 1000 steps",
+  "life.info.note": "Mental work adds no calories. Steps add to your target only above the base, using the average of the last 3 days."
 }

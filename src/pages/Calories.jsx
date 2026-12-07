@@ -10,6 +10,7 @@ import { useContent } from '../lib/content.jsx';
 import { supabase } from '../lib/supabase.js';
 import { MACRO_ICON } from '../lib/macroIcons.jsx';
 import MacroSheet from '../components/MacroSheet.jsx';
+import LifeInfoSheet from '../components/LifeInfoSheet.jsx';
 import { CAL_GOALS, bmr, ownBody as bodyOf, complete, round10, goalValue, readCalGoal, macros, calcTdee, dayAvgSteps, calibrate, readLife, refreshLife, writeCalAdj } from '../lib/calories.js';
 import { myTotals } from '../lib/workouts.js';
 import { dayPlan } from '../lib/goals.js';
@@ -69,6 +70,43 @@ function VCar({ count, index, initial, onSettle, marks, label, children }) {
   );
 }
 
+
+// Довге натискання (≈0,5 с) без руху пальця: відкриває пояснення; наступний «клік» після нього гасимо.
+function useLongPress(onLong) {
+  const timer = useRef(null);
+  const start = useRef(null);
+  const fired = useRef(false);
+  const cancel = () => { clearTimeout(timer.current); timer.current = null; };
+  return {
+    onPointerDown: (e) => {
+      fired.current = false;
+      start.current = { x: e.clientX, y: e.clientY };
+      cancel();
+      timer.current = setTimeout(() => { fired.current = true; timer.current = null; if (navigator.vibrate) try { navigator.vibrate(15); } catch { /* ignore */ } onLong(); }, 500);
+    },
+    onPointerMove: (e) => { if (start.current && Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 8) cancel(); },
+    onPointerUp: cancel,
+    onPointerCancel: cancel,
+    onPointerLeave: cancel,
+    onContextMenu: (e) => { e.preventDefault(); },
+    onClickCapture: (e) => { if (fired.current) { e.preventDefault(); e.stopPropagation(); fired.current = false; } },
+    style: { WebkitTouchCallout: 'none', WebkitUserSelect: 'none', userSelect: 'none' }
+  };
+}
+
+// Варіант «Робота й побут»: тап — вибрати, утримання — пояснення
+function LifeOption({ o, on, locale, onPick, onInfo }) {
+  const lp = useLongPress(() => onInfo(o));
+  return (
+    <button type="button" className={'also-row chat-pick' + (on ? ' on' : '')} onClick={() => onPick(o.id)} aria-pressed={on} {...lp}>
+      <span>
+        <b>{(o.title || {})[locale] || (o.title || {}).uk}</b>
+        <br />
+        <span className="muted small">{(o.hint || {})[locale] || (o.hint || {}).uk}</span>
+      </span>
+    </button>
+  );
+}
 
 const num = (v, lo, hi) => {
   const n = parseFloat(String(v).replace(',', '.'));
@@ -146,6 +184,7 @@ export default function Calories() {
 
   // мета в калоріях (схуднення / підтримка / набір): коефіцієнт до норми; зберігаємо в акаунті, з анкетою не пов'язана
   const [food, setFood] = useState(null);
+  const [lifeInfo, setLifeInfo] = useState(null);
   const [goal, setGoal] = useState(readCalGoal);
   useEffect(() => {
     if (!user) return;
@@ -246,19 +285,9 @@ export default function Calories() {
           <section className="card stack">
             <h2 className="h2">{t('cal.lifeTitle')}</h2>
             <VCar count={life.opts.length} index={life.opts.findIndex((o) => o.id === level)} label={t('cal.lifeTitle')} onSettle={(i) => life.opts[i] && life.opts[i].id !== level && pickLevel(life.opts[i].id)}>
-              {(i) => {
-                const o = life.opts[i];
-                return (
-                  <button type="button" className={'also-row chat-pick' + (level === o.id ? ' on' : '')} onClick={() => pickLevel(o.id)} aria-pressed={level === o.id}>
-                    <span>
-                      <b>{(o.title || {})[locale] || (o.title || {}).uk}</b>
-                      <br />
-                      <span className="muted small">{(o.hint || {})[locale] || (o.hint || {}).uk}</span>
-                    </span>
-                  </button>
-                );
-              }}
+              {(i) => <LifeOption o={life.opts[i]} on={level === life.opts[i].id} locale={locale} onPick={pickLevel} onInfo={(o) => setLifeInfo(o)} />}
             </VCar>
+            <span className="muted small">{t('life.info.press')}</span>
             {level && !life.opts.some((o) => o.id === level) && <p className="muted small">{t('cal.legacyHint')}</p>}
           </section>
 
@@ -393,6 +422,13 @@ export default function Calories() {
         </>
       )}
       <MacroSheet sel={food} onClose={() => setFood(null)} />
+      <LifeInfoSheet
+        sel={lifeInfo ? { title: (lifeInfo.title || {})[locale] || (lifeInfo.title || {}).uk, hint: (lifeInfo.hint || {})[locale] || (lifeInfo.hint || {}).uk, k: lifeInfo.k } : null}
+        base={base}
+        weight={body.weight}
+        set={life.set}
+        onClose={() => setLifeInfo(null)}
+      />
     </main>
   );
 }
