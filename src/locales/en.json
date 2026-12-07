@@ -1369,5 +1369,7 @@
   "sa.subOnce": "One time",
   "sa.subPeriod": "For a period",
   "sa.subSave": "Add substitution",
-  "sub.badge": "Substitute"
+  "sub.badge": "Substitute",
+  "aw.kind.sched": "Class schedule",
+  "aw.kind.sched.hint": "Add or edit a class I teach"
 }

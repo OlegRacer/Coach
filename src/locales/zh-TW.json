@@ -1369,5 +1369,7 @@
   "sa.subOnce": "單次",
   "sa.subPeriod": "一段期間",
   "sa.subSave": "新增代課",
-  "sub.badge": "代課"
+  "sub.badge": "代課",
+  "aw.kind.sched": "課程時間表",
+  "aw.kind.sched.hint": "新增或編輯我授課的課程"
 }
