@@ -71,9 +71,8 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
   const metOf = (g) => (lv[g.ck] in LV ? LV[lv[g.ck]] : g.met);
   const addGroup = (g) => {
     if (credited(g.day, g.key)) return;
-    // активність: хвилини заняття й MET класу (калорії); службова позначка kind 's' запускає питання про крепатуру (в т.ч. пуш)
+    // активність: хвилини заняття й MET класу (калорії); автоматичного питання про крепатуру для групових немає (тренер питає сам)
     addEntry(g.day, { kind: 'a', name: g.name, min: g.min, met: metOf(g), key: g.key, src: 'group' });
-    if (lv[g.ck] !== 'teach') addEntry(g.day, { kind: 's', n: 0, src: 'mark', of: g.key }); // коли веду клас, про крепатуру не питаємо
     bump((x) => x + 1);
   };
   const lib = useMemo(() => exercises.filter((e) => exerciseOpen(e)), [exercises, exerciseOpen]);

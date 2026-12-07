@@ -1334,7 +1334,7 @@
   "life.info.note": "Mental work adds no calories. Steps add to your target only above the base, using the average of the last 3 days.",
   "wk.stepsBase": "−{b} steps are already included in your daily balance. Above base: {n}.",
   "wk.tabG": "Group",
-  "wk.groupHint": "Classes from the schedule for today and yesterday. Tap to log it (calories use the class MET); in 2 days I’ll ask about soreness.",
+  "wk.groupHint": "Classes from the schedule for today and yesterday. Tap to log it (calories use the class MET).",
   "wk.groupNone": "No classes in the schedule for today or yesterday.",
   "wk.today": "today",
   "wk.yesterday": "yesterday",
