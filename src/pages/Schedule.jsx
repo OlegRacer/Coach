@@ -28,7 +28,7 @@ function useWide() {
 export default function Schedule() {
   const { t, locale } = useI18n();
   const { user } = useAuth();
-  const { trainers, studios, classes, slots, mine, reload } = useSchedule();
+  const { trainers, studios, classes, slots, mine, myTrainerId, reload } = useSchedule();
   const [adding, setAdding] = useState(false);
   const removeItem = async (s) => {
     await supabase.from('student_plan_items').delete().eq('id', s.pid);
@@ -99,11 +99,12 @@ export default function Schedule() {
       </div>
     </>
   );
+  const myName = ((trainers.find((x) => x.id === myTrainerId) || {}).name || '');
   const sessions = (k, list) =>
     k === 'mine' && !mine.length ? (
       <p className="muted">{t('sched.noMine')}</p>
     ) : (
-      <SessionList items={slotsOn(list, day).map((x) => (x.sub_for ? { ...x, title: `${t('sub.badge')} · ${x.title}` } : x))} trainers={trainers} studios={studios} classes={classes} showStudio={k !== 'mine'} onDelete={removeItem} />
+      <SessionList items={slotsOn(list, day).map((x) => { let o = x; if (x.sub_for) o = { ...o, title: `${t('sub.badge')} · ${x.title}` }; if (k === 'mine' && myName && o.place) o = { ...o, place: o.place.split(' · ').filter((p) => p !== myName).join(' · ') }; return o; })} trainers={k === 'mine' && myTrainerId ? trainers.map((x) => (x.id === myTrainerId ? { ...x, name: '' } : x)) : trainers} studios={studios} classes={classes} showStudio={k !== 'mine'} onDelete={removeItem} />
     );
 
   return (

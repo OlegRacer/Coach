@@ -183,6 +183,35 @@ export default function AddWorkout({ onClose, onSaved }) {
       onClose();
       return;
     }
+    // Адмін-тренер додає клас: це справжнє заняття розкладу (тренер = я), а не особистий пункт
+    const myTr = isAdmin && kind === 'class' ? sch.trainers.find((x) => x.user_id === user.id) : null;
+    if (myTr && (newCls || other || manualClass) && item) {
+      let studioId = studio;
+      let classId = pick;
+      let title = item.title;
+      if (other) {
+        const r = await supabase.from('studios').insert({ name: oStudio.trim(), sort: sd.studios.length }).select().single();
+        if (r.error) { setBusy(false); return setErr(t('ob.saveError') + ' [' + (r.error.code || '') + ' ' + (r.error.message || '') + ']'); }
+        studioId = r.data.id;
+      }
+      if (custom) {
+        const r = await supabase.from('studio_classes').insert({ studio_id: studioId, name: oClass.trim(), sort: sd.classes.filter((c) => c.studio_id === studioId).length }).select().single();
+        if (r.error) { setBusy(false); return setErr(t('ob.saveError') + ' [' + (r.error.code || '') + ' ' + (r.error.message || '') + ']'); }
+        classId = r.data.id;
+        title = oClass.trim();
+      }
+      const rowsS = (repeat === 'weekly' ? days : [null]).map((d) => ({
+        trainer_id: myTr.id, title, studio_id: studioId, class_id: classId, place: null,
+        weekday: d, on_date: d ? null : date, start_time: d ? timeOf(d) : time, duration_min: Math.max(5, parseInt(dur, 10) || 60), private: false
+      }));
+      const ins = await supabase.from('schedule_slots').insert(rowsS);
+      setBusy(false);
+      if (ins.error) return setErr(t('ob.saveError') + ' [' + (ins.error.code || '') + ' ' + (ins.error.message || '') + ']');
+      window.dispatchEvent(new Event('schedule:changed'));
+      onSaved();
+      onClose();
+      return;
+    }
     const base = { student_id: user.id, ...row, wtype: isClass ? ((sd.classes.find((c) => c.id === pick) || {}).kind || '') : wtype };
     const rows = slotMode
       ? [{ ...base, weekday: effSlot.weekday, on_date: effSlot.on_date, start_time: effSlot.start_time, duration_min: effSlot.duration_min }]
