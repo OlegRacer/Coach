@@ -39,7 +39,8 @@ export default function Schedule() {
   const [who, setWho] = useState('mine');
   const [day, setDay] = useState(now);
 
-  const tabs = ['mine', 'bzhv', ...trainers.map((x) => x.id)];
+  const others = trainers.filter((x) => x.id !== myTrainerId); // себе як окрему вкладку не показуємо
+  const tabs = ['mine', 'bzhv', ...others.map((x) => x.id)];
   const ti = tabs.indexOf(who);
   useEffect(() => {
     const el = document.documentElement;
@@ -49,8 +50,8 @@ export default function Schedule() {
   const listOf = (k) => (k === 'mine' ? mine : slots.map((x) => ({ ...x, forTrainer: k })));
   const wide = useWide();
   const [trainerId, setTrainerId] = useState(null);
-  const activeTr = trainerId && trainers.some((x) => x.id === trainerId) ? trainerId : trainers[0] && trainers[0].id;
-  const tri = Math.max(0, trainers.findIndex((x) => x.id === activeTr));
+  const activeTr = trainerId && others.some((x) => x.id === trainerId) ? trainerId : others[0] && others[0].id;
+  const tri = Math.max(0, others.findIndex((x) => x.id === activeTr));
 
   const cells = monthGrid(ym.y, ym.m);
   const label = new Date(ym.y, ym.m, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' });
@@ -99,12 +100,11 @@ export default function Schedule() {
       </div>
     </>
   );
-  const myName = ((trainers.find((x) => x.id === myTrainerId) || {}).name || '');
   const sessions = (k, list) =>
     k === 'mine' && !mine.length ? (
       <p className="muted">{t('sched.noMine')}</p>
     ) : (
-      <SessionList items={slotsOn(list, day).map((x) => { let o = x; if (x.sub_for) o = { ...o, title: `${t('sub.badge')} · ${x.title}` }; if (k === 'mine' && myName && o.place) o = { ...o, place: o.place.split(' · ').filter((p) => p !== myName).join(' · ') }; return o; })} trainers={k === 'mine' && myTrainerId ? trainers.map((x) => (x.id === myTrainerId ? { ...x, name: '' } : x)) : trainers} studios={studios} classes={classes} showStudio={k !== 'mine'} onDelete={removeItem} />
+      <SessionList items={slotsOn(list, day).map((x) => { let o = x; if (x.sub_for) o = { ...o, title: `${t('sub.badge')} · ${x.title}` }; return o; })} trainers={trainers} studios={studios} classes={classes} showStudio={k !== 'mine'} onDelete={removeItem} />
     );
 
   return (
@@ -128,7 +128,7 @@ export default function Schedule() {
             <button type="button" className={'chip' + (who === 'bzhv' ? ' active' : '')} onClick={() => setWho('bzhv')}>
               {t('diary.macro')}
             </button>
-            {trainers.map((x) => (
+            {others.map((x) => (
               <button key={x.id} type="button" className={'chip' + (who === x.id ? ' active' : '')} onClick={() => setWho(x.id)}>
                 {x.name}
               </button>
@@ -164,12 +164,12 @@ export default function Schedule() {
           </section>
           <section className="card sched-tile">
             <h2 className="h2">{t('sched.trainers')}</h2>
-            {!trainers.length ? (
+            {!others.length ? (
               <p className="muted small">{t('sched.noTrainers')}</p>
             ) : (
               <>
                 <div className="chips">
-                  {trainers.map((x) => (
+                  {others.map((x) => (
                     <button key={x.id} type="button" className={'chip' + (x.id === activeTr ? ' active' : '')} onClick={() => setTrainerId(x.id)}>
                       {x.name}
                     </button>
@@ -177,15 +177,15 @@ export default function Schedule() {
                 </div>
                 <SwipePager
                   index={tri}
-                  count={trainers.length}
-                  onIndex={(i) => setTrainerId(trainers[i].id)}
+                  count={others.length}
+                  onIndex={(i) => setTrainerId(others[i].id)}
                   renderPanel={(i) => {
-                    const list = listOf(trainers[i].id);
+                    const list = listOf(others[i].id);
                     return (
                       <>
                         <div className="sched-tile-cal">{calendar(list)}</div>
                         <h3 className="sched-daylabel">{dayLabel}</h3>
-                        <div className="w-sessions">{sessions(trainers[i].id, list)}</div>
+                        <div className="w-sessions">{sessions(others[i].id, list)}</div>
                       </>
                     );
                   }}
