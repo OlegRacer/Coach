@@ -35,6 +35,9 @@ function SlotEditor({ slot, exs, run, t, trainers, subs }) {
     }
   } else if (slot.on_date) dates.push(slot.on_date);
   const exOf = (d) => mine.find((e) => e.orig_date === d);
+  // Завершені зміни (дата вже минула) не показуємо: повернути їх уже не можна
+  const todayIso = iso(today);
+  const upcoming = mine.filter((e) => (e.kind === 'move' && e.new_date ? e.new_date : e.orig_date) >= todayIso);
   const put = (row) => run(supabase.from('slot_exceptions').upsert({ slot_id: slot.id, ...row }, { onConflict: 'slot_id,orig_date' }));
   const done = (ok) => ok && (setPick(''), setMv(null));
   const sel = pick && !exOf(pick);
@@ -67,10 +70,10 @@ function SlotEditor({ slot, exs, run, t, trainers, subs }) {
           </button>
         </div>
       )}
-      {mine.length > 0 && (
+      {upcoming.length > 0 && (
         <div className="stack">
           <span className="muted small">{t('sa.changes')}</span>
-          {mine.map((e) => (
+          {upcoming.map((e) => (
             <div key={e.id} className="row" style={{ alignItems: 'center' }}>
               <span style={{ flex: 1 }}>
                 {fmt(e.orig_date)} · {e.kind === 'cancel' ? t('sa.cancelled') : `→ ${fmt(e.new_date)} ${String(e.new_time || slot.start_time).slice(0, 5)}`}
