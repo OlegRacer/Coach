@@ -9,7 +9,7 @@ import { iso, nextOf } from '../lib/schedule.js';
 import { weekdayOf } from '../lib/dates.js';
 
 const NEW = '__new';
-const blank = { studio_id: '', new_studio: '', class_id: '', new_class: '', trainer_id: '', repeat: 'weekly', weekday: 1, on_date: '', start_time: '18:00', duration_min: 60 };
+const blank = { studio_id: '', new_studio: '', class_id: '', new_class: '', trainer_id: '', repeat: 'weekly', weekday: 1, on_date: '', start_time: '18:00', duration_min: 60, priv: false, priv_student: '' };
 
 
 const fmt = (d) => `${d.slice(8, 10)}.${d.slice(5, 7)}`;
@@ -141,6 +141,8 @@ export default function ScheduleAdmin() {
     }, 80);
   }, [slots.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const [studios, setStudios] = useState([]);
+  const [people, setPeople] = useState([]);
+  const [links, setLinks] = useState([]);
   const [classes, setClasses] = useState([]);
   const [newTrainer, setNewTrainer] = useState('');
   const [form, setForm] = useState(null);
@@ -153,6 +155,12 @@ export default function ScheduleAdmin() {
     setStudios(st.error ? [] : st.data || []);
     const cl = await supabase.from('studio_classes').select('*').order('sort').order('created_at');
     setClasses(cl.error ? [] : cl.data || []);
+    const [pp, ln] = await Promise.all([
+      supabase.from('profiles').select('id, full_name, email, role').order('full_name'),
+      supabase.from('slot_students').select('slot_id, student_id')
+    ]);
+    setPeople(pp.error ? [] : (pp.data || []).filter((x) => x.role !== 'admin'));
+    setLinks(ln.error ? [] : ln.data || []);
     const [tr, sl, xs] = await Promise.all([
       supabase.from('trainers').select('*').order('sort').order('created_at'),
       supabase.from('schedule_slots').select('*').order('start_time'),
@@ -219,10 +227,18 @@ export default function ScheduleAdmin() {
       weekday: f.repeat === 'weekly' ? Number(f.weekday) : null,
       on_date: f.repeat === 'once' ? f.on_date : null,
       start_time: f.start_time,
-      duration_min: Math.max(5, parseInt(f.duration_min, 10) || 60)
+      duration_min: Math.max(5, parseInt(f.duration_min, 10) || 60),
+      private: !!f.priv
     };
-    if (await run(supabase.from('schedule_slots').insert(row))) setForm(null);
-    else load();
+    // приватне заняття: студент (необов'язково) бачить його у своєму розкладі, інші учні класу не бачать
+    const ins = await supabase.from('schedule_slots').insert(row).select().single();
+    if (ins.error) { setErr(true); load(); return; }
+    if (f.priv && f.priv_student) {
+      const l = await supabase.from('slot_students').insert({ slot_id: ins.data.id, student_id: f.priv_student });
+      if (l.error) setErr(true);
+    }
+    setForm(null);
+    load();
   };
   const studioOk = form && (form.studio_id === NEW ? form.new_studio.trim() : form.studio_id);
   const classOk = form && (form.studio_id === NEW || form.class_id === NEW ? form.new_class.trim() : form.class_id);
@@ -365,6 +381,16 @@ export default function ScheduleAdmin() {
           {(form.studio_id === NEW || form.class_id === NEW) && (
             <input className="field" value={form.new_class} maxLength={120} placeholder={t('sa.className')} onChange={(e) => setForm({ ...form, new_class: e.target.value })} />
           )}
+          <label className="access-row">
+            <input type="checkbox" checked={form.priv} onChange={(e) => setForm({ ...form, priv: e.target.checked, priv_student: e.target.checked ? form.priv_student : '' })} />
+            <span>{t('sa.private')}<br /><span className="muted small">{t('sa.privateHint')}</span></span>
+          </label>
+          {form.priv && (
+            <select className="field" value={form.priv_student} onChange={(e) => setForm({ ...form, priv_student: e.target.value })} aria-label={t('sa.privateStudent')}>
+              <option value="">{t('sa.privateStudent')}</option>
+              {people.map((x) => <option key={x.id} value={x.id}>{x.full_name || x.email}</option>)}
+            </select>
+          )}
           <div className="chips">
             {['weekly', 'once'].map((r) => (
               <button key={r} type="button" className={'chip' + (form.repeat === r ? ' active' : '')} onClick={() => setForm({ ...form, repeat: r })}>
@@ -429,7 +455,7 @@ export default function ScheduleAdmin() {
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="session-title">{s.title}</div>
-                    <div className="muted small">{[t('common.minutes', { n: s.duration_min }), (studios.find((g) => g.id === s.studio_id) || {}).name, (classes.find((c) => c.id === s.class_id) || {}).name, s.pause_from && s.pause_to ? t('sa.pausedRange', { a: fmt(s.pause_from), b: fmt(s.pause_to) }) : null].filter(Boolean).join(' · ')}</div>
+                    <div className="muted small">{[t('common.minutes', { n: s.duration_min }), (studios.find((g) => g.id === s.studio_id) || {}).name, (classes.find((c) => c.id === s.class_id) || {}).name, s.private ? '🔒 ' + t('sa.privateTag') + (links.filter((l) => l.slot_id === s.id).map((l) => (people.find((x) => x.id === l.student_id) || {}).full_name || (people.find((x) => x.id === l.student_id) || {}).email).filter(Boolean).map((n) => ': ' + n).join('')) : null, s.pause_from && s.pause_to ? t('sa.pausedRange', { a: fmt(s.pause_from), b: fmt(s.pause_to) }) : null].filter(Boolean).join(' · ')}</div>
                     <div className="small session-status">{ended ? t('sa.ended') : `${paused ? t('sa.paused') + ' · ' : moved ? t('sa.moved') + ' · ' : s.weekday == null ? t('sa.once') + ' · ' : ''}${t('sa.next', { d: nxText })}`}</div>
                   </div>
                   <button type="button" className="icon-btn" aria-label={t('sa.edit')} aria-expanded={editId === s.id} onClick={() => setEditId(editId === s.id ? null : s.id)}>

@@ -253,7 +253,7 @@ export function useSchedule() {
 
   // Заняття учня: призначені вручну + ті, що належать його класам (або студії, якщо клас не вказано)
   const assigned = slots.filter(
-    (s) => mineIds.includes(s.id) || (s.class_id ? myClasses.includes(s.class_id) : s.studio_id && myStudios.includes(s.studio_id))
+    (s) => mineIds.includes(s.id) || (!s.private && (s.class_id ? myClasses.includes(s.class_id) : s.studio_id && myStudios.includes(s.studio_id)))
   );
   const chalItems = useMemo(() => {
     if (!chal) return [];

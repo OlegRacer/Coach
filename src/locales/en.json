@@ -1339,5 +1339,9 @@
   "wk.today": "today",
   "wk.yesterday": "yesterday",
   "wk.added": "added",
-  "wk.addGroup": "add"
+  "wk.addGroup": "add",
+  "sa.private": "Private session",
+  "sa.privateHint": "Visible only to trainers, admins and the chosen student. Other students of the class cannot see it.",
+  "sa.privateStudent": "Student (optional)",
+  "sa.privateTag": "Private"
 }
