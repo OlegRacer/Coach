@@ -1367,5 +1367,8 @@
   "sa.subSave": "Додати заміну",
   "sub.badge": "Заміна",
   "aw.kind.sched": "Розклад занять",
-  "aw.kind.sched.hint": "Додати чи змінити заняття, яке я веду"
+  "aw.kind.sched.hint": "Додати чи змінити заняття, яке я веду",
+  "wk.fromAppBtn": "Вправа з додатка",
+  "wk.pickSection": "Обери розділ",
+  "wk.pickAdd": "Додати"
 }

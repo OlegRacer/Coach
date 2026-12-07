@@ -11,7 +11,7 @@ export default function Training() {
   const { t, locale } = useI18n();
   const { user } = useAuth();
   const tr = useTraining(user);
-  const [rec, setRec] = useState(false);
+  const [rec, setRec] = useState(() => { try { const p = JSON.parse(sessionStorage.getItem('wk:pick') || 'null'); return !!(p && p.add); } catch { return false; } });
   const [armed, setArmed] = useState('');
   const tot = myTotals(dayStr());
   const { level, levels, settings } = tr;

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
@@ -24,7 +25,10 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
   const L = useL();
   const { user, isAdmin } = useAuth();
   const { rpeOn } = useTraining(user);
-  const { exercises, exerciseOpen } = useContent();
+  const { exercises, exerciseOpen, sections, sectionOpen, openCount } = useContent();
+  const nav = useNavigate();
+  const loc = useLocation();
+  const [chooser, setChooser] = useState(false);
   useScrollLock(open);
   const [sheetRef, drag] = useSheetDrag(open, onClose);
   const [tab, setTab] = useState('s');
@@ -39,7 +43,17 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
   const [steps, setStepsV] = useState('');
   useEffect(() => {
     if (!open) return;
-    setTab('s'); setExs([]); setAdding(false); setQ(''); setOwn(''); setRpe(0); setAn(''); setMin(''); setInten('m');
+    setTab('s'); setExs([]); setAdding(false); setQ(''); setOwn(''); setRpe(0); setAn(''); setMin(''); setInten('m'); setChooser(false);
+    // Повернулись із розділу з обраною вправою: відновлюємо чернетку й додаємо вправу
+    try {
+      const p = JSON.parse(sessionStorage.getItem('wk:pick') || 'null');
+      sessionStorage.removeItem('wk:pick');
+      if (p && p.add && Array.isArray(p.exs)) {
+        const last = lastSetOf(p.add.name, p.add.id);
+        setExs([...p.exs.map((x) => ({ ...x, open: false })), { key: Math.random().toString(36).slice(2), id: p.add.id, name: p.add.name, open: true, sets: [{ r: last ? String(last.r) : '10', kg: last && last.kg ? String(last.kg) : '', w: false }] }]);
+        if (p.rpe) setRpe(p.rpe);
+      }
+    } catch { /* без сховища чернетки немає */ }
     const s = todaySteps();
     setStepsV(s ? String(s) : '');
   }, [open]);
@@ -86,6 +100,12 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
     setExs((l) => [...l.map((x) => ({ ...x, open: false })), { key: Math.random().toString(36).slice(2), id: id || undefined, name: name.trim(), open: true, sets: [{ r: last ? String(last.r) : '10', kg: last && last.kg ? String(last.kg) : '', w: false }] }]);
     setAdding(false); setQ(''); setOwn('');
   };
+  const openSection = (id) => {
+    try { sessionStorage.setItem('wk:pick', JSON.stringify({ exs, rpe, ret: loc.pathname + loc.search })); } catch { /* ignore */ }
+    onClose();
+    nav(`/section/${id}?pick=1`);
+  };
+  const pickSecs = (sections || []).filter((x) => x.kind === 'exercises' && (sectionOpen(x.id) || openCount(x.id) > 0));
   const patchEx = (key, fn) => setExs((l) => l.map((x) => (x.key === key ? fn(x) : x)));
   const patchSet = (key, i, p) => patchEx(key, (x) => ({ ...x, sets: x.sets.map((s, j) => (j === i ? { ...s, ...p } : s)) }));
   const addSet = (key) => patchEx(key, (x) => ({ ...x, sets: [...x.sets, { ...(x.sets[x.sets.length - 1] || { r: '10', kg: '' }), w: false }] }));
@@ -157,10 +177,16 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
               ))}
               {adding ? (
                 <div className="wk-add stack">
-                  <input className="fd-name" type="search" placeholder={t('wk.searchEx')} value={q} onChange={(e) => setQ(e.target.value)} />
-                  {found.map((e) => (
-                    <button type="button" key={e.id} className="wk-pick" onClick={() => addEx(L(e.title) || e.id, e.id)}>{L(e.title) || e.id}<small className="muted">{t('wk.fromApp')}</small></button>
-                  ))}
+                  {!chooser ? (
+                    <button type="button" className="btn-ghost" onClick={() => setChooser(true)}>{t('wk.fromAppBtn')}</button>
+                  ) : (
+                    <>
+                      <span className="muted small">{t('wk.pickSection')}</span>
+                      {pickSecs.map((s) => (
+                        <button type="button" key={s.id} className="wk-pick" onClick={() => openSection(s.id)}>{L(s.title)}</button>
+                      ))}
+                    </>
+                  )}
                   <div className="row">
                     <input className="fd-name" placeholder={t('wk.exName')} maxLength={80} value={own} onChange={(e) => setOwn(e.target.value)} />
                     <button type="button" className="btn-ghost" disabled={!own.trim()} onClick={() => addEx(own)}>{t('wk.ownEx')}</button>

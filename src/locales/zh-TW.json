@@ -1371,5 +1371,8 @@
   "sa.subSave": "新增代課",
   "sub.badge": "代課",
   "aw.kind.sched": "課程時間表",
-  "aw.kind.sched.hint": "新增或編輯我授課的課程"
+  "aw.kind.sched.hint": "新增或編輯我授課的課程",
+  "wk.fromAppBtn": "App 內的動作",
+  "wk.pickSection": "選擇分類",
+  "wk.pickAdd": "加入"
 }

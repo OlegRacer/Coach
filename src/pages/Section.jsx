@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import TopBar from '../components/TopBar.jsx';
 import Icon from '../components/Icon.jsx';
 import EditFab from '../components/EditFab.jsx';
@@ -68,6 +68,11 @@ export function Thumb({ src, preview, crop }) {
 
 export default function Section() {
   const { category } = useParams();
+  // ?pick=1: вибір вправи для запису тренування: той самий розділ, але замість олівця кнопка «Додати»
+  const [sp] = useSearchParams();
+  const pick = sp.get('pick') === '1';
+  const q1 = pick ? '?pick=1' : '';
+  const nav = useNavigate();
   const { t, lang } = useI18n();
   const { ready, isAdmin } = useAuth();
   const { section, exercisesOf, childrenOf, chainOf, sectionOpen, exerciseOpen, openCount, isFreeSection, programExercisesOf, linkedOf } = useContent();
@@ -129,9 +134,17 @@ export default function Section() {
   );
   if (!full && !total) return <Locked section={category} title={title} />;
   const parent = chainOf(category).slice(-2, -1)[0];
+  const pickBack = () => { try { return (JSON.parse(sessionStorage.getItem('wk:pick') || 'null') || {}).ret || '/'; } catch { return '/'; } };
+  const addPick = (e) => {
+    try {
+      const p = JSON.parse(sessionStorage.getItem('wk:pick') || 'null') || {};
+      sessionStorage.setItem('wk:pick', JSON.stringify({ ...p, exs: p.exs || [], add: { id: e.id, name: L(e.title) || e.id } }));
+      nav(p.ret || '/');
+    } catch { nav('/'); }
+  };
   return (
     <main className="page wide">
-      <TopBar title={title} to={parent ? `/section/${parent.id}` : '/'} dropKey={isAdmin ? '__up' : undefined} hot={sortEx.hot === '__up' || sortSubs.hot === '__up'} action={isAdmin ? (
+      <TopBar title={title} to={parent ? `/section/${parent.id}${q1}` : pick ? pickBack() : '/'} dropKey={isAdmin && !pick ? '__up' : undefined} hot={sortEx.hot === '__up' || sortSubs.hot === '__up'} action={isAdmin && !pick ? (
         <div className="add-menu-wrap">
           <button type="button" className="edit-inline" aria-label={t('content.add')} aria-expanded={menu} onClick={() => setMenu(!menu)}>
             <Icon name="plus" size={22} />
@@ -164,7 +177,7 @@ export default function Section() {
           const locked = !open && !n;
           return (
             <div key={s.id} {...(sortSubs.rowProps(s.id))} data-drop={isAdmin ? s.id : undefined} className={'edit-wrap ' + (sortSubs.rowProps(s.id).className || '') + (sortEx.hot === s.id ? ' drop-hot' : '')}>
-            <Link to={`/section/${s.id}`} draggable={false} onClick={(e) => { if (s.draft && !isAdmin) e.preventDefault(); }} className={'list-item' + (locked ? ' locked-tile' : '')}>
+            <Link to={`/section/${s.id}${q1}`} draggable={false} onClick={(e) => { if (s.draft && !isAdmin) e.preventDefault(); }} className={'list-item' + (locked ? ' locked-tile' : '')}>
               <SectionTile section={s} size={22} className="small-icon" />
               <span className="list-main">
                 <span className="list-title">
@@ -177,7 +190,7 @@ export default function Section() {
                 <Icon name={locked ? 'lock' : 'chevron'} size={20} />
               </span>
             </Link>
-            <EditFab to={`/admin/content/${s.id}`} />
+            {!pick && <EditFab to={`/admin/content/${s.id}`} />}
             </div>
           );
         })}
@@ -198,11 +211,15 @@ export default function Section() {
                 <span className="small equip-warn">{t('equip.missing', { list: missing(e).map((id) => L(byId[id].name)).join(', ') })}</span>
               )}
             </span>
-            <span className="muted">
-              <Icon name={exerciseOpen(e) ? 'chevron' : 'lock'} size={20} />
-            </span>
+            {pick && exerciseOpen(e) ? (
+              <button type="button" className="btn-primary btn-small" onClick={(ev) => { ev.preventDefault(); ev.stopPropagation(); addPick(e); }}>{t('wk.pickAdd')}</button>
+            ) : (
+              <span className="muted">
+                <Icon name={exerciseOpen(e) ? 'chevron' : 'lock'} size={20} />
+              </span>
+            )}
           </Link>
-          <EditFab to={`/admin/content/${e.section_id}/${e.id}`} />
+          {!pick && <EditFab to={`/admin/content/${e.section_id}/${e.id}`} />}
           </div>
         ))}
       </div>

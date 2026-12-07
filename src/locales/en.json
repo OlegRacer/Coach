@@ -1371,5 +1371,8 @@
   "sa.subSave": "Add substitution",
   "sub.badge": "Substitute",
   "aw.kind.sched": "Class schedule",
-  "aw.kind.sched.hint": "Add or edit a class I teach"
+  "aw.kind.sched.hint": "Add or edit a class I teach",
+  "wk.fromAppBtn": "Exercise from the app",
+  "wk.pickSection": "Choose a section",
+  "wk.pickAdd": "Add"
 }
