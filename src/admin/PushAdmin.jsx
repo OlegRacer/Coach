@@ -11,6 +11,7 @@ const MODES = ['all', 'studios', 'classes', 'students'];
 export default function PushAdmin() {
   const { t } = useI18n();
   const { isAdmin } = useAuth();
+  const [kind, setKind] = useState('text'); // text | survey (крепатура і втома)
   const [mode, setMode] = useState('all');
   const [ids, setIds] = useState([]);
   const [studios, setStudios] = useState([]);
@@ -53,7 +54,7 @@ export default function PushAdmin() {
     setRes(null);
     if (!window.confirm(t('bc.confirm', { n: count ? count.reachable : 0 }))) return;
     setBusy(true);
-    const { data, error } = await supabase.functions.invoke('push', { body: { type: 'broadcast', mode, ids, text } });
+    const { data, error } = await supabase.functions.invoke('push', { body: { type: 'broadcast', mode, ids, text, kind } });
     setBusy(false);
     if (error || !data || data.error) return setErr(t('bc.fail') + (data && data.error ? ` (${data.error})` : ''));
     setRes(data);
@@ -61,12 +62,18 @@ export default function PushAdmin() {
   };
 
   if (!isAdmin) return <main className="page"><TopBar title={t('bc.title')} to="/profile" /></main>;
-  const canSend = text.trim() && (mode === 'all' || ids.length) && count && count.reachable > 0 && !busy;
+  const canSend = (kind === 'survey' || text.trim()) && (mode === 'all' || ids.length) && count && count.reachable > 0 && !busy;
 
   return (
     <main className="page">
       <TopBar title={t('bc.title')} to="/profile" />
       <div className="bc-wrap">
+        <div className="chips" role="group" aria-label={t('bc.kind')}>
+          {['text', 'survey'].map((k) => (
+            <button key={k} type="button" className={'chip' + (kind === k ? ' active' : '')} aria-pressed={kind === k} onClick={() => { setKind(k); setRes(null); }}>{t('bc.kind.' + k)}</button>
+          ))}
+        </div>
+        {kind === 'survey' && <p className="muted small">{t('bc.surveyNote')}</p>}
         <span className="muted small">{t('bc.to')}</span>
         <div className="chips">
           {MODES.map((m) => (
@@ -112,7 +119,7 @@ export default function PushAdmin() {
           </>
         )}
 
-        <span className="muted small">{t('bc.text')}</span>
+        <span className="muted small">{kind === 'survey' ? t('bc.textOpt') : t('bc.text')}</span>
         <textarea className="field" rows={4} maxLength={300} value={text} placeholder={t('bc.textPh')} onChange={(e) => setText(e.target.value)} />
         <span className="muted small">{text.length}/300</span>
 

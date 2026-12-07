@@ -27,7 +27,7 @@ const TXT = {
   coach: { uk: 'Тренер', en: 'Coach', 'zh-TW': '教練' },
   chal: { uk: 'Челендж: час тренування', en: 'Challenge: workout time', 'zh-TW': '挑戰：該訓練了' },
   sore: { uk: 'Як м\'язи після тренування?', en: 'How are your muscles?', 'zh-TW': '肌肉痠痛程度如何？' },
-  soreBody: { uk: 'Оціни крепатуру від 1 до 10', en: 'Rate your soreness from 1 to 10', 'zh-TW': '請以 1 到 10 評分痠痛程度' },
+  soreBody: { uk: 'Оціни крепатуру і втому від 1 до 10', en: 'Rate your soreness and fatigue from 1 to 10', 'zh-TW': '請以 1 到 10 評分痠痛與疲勞程度' },
   test: { uk: 'Сповіщення працюють', en: 'Notifications work', 'zh-TW': '通知正常' }
 };
 
@@ -70,7 +70,7 @@ async function send(userIds: string[], build: (lang: Lang) => { title: string; b
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
-  let body: { type?: string; id?: string; student_id?: string; item_id?: string; mode?: string; ids?: string[]; title?: string; text?: string; dry?: boolean } = {};
+  let body: { type?: string; id?: string; student_id?: string; item_id?: string; mode?: string; ids?: string[]; title?: string; text?: string; dry?: boolean; kind?: string } = {};
   try {
     body = await req.json();
   } catch {
@@ -113,6 +113,13 @@ Deno.serve(async (req) => {
     if (body.dry) return json({ recipients: users.length, reachable });
     const text = String(body.text || '').trim().slice(0, 300);
     const title = 'CoachApp';
+    // Опитування про крепатуру й втому: пуш відкриває опитування; запит зберігаємо, щоб картка лишалась на головній
+    if (body.kind === 'survey') {
+      const day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); // за Тайбеєм
+      if (users.length) await db.from('soreness_requests').upsert(users.map((id) => ({ user_id: id, day })), { onConflict: 'user_id,day' });
+      const sent = await send(users, (l) => ({ title: TXT.sore[l], body: text || TXT.soreBody[l], url: './#/soreness?ask=1', tag: 'sore-ask' }));
+      return json({ recipients: users.length, reachable, sent });
+    }
     if (!text) return json({ error: 'empty' }, 400);
     const sent = await send(users, () => ({ title, body: text, url: './', tag: 'bc-' + Date.now() }));
     return json({ recipients: users.length, reachable, sent });

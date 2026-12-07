@@ -1352,5 +1352,16 @@
   "wk.lvLight": "Light",
   "wk.lvDef": "Class default",
   "wk.lvHard": "Hard",
-  "aw.manualTime": "Other day or duration"
+  "aw.manualTime": "Other day or duration",
+  "bc.kind": "What to send",
+  "bc.kind.text": "Message",
+  "bc.kind.survey": "Survey: soreness & fatigue",
+  "bc.surveyNote": "Students get a push that opens the survey: soreness 1–10 and fatigue 1–10. A survey card stays on the home screen until they answer.",
+  "bc.textOpt": "Your text (optional)",
+  "sore.askSurvey": "Your coach asks you to rate soreness and fatigue.",
+  "fat.now": "Fatigue level",
+  "fat.hint": "Swipe the numbers: 1 — fresh, 10 — exhausted.",
+  "fat.none": "Fresh",
+  "fat.hard": "Exhausted",
+  "fat.short": "fatigue"
 }

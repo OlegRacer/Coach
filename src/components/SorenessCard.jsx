@@ -15,9 +15,9 @@ export default function SorenessCard() {
   return (
     <div className="card sore-card">
       <i className="sore-ic" aria-hidden="true" />
-      <Link to="/soreness" className="sore-main">
+      <Link to={p.ask ? '/soreness?ask=1' : '/soreness'} className="sore-main">
         <b>{t('sore.cardTitle')}</b>
-        <span className="muted small">{t('sore.ask', { n: p.ago })}</span>
+        <span className="muted small">{p.ask ? t('sore.askSurvey') : t('sore.ask', { n: p.ago })}</span>
       </Link>
       <Link to="/soreness" className="btn-ghost btn-small">{t('sore.rate')}</Link>
       <button type="button" className="sore-x" aria-label={t('sore.later')} onClick={() => skipSore(p.wd)}>×</button>

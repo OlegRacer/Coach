@@ -1352,5 +1352,16 @@
   "wk.lvLight": "輕鬆",
   "wk.lvDef": "依課程",
   "wk.lvHard": "吃力",
-  "aw.manualTime": "其他日期或時長"
+  "aw.manualTime": "其他日期或時長",
+  "bc.kind": "要發送什麼",
+  "bc.kind.text": "訊息",
+  "bc.kind.survey": "問卷：痠痛與疲勞",
+  "bc.surveyNote": "學員會收到推播並開啟問卷：痠痛 1–10 與疲勞 1–10。回答前，問卷卡片會一直顯示在首頁。",
+  "bc.textOpt": "自訂文字（選填）",
+  "sore.askSurvey": "教練請你評分痠痛與疲勞程度。",
+  "fat.now": "疲勞程度",
+  "fat.hint": "滑動數字：1 表示精神飽滿，10 表示精疲力盡。",
+  "fat.none": "精神好",
+  "fat.hard": "精疲力盡",
+  "fat.short": "疲勞"
 }

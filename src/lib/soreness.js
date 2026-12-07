@@ -15,7 +15,7 @@ const load = () => {
   if (cache) return cache;
   let c = null;
   try { c = JSON.parse(localStorage.getItem(KEY)); } catch { c = null; }
-  cache = c && Array.isArray(c.list) ? c : { list: [], pulled: '' };
+  cache = c && Array.isArray(c.list) ? { req: [], ...c } : { list: [], pulled: '', req: [] };
   return cache;
 };
 const persist = () => {
@@ -36,6 +36,13 @@ export const hadStrength = (day) => getEntries(day).some((e) => e.kind === 's');
 
 // Чи пора питати: силове було 2-5 днів тому (останнє), після нього ще нема оцінки, учень не сховав картку.
 export function pendingSore(today = dayStr()) {
+  // Опитування від тренера (пуш): відкрите, поки учень не відповів або не сховав
+  const reqs = (load().req || []).filter((r) => r >= addDays(today, -3)).sort().reverse();
+  for (const r of reqs) {
+    if (readSkip().includes('ask:' + r)) continue;
+    if (load().list.some((x) => x.day >= r)) continue;
+    return { wd: 'ask:' + r, ago: 0, ask: true };
+  }
   for (let n = 2; n <= 5; n++) {
     const wd = addDays(today, -n);
     if (!hadStrength(wd)) continue;
@@ -46,12 +53,13 @@ export function pendingSore(today = dayStr()) {
   return null;
 }
 
-export function saveSore(user, level, zones = {}, wd = null, day = dayStr()) {
+export function saveSore(user, level, zones = {}, wd = null, day = dayStr(), fatigue = null) {
   const c = load();
   const z = {};
   ZONES.forEach((k) => { const n = Number(zones[k]); if (n >= 1 && n <= 10) z[k] = Math.round(n); });
   c.list = c.list.filter((x) => x.day !== day);
-  c.list.push({ day, level: Math.round(level), zones: z, wd, d: 1 });
+  const f = Number(fatigue) >= 1 && Number(fatigue) <= 10 ? Math.round(Number(fatigue)) : null;
+  c.list.push({ day, level: Math.round(level), zones: z, wd, fatigue: f, d: 1 });
   persist();
   return pushSore(user);
 }
@@ -69,9 +77,9 @@ export async function pushSore(user) {
   if (!dirty.length) return true;
   pushing = true;
   try {
-    const { error } = await supabase.from('soreness_log').upsert(dirty.map((x) => ({ user_id: user.id, day: x.day, level: x.level, zones: x.zones || {}, wd: x.wd || null, updated_at: new Date().toISOString() })));
+    const { error } = await supabase.from('soreness_log').upsert(dirty.map((x) => ({ user_id: user.id, day: x.day, level: x.level, zones: x.zones || {}, wd: x.wd || null, ...(x.fatigue != null ? { fatigue: x.fatigue } : {}), updated_at: new Date().toISOString() })));
     if (error) return false;
-    dirty.forEach((s) => { const x = c.list.find((y) => y.day === s.day); if (x && x.level === s.level && JSON.stringify(x.zones) === JSON.stringify(s.zones)) x.d = 0; });
+    dirty.forEach((s) => { const x = c.list.find((y) => y.day === s.day); if (x && x.level === s.level && x.fatigue === s.fatigue && JSON.stringify(x.zones) === JSON.stringify(s.zones)) x.d = 0; });
     persist();
     return true;
   } catch { return false; } finally { pushing = false; }
@@ -80,13 +88,19 @@ export async function pushSore(user) {
 export async function pullSore(user, force = false) {
   const c = load();
   if (!user) return;
-  if (!force && c.pulled === dayStr()) { pushSore(user); return; }
-  const { data, error } = await supabase.from('soreness_log').select('day,level,zones,wd').eq('user_id', user.id).order('day', { ascending: false }).limit(60);
+  // Раз на добу; плюс не частіше разу на 30 хв, щоб підхопити опитування, яке тренер надіслав пушем
+  if (!force && c.pulled === dayStr() && Date.now() - (c.pulledAt || 0) < 30 * 60e3) { pushSore(user); return; }
+  let q = await supabase.from('soreness_log').select('day,level,zones,wd,fatigue').eq('user_id', user.id).order('day', { ascending: false }).limit(60);
+  if (q.error) q = await supabase.from('soreness_log').select('day,level,zones,wd').eq('user_id', user.id).order('day', { ascending: false }).limit(60);
+  const { data, error } = q;
   if (error) return;
+  const rq = await supabase.from('soreness_requests').select('day').eq('user_id', user.id).gte('day', addDays(dayStr(), -3));
+  if (!rq.error) c.req = (rq.data || []).map((x) => x.day);
+  c.pulledAt = Date.now();
   (data || []).forEach((r) => {
     const i = c.list.findIndex((x) => x.day === r.day);
-    if (i < 0) c.list.push({ day: r.day, level: r.level, zones: r.zones || {}, wd: r.wd, d: 0 });
-    else if (!c.list[i].d) Object.assign(c.list[i], { level: r.level, zones: r.zones || {}, wd: r.wd });
+    if (i < 0) c.list.push({ day: r.day, level: r.level, zones: r.zones || {}, wd: r.wd, fatigue: r.fatigue == null ? null : r.fatigue, d: 0 });
+    else if (!c.list[i].d) Object.assign(c.list[i], { level: r.level, zones: r.zones || {}, wd: r.wd, fatigue: r.fatigue == null ? null : r.fatigue });
   });
   c.pulled = dayStr();
   persist();
