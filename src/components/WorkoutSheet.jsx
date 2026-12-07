@@ -11,8 +11,8 @@ import { readLife } from '../lib/calories.js';
 import { useSchedule, slotsOn } from '../lib/schedule.js';
 import { addEntry, credited, lastSetOf, recentNames, setSteps, todaySteps, useTraining } from '../lib/workouts.js';
 
-// Мій рівень у груповому занятті (запам'ятовується для кожного класу): веду, легко, як у класі, важко
-const LV = { teach: 2.5, light: 3, hard: 6 };
+// Мій рівень у груповому занятті (запам'ятовується для кожного класу): веду (0 ккал: уже в денній нормі), легко, як у класі, важко
+const LV = { teach: 0, light: 2.5, hard: 6 };
 const LV_KEY = 'grp:lvl';
 const readLv = () => { try { return JSON.parse(localStorage.getItem(LV_KEY)) || {}; } catch { return {}; } };
 const PRESETS = ['bike', 'walk', 'run', 'swim', 'badminton', 'dance'];
@@ -68,7 +68,7 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
     setLv(n);
     try { localStorage.setItem(LV_KEY, JSON.stringify(n)); } catch { /* ignore */ }
   };
-  const metOf = (g) => (LV[lv[g.ck]] || g.met);
+  const metOf = (g) => (lv[g.ck] in LV ? LV[lv[g.ck]] : g.met);
   const addGroup = (g) => {
     if (credited(g.day, g.key)) return;
     // активність: хвилини заняття й MET класу (калорії); службова позначка kind 's' запускає питання про крепатуру (в т.ч. пуш)
