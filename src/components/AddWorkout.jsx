@@ -46,6 +46,7 @@ export default function AddWorkout({ onClose, onSaved }) {
   const [err, setErr] = useState('');
   const [priv, setPriv] = useState(false);
   const [privStudent, setPrivStudent] = useState('');
+  const [privMet, setPrivMet] = useState('');
   const [people, setPeople] = useState([]);
 
   useEffect(() => {
@@ -165,7 +166,8 @@ export default function AddWorkout({ onClose, onSaved }) {
       if (!tr) { setBusy(false); return setErr(t('sa.needTrainer')); }
       const slotRows = (repeat === 'weekly' ? days : [null]).map((d) => ({
         trainer_id: tr.id, title: oClass.trim(), studio_id: studio, place: null,
-        weekday: d, on_date: d ? null : date, start_time: d ? timeOf(d) : time, duration_min: 60, private: true
+        weekday: d, on_date: d ? null : date, start_time: d ? timeOf(d) : time, duration_min: 60, private: true,
+        met: (() => { const v = parseFloat(String(privMet).replace(',', '.')); return Number.isFinite(v) && v >= 1 && v <= 15 ? Math.round(v * 10) / 10 : null; })()
       }));
       const ins = await supabase.from('schedule_slots').insert(slotRows).select();
       if (ins.error) { setBusy(false); return setErr(t('ob.saveError') + ' [' + (ins.error.code || '') + ' ' + (ins.error.message || '') + ']'); }
@@ -323,6 +325,9 @@ export default function AddWorkout({ onClose, onSaved }) {
                         <input type="checkbox" checked={priv} onChange={(e) => { setPriv(e.target.checked); if (!e.target.checked) setPrivStudent(''); }} />
                         <span>{t('sa.private')}<br /><span className="muted small">{t('sa.privateHint')}</span></span>
                       </label>
+                      {priv && (
+                        <input className="field" inputMode="decimal" value={privMet} placeholder={t('sa.met') + ' (' + t('sa.metOpt') + ')'} title={t('sa.metHint')} onChange={(e) => setPrivMet(e.target.value.replace(/[^\d.,]/g, '').slice(0, 4))} />
+                      )}
                       {priv && (
                         <select className="field" value={privStudent} onChange={(e) => setPrivStudent(e.target.value)} aria-label={t('sa.privateStudent')}>
                           <option value="">{t('sa.privateStudent')}</option>

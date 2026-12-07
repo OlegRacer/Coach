@@ -1345,5 +1345,6 @@
   "sa.privateStudent": "Student (optional)",
   "sa.privateTag": "Private",
   "sa.met": "Class MET",
-  "sa.metHint": "Energy cost of the class for calories: yoga ≈ 2.5–3, dance ≈ 4–6. Empty: 4."
+  "sa.metHint": "Energy cost of the class for calories: yoga ≈ 2.5–3, dance ≈ 4–6. Empty: 4.",
+  "sa.metOpt": "optional"
 }

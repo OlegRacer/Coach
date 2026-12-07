@@ -53,7 +53,7 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
       slotsOn(base, d).forEach((sl) => {
         const cls = sch.classes.find((c) => c.id === sl.class_id);
         const st = sch.studios.find((c) => c.id === sl.studio_id);
-        out.push({ key: `${sl.id}:${dd}`, day: dd, today: n === 0, time: sl.start_time, name: (cls && cls.name) || sl.title || (st && st.name) || t('wk.tabG'), min: Number(sl.duration_min) || 60, met: (cls && Number(cls.met)) || (cls && cls.intensity === 'h' ? 6 : cls && cls.intensity === 'm' ? 3 : 4) });
+        out.push({ key: `${sl.id}:${dd}`, day: dd, today: n === 0, time: sl.start_time, name: (cls && cls.name) || sl.title || (st && st.name) || t('wk.tabG'), min: Number(sl.duration_min) || 60, met: Number(sl.met) || (cls && Number(cls.met)) || (cls && cls.intensity === 'h' ? 6 : cls && cls.intensity === 'm' ? 3 : 4) });
       });
     });
     return out;
