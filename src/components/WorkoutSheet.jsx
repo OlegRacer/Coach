@@ -8,7 +8,8 @@ import useScrollLock from '../lib/useScrollLock.js';
 import useSheetDrag from '../lib/useSheetDrag.js';
 import { dayStr } from '../lib/diary.js';
 import { readLife } from '../lib/calories.js';
-import { addEntry, lastSetOf, recentNames, setSteps, todaySteps, useTraining } from '../lib/workouts.js';
+import { useSchedule, slotsOn } from '../lib/schedule.js';
+import { addEntry, credited, lastSetOf, recentNames, setSteps, todaySteps, useTraining } from '../lib/workouts.js';
 
 const PRESETS = ['bike', 'walk', 'run', 'swim', 'badminton', 'dance'];
 const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
@@ -17,7 +18,7 @@ const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return N
 export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
   const { t } = useI18n();
   const L = useL();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { rpeOn } = useTraining(user);
   const { exercises, exerciseOpen } = useContent();
   useScrollLock(open);
@@ -38,6 +39,31 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
     const s = todaySteps();
     setStepsV(s ? String(s) : '');
   }, [open]);
+  // Групові заняття з розкладу: свої (учень) або всі (тренер/адмін), сьогодні й учора
+  const sch = useSchedule();
+  const [, bump] = useState(0);
+  const groups = useMemo(() => {
+    if (!open) return [];
+    const base = (isAdmin ? sch.slots : sch.slots.filter((x) => sch.mine.some((m) => m.id === x.id))).filter((x) => !x.personal);
+    const out = [];
+    [0, -1].forEach((n) => {
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      const dd = dayStr(d);
+      slotsOn(base, d).forEach((sl) => {
+        const cls = sch.classes.find((c) => c.id === sl.class_id);
+        const st = sch.studios.find((c) => c.id === sl.studio_id);
+        out.push({ key: `${sl.id}:${dd}`, day: dd, today: n === 0, time: sl.start_time, name: (cls && cls.name) || sl.title || (st && st.name) || t('wk.tabG'), sets: cls && Number(cls.sets) > 0 ? Number(cls.sets) : 0 });
+      });
+    });
+    return out;
+  }, [open, sch.slots, sch.mine, sch.classes, sch.studios, isAdmin, t]);
+  const addGroup = (g) => {
+    if (credited(g.day, g.key)) return;
+    // kind 's' з n підходів (0, якщо навантаження ще не задане): тоді запускається питання про крепатуру
+    addEntry(g.day, { kind: 's', n: g.sets, name: g.name, key: g.key, src: 'group' });
+    bump((x) => x + 1);
+  };
   const lib = useMemo(() => exercises.filter((e) => exerciseOpen(e)), [exercises, exerciseOpen]);
   const found = q.trim() ? lib.filter((e) => (L(e.title) || '').toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : [];
   const recent = useMemo(() => (open ? recentNames('s') : []), [open]);
@@ -83,8 +109,8 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
         <div className="sheet-body macro-food wk-sheet">
           <h2 className="h2">{t('wk.newRecord')}</h2>
           <div className="wk-tabs" role="tablist">
-            {['s', 'a'].map((k) => (
-              <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(k === 's' ? 'wk.tabS' : 'wk.tabA')}</button>
+            {['s', 'a', 'g'].map((k) => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(k === 's' ? 'wk.tabS' : k === 'a' ? 'wk.tabA' : 'wk.tabG')}</button>
             ))}
           </div>
 
@@ -164,7 +190,22 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
               {baseSteps > 0 && <span className="muted small">{t('wk.stepsBase', { b: baseSteps.toLocaleString(), n: Math.round(overSteps).toLocaleString() })}</span>}
             </>
           )}
-          <button type="button" className="btn-primary fd-add" disabled={tab === 's' ? !okS : !okA} onClick={save}>{t('wk.save')}</button>
+          {tab === 'g' && (
+            <>
+              <p className="muted small">{t('wk.groupHint')}</p>
+              {groups.length === 0 && <p className="muted">{t('wk.groupNone')}</p>}
+              {groups.map((g) => {
+                const done = credited(g.day, g.key);
+                return (
+                  <button key={g.key} type="button" className={'wk-pick' + (done ? ' on' : '')} disabled={done} onClick={() => addGroup(g)}>
+                    <span><b>{g.name}</b><small className="muted"> · {g.today ? t('wk.today') : t('wk.yesterday')} {g.time}</small></span>
+                    <small className="muted">{done ? '✓ ' + t('wk.added') : '+ ' + t('wk.addGroup')}</small>
+                  </button>
+                );
+              })}
+            </>
+          )}
+          {tab !== 'g' && <button type="button" className="btn-primary fd-add" disabled={tab === 's' ? !okS : !okA} onClick={save}>{t('wk.save')}</button>}
         </div>
       </div>
     </div>,
