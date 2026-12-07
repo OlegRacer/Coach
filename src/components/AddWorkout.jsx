@@ -9,13 +9,14 @@ import { useStudioData } from '../lib/studios.js';
 import { iso, useSchedule } from '../lib/schedule.js';
 
 const OTHER = '__other';
+const NEWC = '__newclass';
 const KINDS = ['app', 'package', 'class'];
 
 // «Додати тренування»: своє тренування з додатка, пакет або офлайн клас у «Мій розклад».
 export default function AddWorkout({ onClose, onSaved }) {
   const { t } = useI18n();
   const L = useL();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { rawSections, exercises, sectionOpen, exerciseOpen } = useContent();
   const sd = useStudioData(null);
   const sch = useSchedule();
@@ -43,6 +44,9 @@ export default function AddWorkout({ onClose, onSaved }) {
   const [busy, setBusy] = useState(false);
   const [wtype, setWtype] = useState('strength');
   const [err, setErr] = useState('');
+  const [priv, setPriv] = useState(false);
+  const [privStudent, setPrivStudent] = useState('');
+  const [people, setPeople] = useState([]);
 
   useEffect(() => {
     if (!user) return;
@@ -55,12 +59,18 @@ export default function AddWorkout({ onClose, onSaved }) {
       .order('granted_at', { ascending: false })
       .then(({ data }) => setPacks((data || []).filter((p) => new Date(p.expires_at).getTime() > Date.now())));
   }, [user]);
+  useEffect(() => {
+    if (!isAdmin) return;
+    supabase.from('profiles').select('id, full_name, email, role').order('full_name').then(({ data }) => setPeople((data || []).filter((x) => x.role !== 'admin')));
+  }, [isAdmin]);
 
   const secs = rawSections.filter((s) => s.kind === 'exercises' && s.is_program && sectionOpen(s.id));
   const exs = exercises.filter((e) => exerciseOpen(e));
 
   // Офлайн клас: класи студії, у яких є заняття; тренер (якщо їх кілька); конкретне заняття
   const other = kind === 'class' && studio === OTHER;
+  const newCls = kind === 'class' && !!studio && studio !== OTHER && pick === NEWC;
+  const custom = other || newCls; // власний клас: назва вручну
   const classSlots = sch.slots.filter((x) => x.studio_id === studio && x.class_id === pick);
   const trainerIds = [...new Set(classSlots.map((x) => x.trainer_id))];
   const trainerName = (id) => (sch.trainers.find((x) => x.id === id) || {}).name || '';
@@ -102,13 +112,16 @@ export default function AddWorkout({ onClose, onSaved }) {
       const p = packs.find((x) => x.id === pick);
       return p && { kind: 'package', ref_id: p.id, title: L((p.plan || {}).title) || t('pay.title'), place: null };
     }
-    if (other) return oStudio.trim() && oClass.trim() ? { kind: 'class', ref_id: null, title: oClass.trim(), place: oStudio.trim() } : null;
+    if (custom) {
+      const place = other ? oStudio.trim() : ((sd.studios.find((x) => x.id === studio) || {}).name || '');
+      return place && oClass.trim() ? { kind: 'class', ref_id: null, title: oClass.trim(), place } : null;
+    }
     const c = sd.classes.find((x) => x.id === pick);
     const st = sd.studios.find((x) => x.id === studio);
     return c && { kind: 'class', ref_id: c.id, title: c.name, place: [st && st.name, trainerName(trainerSel)].filter(Boolean).join(' · ') || null };
   };
-  const item = kind && (pick || (kind === 'app' && mode === 'mine') || other) ? resolve() : null;
-  const isClass = kind === 'class' && !other;
+  const item = kind && (pick || (kind === 'app' && mode === 'mine') || custom) ? resolve() : null;
+  const isClass = kind === 'class' && !custom;
   // Скільки днів на тиждень можна обрати: у програмі від тренера — скільки він задав; у власній — до 7; в інших — 1
   const progSec = kind === 'app' && mode === 'prog' && pick.startsWith('section:') ? rawSections.find((x) => x.id === pick.slice(8)) : null;
   const maxDays = kind === 'app' ? (mode === 'mine' ? 7 : progSec && progSec.days_per_week ? progSec.days_per_week : 7) : 1;
@@ -145,6 +158,25 @@ export default function AddWorkout({ onClose, onSaved }) {
         return setErr(t('ob.saveError') + ' [' + (r.error.code || '') + ' ' + (r.error.message || '') + ']');
       }
       row = { ...item, ref_id: r.data.id };
+    }
+    // Приватне заняття (адмін/тренер): нове заняття розкладу, яке бачать лише адміни й вибраний студент (необов'язково)
+    if (isAdmin && newCls && priv) {
+      const tr = sch.trainers.find((x) => x.user_id === user.id) || sch.trainers[0];
+      if (!tr) { setBusy(false); return setErr(t('sa.needTrainer')); }
+      const slotRows = (repeat === 'weekly' ? days : [null]).map((d) => ({
+        trainer_id: tr.id, title: oClass.trim(), studio_id: studio, place: null,
+        weekday: d, on_date: d ? null : date, start_time: d ? timeOf(d) : time, duration_min: 60, private: true
+      }));
+      const ins = await supabase.from('schedule_slots').insert(slotRows).select();
+      if (ins.error) { setBusy(false); return setErr(t('ob.saveError') + ' [' + (ins.error.code || '') + ' ' + (ins.error.message || '') + ']'); }
+      if (privStudent) {
+        const l = await supabase.from('slot_students').insert((ins.data || []).map((x) => ({ slot_id: x.id, student_id: privStudent })));
+        if (l.error) { setBusy(false); return setErr(t('ob.saveError') + ' [' + (l.error.code || '') + ' ' + (l.error.message || '') + ']'); }
+      }
+      setBusy(false);
+      onSaved();
+      onClose();
+      return;
     }
     const base = { student_id: user.id, ...row, wtype: isClass ? ((sd.classes.find((c) => c.id === pick) || {}).kind || '') : wtype };
     const rows = isClass
@@ -279,7 +311,27 @@ export default function AddWorkout({ onClose, onSaved }) {
                 <select className="field" value={pick} onChange={(e) => { setPick(e.target.value); setTrainer(''); setSlotId(''); }} aria-label={t('sa.class')}>
                   <option value="" disabled>{t('sa.pickClass')}</option>
                   {classOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  <option value={NEWC}>{t('sa.newClass')}</option>
                 </select>
+              )}
+              {newCls && (
+                <>
+                  <input className="field" value={oClass} maxLength={120} placeholder={t('sa.className')} onChange={(e) => setOClass(e.target.value)} />
+                  {isAdmin && (
+                    <>
+                      <label className="access-row">
+                        <input type="checkbox" checked={priv} onChange={(e) => { setPriv(e.target.checked); if (!e.target.checked) setPrivStudent(''); }} />
+                        <span>{t('sa.private')}<br /><span className="muted small">{t('sa.privateHint')}</span></span>
+                      </label>
+                      {priv && (
+                        <select className="field" value={privStudent} onChange={(e) => setPrivStudent(e.target.value)} aria-label={t('sa.privateStudent')}>
+                          <option value="">{t('sa.privateStudent')}</option>
+                          {people.map((x) => <option key={x.id} value={x.id}>{x.full_name || x.email}</option>)}
+                        </select>
+                      )}
+                    </>
+                  )}
+                </>
               )}
               {pick && trainerIds.length > 1 && (
                 <select className="field" value={trainer} onChange={(e) => { setTrainer(e.target.value); setSlotId(''); }} aria-label={t('sa.trainer')}>
@@ -302,7 +354,7 @@ export default function AddWorkout({ onClose, onSaved }) {
               <b>{effSlot.weekday != null ? t(`day.long.${effSlot.weekday}`) : effSlot.on_date}, {effSlot.start_time}</b> · {t('common.minutes', { n: effSlot.duration_min })}
             </p>
           )}
-          {kind && (kind !== 'class' || other) && (other ? oStudio.trim() && oClass.trim() : pick || (kind === 'app' && mode === 'mine' && name.trim() && chosen.length > 0)) && (
+          {kind && (kind !== 'class' || custom) && (custom ? oClass.trim() && (!other || oStudio.trim()) : pick || (kind === 'app' && mode === 'mine' && name.trim() && chosen.length > 0)) && (
             <div className="stack">
               {!isClass && (
                 <div className="chips">
