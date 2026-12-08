@@ -1374,5 +1374,8 @@
   "aw.kind.sched.hint": "Add or edit a class I teach",
   "wk.fromAppBtn": "Exercise from the app",
   "wk.pickSection": "Choose a section",
-  "wk.pickAdd": "Add"
+  "wk.pickAdd": "Add",
+  "chat.photo": "Photo",
+  "chat.photoGone": "Photo was removed from the server and is not on this device",
+  "chat.photoLoading": "Loading photo…"
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase.js';
 import { useAuth } from '../auth/index.jsx';
+import { photoPath, putPhoto, removePhotos, shrinkPhoto, uploadPhoto } from './chatPhotos.js';
 
 const PAGE = 300;
 
@@ -73,11 +74,35 @@ export function useThread(studentId, trainerId = null) {
     muted,
     error,
     send: (text) => run(supabase.from('chat_messages').insert({ student_id: studentId, trainer_id: trainerId || null, sender_id: user.id, body: text.trim() })),
+    // Фото: стискаємо, кладемо на сервер до доставки; копія лишається на пристрої відправника
+    sendPhoto: async (file, caption = '') => {
+      setError('');
+      try {
+        const id = crypto.randomUUID();
+        const blob = await shrinkPhoto(file);
+        const path = photoPath(studentId, id);
+        const up = await uploadPhoto(path, blob);
+        if (up.error) { setError(up.error.message); return false; }
+        await putPhoto(id, blob);
+        const { error: e } = await supabase.from('chat_messages').insert({ id, student_id: studentId, trainer_id: trainerId || null, sender_id: user.id, body: caption.trim(), has_photo: true, photo_path: path });
+        if (e) { await removePhotos([path]); setError(e.message); return false; }
+        await load();
+        window.dispatchEvent(new Event('chat:read'));
+        return true;
+      } catch (e) { setError(String((e && e.message) || e)); return false; }
+    },
     edit: (id, text) => run(supabase.rpc('chat_edit', { p_id: id, p_body: text.trim() })),
-    remove: (id) => run(supabase.rpc('chat_delete', { p_id: id })),
+    remove: async (id) => {
+      const m = messages.find((x) => x.id === id);
+      if (m && m.photo_path) await removePhotos([m.photo_path]);
+      return run(supabase.rpc('chat_delete', { p_id: id }));
+    },
     pin: (id, pin) => run(supabase.rpc('chat_pin', { p_id: id, p_pin: pin })),
     setMute: (v) => run(supabase.rpc('chat_mute', { p_student: studentId, p_mute: v })),
-    clear: () => run(supabase.rpc('chat_clear', { p_student: studentId, p_trainer: trainerId || null }))
+    clear: async () => {
+      await removePhotos(messages.filter((x) => x.photo_path && !x.pinned).map((x) => x.photo_path));
+      return run(supabase.rpc('chat_clear', { p_student: studentId, p_trainer: trainerId || null }));
+    }
   };
 }
 

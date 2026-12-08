@@ -160,7 +160,7 @@ Deno.serve(async (req) => {
     if (!m) return json({ error: 'not_found' }, 404);
     if (m.notified_at) return json({ skipped: true });
     await db.from('chat_messages').update({ notified_at: new Date().toISOString() }).eq('id', m.id);
-    const text = String(m.body).replace(/\s+/g, ' ').slice(0, 140);
+    const text = ((m.has_photo ? '📷 ' : '') + String(m.body || '')).replace(/\s+/g, ' ').trim().slice(0, 140);
     if (m.sender_id === m.student_id) {
       const who = await nameOf(m.student_id);
       // Розмова з конкретним тренером: пуш лише йому (trainers.user_id); у загальну розмову (без тренера) усім адмінам

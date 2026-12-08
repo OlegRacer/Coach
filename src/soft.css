@@ -945,3 +945,9 @@ button.set-row.link-row { padding: 0; margin: 0; font: inherit; text-align: left
 .sa-page .card.open, .sa-page .access-panel { position: relative; overflow: hidden; isolation: isolate; }
 .sa-page .card.open::after, .sa-page .access-panel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; z-index: -1; pointer-events: none; background: linear-gradient(0deg, color-mix(in srgb, var(--accent, #bcdd8f) 20%, transparent), transparent); }
 html[data-theme="light"] .sa-page .card.open::after, html[data-theme="light"] .sa-page .access-panel::after { background: linear-gradient(0deg, rgba(0, 0, 0, 0.07), transparent); }
+
+/* Фото в чаті */
+.chat-photo { display: block; margin-bottom: 4px; }
+.chat-photo img { display: block; max-width: 100%; max-height: 300px; border-radius: 14px; }
+.chat-photo.gone { padding: 14px 10px; }
+.chat-attach { width: auto; padding: 0 12px; flex: none; }

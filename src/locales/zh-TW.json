@@ -1374,5 +1374,8 @@
   "aw.kind.sched.hint": "新增或編輯我授課的課程",
   "wk.fromAppBtn": "App 內的動作",
   "wk.pickSection": "選擇分類",
-  "wk.pickAdd": "加入"
+  "wk.pickAdd": "加入",
+  "chat.photo": "照片",
+  "chat.photoGone": "照片已從伺服器移除，且不在此裝置上",
+  "chat.photoLoading": "照片載入中…"
 }

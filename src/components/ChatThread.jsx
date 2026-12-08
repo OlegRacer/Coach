@@ -2,8 +2,17 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useGroupThread, useThread } from '../lib/chat.js';
+import { useMsgPhoto } from '../lib/chatPhotos.js';
 
 const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+
+// Фото в бульбашці: з пристрою; якщо його ще нема, одержувач завантажує його із сервера
+function ChatPhoto({ m, myId, t }) {
+  const { url, state } = useMsgPhoto(m, myId);
+  if (state === 'gone') return <span className="chat-photo gone muted small">{t('chat.photoGone')}</span>;
+  if (!url) return <span className="chat-photo muted small">{t('chat.photoLoading')}</span>;
+  return <span className="chat-photo"><img src={url} alt="" /></span>;
+}
 
 // Розмова: бульбашки, поле вводу, редагування/видалення своїх, для тренера ще закріплення й мут.
 export default function ChatThread({ studentId, groupId, trainerId = null, readOnly = false, admin = false }) {
@@ -22,6 +31,7 @@ export default function ChatThread({ studentId, groupId, trainerId = null, readO
   const [editId, setEditId] = useState(null);
   const [open, setOpen] = useState(null); // id повідомлення з відкритим меню
   const [busy, setBusy] = useState(false);
+  const fileRef = useRef(null);
   const endRef = useRef(null);
   const listRef = useRef(null);
   const stick = useRef(true);
@@ -63,6 +73,15 @@ export default function ChatThread({ studentId, groupId, trainerId = null, readO
       stick.current = true;
     }
   };
+  const pickPhoto = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f || busy) return;
+    setBusy(true);
+    const ok = await th.sendPhoto(f, text);
+    setBusy(false);
+    if (ok) { setText(''); stick.current = true; }
+  };
   const startEdit = (m) => {
     setEditId(m.id);
     setText(m.body);
@@ -90,7 +109,8 @@ export default function ChatThread({ studentId, groupId, trainerId = null, readO
                 <button type="button" className={'bubble' + (mine ? ' mine' : '') + (m.pinned ? ' pinned' : '')} onClick={() => setOpen(open === m.id ? null : m.id)}>
                   {m.pinned && <span className="pin-tag">{t('chat.pinned')}</span>}
                   {isGroup && !mine && <span className="sender-tag">{m.sender_name}</span>}
-                  <span className="bubble-text">{m.body}</span>
+                  {m.has_photo && <ChatPhoto m={m} myId={user.id} t={t} />}
+                  {m.body ? <span className="bubble-text">{m.body}</span> : null}
                   <span className="bubble-meta">
                     {m.edited_at && <i>{t('chat.edited')}</i>}
                     <i>{fmtTime(m.created_at)}</i>
@@ -131,6 +151,12 @@ export default function ChatThread({ studentId, groupId, trainerId = null, readO
             </div>
           )}
           <div className="chat-input">
+            {!isGroup && !editId && (
+              <>
+                <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickPhoto} />
+                <button type="button" className="btn-ghost chat-attach" aria-label={t('chat.photo')} disabled={busy} onClick={() => fileRef.current && fileRef.current.click()}>📷</button>
+              </>
+            )}
             <textarea
               className="field"
               rows={1}
