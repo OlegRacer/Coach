@@ -235,7 +235,7 @@ export default function Students() {
           {tab === 'profile' && (
             <>
               {!filled && <p className="muted small">{t('students.noDetails')}</p>}
-              {det && (cal || det.gender) && (
+              {coachOn && det && (cal || det.gender) && (
                 <div className="sd-box">
                   <div className="sd-lbl">{t('students.blkForm')}</div>
                   <div className="sd-grid">
@@ -305,7 +305,7 @@ export default function Students() {
           )}
 
           {tab === 'train' && <StudentTraining studentId={s.id} coaching={coachOn} />}
-          {tab === 'body' && <StudentBody studentId={s.id} details={det} />}
+          {tab === 'body' && <StudentBody studentId={s.id} details={det} coaching={coachOn} />}
           {tab === 'sore' && <StudentSoreness studentId={s.id} />}
           {tab === 'coach' && coachOn && (
             <>
