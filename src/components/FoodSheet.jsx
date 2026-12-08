@@ -31,6 +31,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
   const [shot, setShot] = useState(null); // { plate, card } — фото зроблено камерою з посудом
   const [base, setBase] = useState(null); // оцінка ШІ до поправки: { kcal,p,f,c,fib,grams,cardFound,card }
   const [pct, setPct] = useState(100);
+  const [fromDish, setFromDish] = useState(false); // обрана збережена страва: блок опису/фото ховаємо
   const [real, setReal] = useState('');
   const aiOk = useFeature('ai_food');
   useDiaryTick();
@@ -51,6 +52,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
       setBase(null);
       setPct(100);
       setReal('');
+      setFromDish(false);
     }
   }, [open]);
   const pickPhoto = async (e) => {
@@ -144,8 +146,10 @@ export default function FoodSheet({ open, day, goals, onClose }) {
     setBase(null);
     setPct(100);
     setReal('');
+    setFromDish(false);
   };
   const pick = (d) => {
+    setFromDish(true);
     setF({ name: d.name, kcal: String(d.kcal || ''), p: String(d.p || ''), f: String(d.f || ''), c: String(d.c || ''), fib: d.fib != null ? String(d.fib) : '', nv: d.nv || 0 });
     setDk(d.drink && DRINKS.some((x) => x.id === d.drink) ? { id: d.drink, ml: String(d.ml || 250), on: true } : null);
   };
@@ -190,7 +194,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
               ))}
             </div>
           </details>
-          {!aiOk ? <FeatureLock id="ai_food" /> : (
+          {fromDish && f.name.trim() ? null : !aiOk ? <FeatureLock id="ai_food" /> : (
           <div className="ai-box">
               <textarea className="fd-name ai-text" rows={2} maxLength={500} placeholder={t('ai.placeholder')} value={ai.text} onChange={(e) => setAi((a) => ({ ...a, text: e.target.value }))} />
               <div className="ai-row">
