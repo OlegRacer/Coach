@@ -162,8 +162,12 @@ export default function Calories() {
       if (m && m.cal_dyn != null) { try { localStorage.setItem('cal-dyn', m.cal_dyn ? '1' : '0'); } catch { /* ignore */ } setDynS(!!m.cal_dyn); }
       if (m && m.cal_lbm != null) { try { localStorage.setItem('cal-lbm', m.cal_lbm ? '1' : '0'); } catch { /* ignore */ } setLbmOn(!!m.cal_lbm); }
       if (m && m.cal_adj != null) { try { localStorage.setItem('cal-adj', String(Number(m.cal_adj) || 0)); } catch { /* ignore */ } }
+      // пакет з динамічною нормою щойно відкрився, а вибору ще не було — вмикаємо одразу
+      let never = false;
+      try { never = localStorage.getItem('cal-dyn') === null; } catch { /* ignore */ }
+      if (dynOk && never && !(m && m.cal_dyn != null)) { writeDyn(true); setDynS(true); }
     });
-  }, [user]);
+  }, [user, dynOk]); // eslint-disable-line react-hooks/exhaustive-deps
   // рівень, збережений в анкеті, має пріоритет; якщо його там ще немає — дописуємо відомий
   useEffect(() => {
     if (!user || !details) return;
