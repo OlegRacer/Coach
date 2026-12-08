@@ -956,3 +956,11 @@ html[data-theme="light"] .sa-page .card.open::after, html[data-theme="light"] .s
 .plan-tick{width:30px;height:30px;border-radius:50%;border:2px solid var(--line,rgba(255,255,255,.3));display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none;margin-right:6px}
 .plan-tick.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .plan-done{position:sticky;bottom:96px;width:100%;z-index:5;margin-top:12px}
+
+/* вибір у пакеті: шрифт як у списку розділів, назва не налазить на галочку */
+.plan-pick .list-item{gap:12px}
+.plan-pick .list-main{flex:1;min-width:0}
+.plan-pick .list-title{font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.plan-pick .plan-tick{flex:none;width:28px;height:28px;margin:0}
+.plan-pick .plan-tick.dim{opacity:.45}
+.plan-tick-hit{display:inline-flex;padding:6px;margin:-6px;flex:none}

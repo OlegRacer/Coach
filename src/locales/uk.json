@@ -1379,5 +1379,7 @@
   "pay.selected": "Вибрано вправ: {n}",
   "pay.selAll": "Усі вправи розділу",
   "pay.selClear": "Скинути вибір",
-  "pay.pickDone": "Готово · {n}"
+  "pay.pickDone": "Готово · {n}",
+  "pay.planPick": "Розділи і вправи в пакеті",
+  "pay.wholeSection": "Весь розділ"
 }

@@ -1383,5 +1383,7 @@
   "pay.selected": "已選動作：{n}",
   "pay.selAll": "此分類全部動作",
   "pay.selClear": "清除選擇",
-  "pay.pickDone": "完成 · {n}"
+  "pay.pickDone": "完成 · {n}",
+  "pay.planPick": "方案內的分類與動作",
+  "pay.wholeSection": "整個分類"
 }

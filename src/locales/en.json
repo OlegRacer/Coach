@@ -1383,5 +1383,7 @@
   "pay.selected": "Exercises selected: {n}",
   "pay.selAll": "All exercises in section",
   "pay.selClear": "Clear selection",
-  "pay.pickDone": "Done · {n}"
+  "pay.pickDone": "Done · {n}",
+  "pay.planPick": "Sections and exercises in the plan",
+  "pay.wholeSection": "Whole section"
 }

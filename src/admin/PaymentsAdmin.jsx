@@ -152,8 +152,9 @@ function Requests() {
 
 const emptyPlan = () => ({ title: {}, description: {}, sections: [], exercises: [], studios: [], classes: [], days: '30', price: '', currency: 'TWD', active: false, audience: [], coaching: false, ai_food: false, ai_body: false, dyn: false });
 
-// Вибір розділів чи вправ для пакета: ті самі плитки, що в додатку, але з галочкою замість олівця.
-function PlanPicker({ mode, value, onChange }) {
+// Вибір розділів і вправ для пакета: ті самі плитки, що в додатку, але з галочкою замість олівця.
+// Галочка на розділі відкриває весь розділ; усередині можна відмітити окремі вправи.
+function PlanPicker({ sections, exercises, onChange }) {
   const { t } = useI18n();
   const L = useL();
   const { rawSections, exercises: allEx } = useContent();
@@ -162,55 +163,59 @@ function PlanPicker({ mode, value, onChange }) {
   const kids = (id) => rawSections.filter((x) => (x.parent_id || null) === id).sort(byPos);
   const own = (id) => allEx.filter((e) => e.section_id === id).sort(byPos);
   const leaves = (id) => [...own(id), ...kids(id).flatMap((k) => leaves(k.id))];
-  const chosenIn = (id) => leaves(id).filter((e) => value.includes(e.id)).length;
-  const sec = cur ? rawSections.find((x) => x.id === cur) : null;
-  const toggle = (id) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
+  const chosenIn = (id) => leaves(id).filter((e) => exercises.includes(e.id)).length;
+  const byId = Object.fromEntries(rawSections.map((x) => [x.id, x]));
+  const covered = (id) => { for (let x = byId[id]; x; x = x.parent_id ? byId[x.parent_id] : null) if (sections.includes(x.id)) return true; return false; };
+  const sec = cur ? byId[cur] : null;
+  const flip = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+  const tick = (on, dim) => <span className={'plan-tick' + (on ? ' on' : '') + (dim ? ' dim' : '')} aria-hidden="true">{on ? '✓' : ''}</span>;
   const lv = cur ? leaves(cur) : [];
-  const allOn = lv.length > 0 && lv.every((e) => value.includes(e.id));
+  const allOn = lv.length > 0 && lv.every((e) => exercises.includes(e.id));
   const setAll = () => {
     const ids = lv.map((e) => e.id);
-    onChange(allOn ? value.filter((x) => !ids.includes(x)) : [...new Set([...value, ...ids])]);
+    onChange({ sections, exercises: allOn ? exercises.filter((x) => !ids.includes(x)) : [...new Set([...exercises, ...ids])] });
   };
-  const tick = (on) => <span className={'plan-tick' + (on ? ' on' : '')} aria-hidden="true">{on ? '✓' : ''}</span>;
   return (
-    <div className="stack">
+    <div className="stack plan-pick">
       {sec && (
         <div className="row" style={{ alignItems: 'center', gap: 10 }}>
           <button type="button" className="btn-ghost btn-small" aria-label={t('signin.cancel')} onClick={() => setCur(sec.parent_id || null)}><Icon name="back" size={16} /></button>
           <b>{L(sec.title)}</b>
         </div>
       )}
-      {mode === 'e' && cur && lv.length > 0 && (
-        <button type="button" className="list-item" onClick={setAll}>
+      {cur && lv.length > 0 && !covered(cur) && (
+        <div className="list-item" role="button" tabIndex={0} onClick={setAll}>
           <span className="list-main"><span className="muted small">{t('pay.selAll')}</span></span>
           {tick(allOn)}
-        </button>
+        </div>
       )}
       <div className="list">
         {kids(cur).map((s) => {
-          const n = mode === 'e' ? chosenIn(s.id) : 0;
-          const hasKids = kids(s.id).length > 0 || own(s.id).length > 0;
+          const n = chosenIn(s.id);
+          const drill = kids(s.id).length > 0 || own(s.id).length > 0;
+          const on = covered(s.id);
           return (
-            <div key={s.id} className="list-item" role="button" tabIndex={0} onClick={() => (mode === 'e' || hasKids) && setCur(s.id)}>
+            <div key={s.id} className="list-item" role="button" tabIndex={0} onClick={() => drill && setCur(s.id)}>
               <SectionTile section={s} size={22} className="small-icon" />
               <span className="list-main">
                 <span className="list-title">{L(s.title)}</span>
-                {n > 0 && <span className="muted small">{t('pay.selected', { n })}</span>}
+                {on ? <span className="muted small">{t('pay.wholeSection')}</span> : n > 0 && <span className="muted small">{t('pay.selected', { n })}</span>}
               </span>
-              {mode === 's' && (
-                <span onClick={(e) => { e.stopPropagation(); toggle(s.id); }}>{tick(value.includes(s.id))}</span>
-              )}
-              {(mode === 'e' || hasKids) && <span className="muted"><Icon name="chevron" size={20} /></span>}
+              <span className="plan-tick-hit" onClick={(e) => { e.stopPropagation(); onChange({ sections: flip(sections, s.id), exercises }); }}>{tick(sections.includes(s.id), !sections.includes(s.id) && on)}</span>
+              {drill ? <span className="muted"><Icon name="chevron" size={20} /></span> : null}
             </div>
           );
         })}
-        {mode === 'e' && own(cur).map((e) => (
-          <div key={e.id} className="list-item" role="button" tabIndex={0} onClick={() => toggle(e.id)}>
-            <span className="ex-thumb">{e.preview && <Thumb src={mediaUrl(e.preview)} preview={e.preview} crop={e.preview_crop} />}</span>
-            <span className="list-main"><span className="list-title">{L(e.title) || e.id}</span></span>
-            {tick(value.includes(e.id))}
-          </div>
-        ))}
+        {own(cur).map((e) => {
+          const cov = cur ? covered(cur) : false;
+          return (
+            <div key={e.id} className="list-item" role="button" tabIndex={0} onClick={() => { if (!cov) onChange({ sections, exercises: flip(exercises, e.id) }); }}>
+              <span className="ex-thumb">{e.preview && <Thumb src={mediaUrl(e.preview)} preview={e.preview} crop={e.preview_crop} />}</span>
+              <span className="list-main"><span className="list-title">{L(e.title) || e.id}</span></span>
+              {tick(cov || exercises.includes(e.id), cov)}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -292,12 +297,8 @@ function Plans() {
           </label>
         ))}
         <details className="ex-pick ex-top">
-          <summary>{t('pay.planSections')}{edit.sections.length > 0 ? ` · ${edit.sections.length}` : ''}</summary>
-          <PlanPicker mode="s" value={edit.sections} onChange={(v) => setEdit((x) => ({ ...x, sections: v }))} />
-        </details>
-        <details className="ex-pick ex-top">
-          <summary>{t('pay.planExercises')}{(edit.exercises || []).length > 0 ? ` · ${(edit.exercises || []).length}` : ''}</summary>
-          <PlanPicker mode="e" value={edit.exercises || []} onChange={(v) => setEdit((x) => ({ ...x, exercises: v }))} />
+          <summary>{t('pay.planPick')}{edit.sections.length + (edit.exercises || []).length > 0 ? ` · ${edit.sections.length + (edit.exercises || []).length}` : ''}</summary>
+          <PlanPicker sections={edit.sections} exercises={edit.exercises || []} onChange={(v) => setEdit((x) => ({ ...x, ...v }))} />
         </details>
         {(sd.studios.length > 0) && (
           <>
