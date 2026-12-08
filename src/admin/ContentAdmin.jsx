@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import TopBar from '../components/TopBar.jsx';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../auth/index.jsx';
 import { LANGS, useI18n } from '../i18n/index.jsx';
 import { useContent } from '../lib/content.jsx';
 import { ensurePoster } from '../lib/poster.js';
+import { refreshCfg } from '../lib/workouts.js';
 
 // Адмінка «Переклад»: експорт українських текстів, переклад ШІ та імпорт назад.
 export default function ContentAdmin() {
@@ -52,6 +53,14 @@ function Posters() {
 function Translate() {
   const { t } = useI18n();
   const { rawSections, exercises, reload } = useContent();
+  const { user } = useAuth();
+  // рівні тренованості (Тренування: рівні) теж перекладаємо тим самим способом
+  const [levels, setLevels] = useState([]);
+  const loadLevels = useCallback(async () => {
+    const { data, error } = await supabase.from('training_levels').select('id, title').order('position');
+    setLevels(error ? [] : data || []);
+  }, []);
+  useEffect(() => { loadLevels(); }, [loadLevels]);
   const [lang, setLang] = useState('en');
   const [all, setAll] = useState(false);
   const [text, setText] = useState('');
@@ -71,6 +80,10 @@ function Translate() {
         if (src && (all || !(row[f][lang] || '').trim())) out[`${pre}.${row.id}.${f}`] = src;
       })
     );
+    levels.forEach((l) => {
+      const src = l.title && l.title.uk;
+      if (src && (all || !(l.title[lang] || '').trim())) out[`l.${l.id}.title`] = src;
+    });
     exercises.forEach((e) =>
       (e.videos || []).forEach((v, i) => {
         const src = v.label && v.label.uk;
@@ -153,6 +166,13 @@ function Translate() {
         }
       })
     );
+    levels.forEach((l) => {
+      const v = parsed[`l.${l.id}.title`];
+      if (typeof v === 'string' && v.trim()) {
+        patches.set('training_levels:' + l.id, { table: 'training_levels', id: l.id, data: { title: { ...(l.title || {}), [lang]: v.trim() } } });
+        n += 1;
+      }
+    });
     exercises.forEach((e) =>
       (e.videos || []).forEach((v, i) => {
         const val = parsed[`v.${e.id}.${i}`];
@@ -176,6 +196,8 @@ function Translate() {
     setMsg(bad ? `${bad.error.code || ''} ${bad.error.message}` : t('content.applied', { n }));
     if (!bad) setText('');
     reload();
+    loadLevels();
+    refreshCfg(user, true);
   };
 
   return (
