@@ -20,6 +20,12 @@ export function UpdateProvider({ children }) {
   } = useRegisterSW({
     onRegisteredSW(_url, registration) {
       reg.current = registration || null;
+      // перевірка одразу при запуску застосунку
+      try {
+        if (registration && navigator.onLine) registration.update().catch(() => {});
+      } catch {
+        /* ignore */
+      }
     }
   });
 
@@ -70,6 +76,13 @@ export function UpdateProvider({ children }) {
       return false;
     }
   })();
+
+  // Нова версія знайшлась одразу після запуску (перші 25 с, учень ще нічого не вводив): оновлюємо без кнопки.
+  // Пізніше лише плашка «Оновити», щоб не перезавантажити застосунок посеред запису тренування чи вибору фото.
+  const boot = useRef(Date.now());
+  useEffect(() => {
+    if (needRefresh && !justApplied && !applying && Date.now() - boot.current < 25000) apply();
+  }, [needRefresh]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const value = useMemo(
     () => ({ needRefresh: needRefresh && !justApplied && !applying, apply, check, checking, upToDate, applying }),
