@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DETAILS, displayName } from '../lib/names.js';
 import AudiencePicker from './AudiencePicker.jsx';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import TopBar from '../components/TopBar.jsx';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../auth/index.jsx';
@@ -160,7 +160,19 @@ function Plans() {
   const [info, setInfo] = useState('');
   const [audOpen, setAudOpen] = useState(null);
   const [plans, setPlans] = useState(null);
-  const [edit, setEdit] = useState(() => (params.get('new') ? emptyPlan() : null)); // {id|null, ...поля}
+  const nav = useNavigate();
+  const loc = useLocation();
+  const back = useRef(null);
+  const [edit, setEdit] = useState(() => {
+    try { const p = JSON.parse(sessionStorage.getItem('plan:pick') || 'null'); if (p && p.edit) { back.current = true; return p.edit; } } catch { /* ignore */ }
+    return params.get('new') ? emptyPlan() : null; // {id|null, ...поля}
+  });
+  useEffect(() => { try { sessionStorage.removeItem('plan:pick'); } catch { /* ignore */ } }, []);
+  // той самий вигляд розділу, що в додатку, але з галочками: чернетка пакета чекає в sessionStorage
+  const pickFrom = (id) => {
+    try { sessionStorage.setItem('plan:pick', JSON.stringify({ edit, ret: loc.pathname + '?tab=plans' })); } catch { /* ignore */ }
+    nav(`/section/${id}?pickplan=1`);
+  };
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const opened = useRef(false);
@@ -170,7 +182,7 @@ function Plans() {
     if (error) setErr(errText(error));
     setPlans(data || []);
     const eid = params.get('edit');
-    const p = eid && !opened.current && (data || []).find((x) => x.id === eid);
+    const p = eid && !opened.current && !back.current && (data || []).find((x) => x.id === eid);
     if (p) {
       opened.current = true;
       setEdit({ ...p, days: String(p.days), price: String(p.price) });
@@ -241,41 +253,15 @@ function Plans() {
             ))}
           </div>
         </details>
-        <details className="ex-pick ex-top">
-          <summary>{t('pay.planExercises')}{(edit.exercises || []).length > 0 ? ` · ${(edit.exercises || []).length}` : ''}</summary>
-          <div className="stack">
-            {(edit.exercises || []).length > 0 && <span className="small"><b>{t('pay.selected', { n: (edit.exercises || []).length })}</b></span>}
-            {rawSections.filter((x) => x.kind === 'exercises').map((sec) => {
-              const list = allEx.filter((e) => e.section_id === sec.id);
-              if (!list.length) return null;
-              const chosen = edit.exercises || [];
-              const n = list.filter((e) => chosen.includes(e.id)).length;
-              const all = n === list.length;
-              const setAll = (on) => setEdit((x) => {
-                const ids = list.map((e) => e.id);
-                const rest = (x.exercises || []).filter((id) => !ids.includes(id));
-                return { ...x, exercises: on ? [...rest, ...ids] : rest };
-              });
-              return (
-                <details key={sec.id} className="ex-pick">
-                  <summary>{pathOf(sec.id)}{n > 0 ? ` · ${n}` : ''}</summary>
-                  <div className="also-list">
-                    <label className={'also-row' + (all ? ' on' : '')}>
-                      <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} />
-                      <span><b>{t('pay.selAll')}</b></span>
-                    </label>
-                    {list.map((e) => (
-                      <label key={e.id} className={'also-row' + (chosen.includes(e.id) ? ' on' : '')}>
-                        <input type="checkbox" checked={chosen.includes(e.id)} onChange={() => toggleExercise(e.id)} />
-                        <span>{L(e.title) || e.id}</span>
-                      </label>
-                    ))}
-                  </div>
-                </details>
-              );
-            })}
+        <div className="stack">
+          <span className="muted small">{t('pay.planExercises')}{(edit.exercises || []).length > 0 ? ` · ${t('pay.selected', { n: (edit.exercises || []).length })}` : ''}</span>
+          <div className="chips">
+            {rawSections.filter((x) => !x.parent_id).map((s) => (
+              <button type="button" key={s.id} className="chip" onClick={() => pickFrom(s.id)}>{L(s.title) || s.id}</button>
+            ))}
           </div>
-        </details>
+          {(edit.exercises || []).length > 0 && <button type="button" className="btn-ghost btn-small" onClick={() => setEdit({ ...edit, exercises: [] })}>{t('pay.selClear')}</button>}
+        </div>
         {(sd.studios.length > 0) && (
           <>
             <span className="muted small">{t('pay.planAudience')}</span>

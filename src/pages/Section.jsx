@@ -71,7 +71,19 @@ export default function Section() {
   // ?pick=1: вибір вправи для запису тренування: той самий розділ, але замість олівця кнопка «Додати»
   const [sp] = useSearchParams();
   const pick = sp.get('pick') === '1';
-  const q1 = pick ? '?pick=1' : '';
+  const pickplan = sp.get('pickplan') === '1';
+  const q1 = pick ? '?pick=1' : pickplan ? '?pickplan=1' : '';
+  // вибір вправ для пакета: чернетка пакета в sessionStorage, галочки пишуть прямо в неї
+  const readPlan = () => { try { return JSON.parse(sessionStorage.getItem('plan:pick') || 'null') || {}; } catch { return {}; } };
+  const [selEx, setSelEx] = useState(() => (readPlan().edit && readPlan().edit.exercises) || []);
+  const togglePlanEx = (id) => {
+    const p = readPlan();
+    const cur = (p.edit && p.edit.exercises) || [];
+    const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+    try { sessionStorage.setItem('plan:pick', JSON.stringify({ ...p, edit: { ...(p.edit || {}), exercises: next } })); } catch { /* ignore */ }
+    setSelEx(next);
+  };
+  const planBack = () => readPlan().ret || '/';
   const nav = useNavigate();
   const { t, lang } = useI18n();
   const { ready, isAdmin } = useAuth();
@@ -144,7 +156,7 @@ export default function Section() {
   };
   return (
     <main className="page wide">
-      <TopBar title={title} to={parent ? `/section/${parent.id}${q1}` : pick ? pickBack() : '/'} dropKey={isAdmin && !pick ? '__up' : undefined} hot={sortEx.hot === '__up' || sortSubs.hot === '__up'} action={isAdmin && !pick ? (
+      <TopBar title={title} to={parent ? `/section/${parent.id}${q1}` : pick ? pickBack() : pickplan ? planBack() : '/'} dropKey={isAdmin && !pick && !pickplan ? '__up' : undefined} hot={sortEx.hot === '__up' || sortSubs.hot === '__up'} action={isAdmin && !pick && !pickplan ? (
         <div className="add-menu-wrap">
           <button type="button" className="edit-inline" aria-label={t('content.add')} aria-expanded={menu} onClick={() => setMenu(!menu)}>
             <Icon name="plus" size={22} />
@@ -190,13 +202,13 @@ export default function Section() {
                 <Icon name={locked ? 'lock' : 'chevron'} size={20} />
               </span>
             </Link>
-            {!pick && <EditFab to={`/admin/content/${s.id}`} />}
+            {!pick && !pickplan && <EditFab to={`/admin/content/${s.id}`} />}
             </div>
           );
         })}
         {items.map((e) => (
           <div key={e.id} {...(ownById[e.id] ? sortEx.rowProps(e.id) : {})} className={'edit-wrap ' + (ownById[e.id] ? sortEx.rowProps(e.id).className || '' : '')}>
-          <Link to={`/exercise/${e.id}`} draggable={false} onClick={(ev) => { if (e.draft && !isAdmin) ev.preventDefault(); }} className={'list-item' + (exerciseOpen(e) ? '' : ' locked-tile')}>
+          <Link to={`/exercise/${e.id}`} draggable={false} onClick={(ev) => { if (pickplan) { ev.preventDefault(); togglePlanEx(e.id); } else if (e.draft && !isAdmin) ev.preventDefault(); }} className={'list-item' + (exerciseOpen(e) ? '' : ' locked-tile')}>
             <span className="ex-thumb">
               {e.preview && <Thumb src={mediaUrl(e.preview)} preview={e.preview} crop={e.preview_crop} />}
             </span>
@@ -211,7 +223,9 @@ export default function Section() {
                 <span className="small equip-warn">{t('equip.missing', { list: missing(e).map((id) => L(byId[id].name)).join(', ') })}</span>
               )}
             </span>
-            {pick && exerciseOpen(e) ? (
+            {pickplan ? (
+              <span className={'plan-tick' + (selEx.includes(e.id) ? ' on' : '')} aria-hidden="true">{selEx.includes(e.id) ? '✓' : ''}</span>
+            ) : pick && exerciseOpen(e) ? (
               <button type="button" className="btn-primary btn-small" onClick={(ev) => { ev.preventDefault(); ev.stopPropagation(); addPick(e); }}>{t('wk.pickAdd')}</button>
             ) : (
               <span className="muted">
@@ -219,10 +233,13 @@ export default function Section() {
               </span>
             )}
           </Link>
-          {!pick && <EditFab to={`/admin/content/${e.section_id}/${e.id}`} />}
+          {!pick && !pickplan && <EditFab to={`/admin/content/${e.section_id}/${e.id}`} />}
           </div>
         ))}
       </div>
+      {pickplan && (
+        <button type="button" className="btn-primary plan-done" onClick={() => nav(planBack())}>{t('pay.pickDone', { n: selEx.length })}</button>
+      )}
       {!items.length && !subs.length && <p className="muted">{only && all.length ? t('equip.noneAvail') : t('section.empty')}</p>}
     </main>
   );

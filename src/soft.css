@@ -951,3 +951,8 @@ html[data-theme="light"] .sa-page .card.open::after, html[data-theme="light"] .s
 .chat-photo img { display: block; max-width: 100%; max-height: 300px; border-radius: 14px; }
 .chat-photo.gone { padding: 14px 10px; }
 .chat-attach { width: auto; padding: 0 12px; flex: none; }
+
+/* вибір вправ для пакета: галочка замість олівця */
+.plan-tick{width:30px;height:30px;border-radius:50%;border:2px solid var(--line,rgba(255,255,255,.3));display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none;margin-right:6px}
+.plan-tick.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.plan-done{position:sticky;bottom:96px;width:100%;z-index:5;margin-top:12px}

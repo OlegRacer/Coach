@@ -1381,5 +1381,7 @@
   "update.countdown": "New version. Updating in {n} s",
   "update.later": "Later",
   "pay.selected": "Exercises selected: {n}",
-  "pay.selAll": "All exercises in section"
+  "pay.selAll": "All exercises in section",
+  "pay.selClear": "Clear selection",
+  "pay.pickDone": "Done · {n}"
 }

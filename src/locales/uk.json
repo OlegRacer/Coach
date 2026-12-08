@@ -1377,5 +1377,7 @@
   "update.countdown": "Нова версія. Оновлення через {n} с",
   "update.later": "Пізніше",
   "pay.selected": "Вибрано вправ: {n}",
-  "pay.selAll": "Усі вправи розділу"
+  "pay.selAll": "Усі вправи розділу",
+  "pay.selClear": "Скинути вибір",
+  "pay.pickDone": "Готово · {n}"
 }
