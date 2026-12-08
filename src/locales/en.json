@@ -1377,5 +1377,7 @@
   "wk.pickAdd": "Add",
   "chat.photo": "Photo",
   "chat.photoGone": "Photo was removed from the server and is not on this device",
-  "chat.photoLoading": "Loading photo…"
+  "chat.photoLoading": "Loading photo…",
+  "update.countdown": "New version. Updating in {n} s",
+  "update.later": "Later"
 }

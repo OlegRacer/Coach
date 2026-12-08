@@ -77,16 +77,27 @@ export function UpdateProvider({ children }) {
     }
   })();
 
-  // Нова версія знайшлась одразу після запуску (перші 25 с, учень ще нічого не вводив): оновлюємо без кнопки.
+  // Нова версія знайшлась одразу після запуску (перші 25 с): показуємо відлік 10 с і оновлюємося самі, якщо студент не натисне «Пізніше».
   // Пізніше лише плашка «Оновити», щоб не перезавантажити застосунок посеред запису тренування чи вибору фото.
   const boot = useRef(Date.now());
+  const [countdown, setCountdown] = useState(null);
+  const [skipped, setSkipped] = useState(false);
+  const eligible = needRefresh && !justApplied && !applying && !skipped;
   useEffect(() => {
-    if (needRefresh && !justApplied && !applying && Date.now() - boot.current < 25000) apply();
-  }, [needRefresh]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (eligible && countdown === null && Date.now() - boot.current < 25000) setCountdown(10);
+  }, [eligible]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (countdown === null) return undefined;
+    if (!eligible) { setCountdown(null); return undefined; }
+    if (countdown <= 0) { apply(); return undefined; }
+    const id = setTimeout(() => setCountdown((c) => (c === null ? c : c - 1)), 1000);
+    return () => clearTimeout(id);
+  }, [countdown, eligible]); // eslint-disable-line react-hooks/exhaustive-deps
+  const later = useCallback(() => { setSkipped(true); setCountdown(null); }, []);
 
   const value = useMemo(
-    () => ({ needRefresh: needRefresh && !justApplied && !applying, apply, check, checking, upToDate, applying }),
-    [needRefresh, justApplied, applying, apply, check, checking, upToDate]
+    () => ({ needRefresh: needRefresh && !justApplied && !applying, apply, check, checking, upToDate, applying, countdown, later }),
+    [needRefresh, justApplied, applying, apply, check, checking, upToDate, countdown, later]
   );
   return <UpdateContext.Provider value={value}>{children}</UpdateContext.Provider>;
 }

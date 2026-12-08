@@ -1377,5 +1377,7 @@
   "wk.pickAdd": "加入",
   "chat.photo": "照片",
   "chat.photoGone": "照片已從伺服器移除，且不在此裝置上",
-  "chat.photoLoading": "照片載入中…"
+  "chat.photoLoading": "照片載入中…",
+  "update.countdown": "有新版本，{n} 秒後更新",
+  "update.later": "稍後"
 }

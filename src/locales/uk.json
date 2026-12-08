@@ -1373,5 +1373,7 @@
   "wk.pickAdd": "Додати",
   "chat.photo": "Фото",
   "chat.photoGone": "Фото вже видалено з сервера й немає на цьому пристрої",
-  "chat.photoLoading": "Завантаження фото…"
+  "chat.photoLoading": "Завантаження фото…",
+  "update.countdown": "Нова версія. Оновлення через {n} с",
+  "update.later": "Пізніше"
 }
