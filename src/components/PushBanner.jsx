@@ -21,6 +21,7 @@ function pathOf(url) {
     return '';
   }
 }
+const baseOf = (p) => String(p || '').split('?')[0];
 async function closeSystem() {
   try {
     const reg = await navigator.serviceWorker.getRegistration();
@@ -48,7 +49,7 @@ export default function PushBanner() {
   }, []);
   const add = useCallback((d) => {
     const path = pathOf(d.url);
-    if (path && path === window.location.hash.slice(1) && document.visibilityState === 'visible') return;
+    if (path && baseOf(path) === baseOf(window.location.hash.slice(1)) && document.visibilityState === 'visible') return;
     setItems((a) => (a.some((x) => x.key === d.key) ? a : [...a.slice(-9), { key: d.key, title: d.title, body: d.body, path }]));
   }, [setItems]);
 
@@ -57,6 +58,15 @@ export default function PushBanner() {
     const on = (e) => {
       const d = e.data;
       if (d && d.type === 'push-received') add({ key: 'm' + Date.now() + Math.random(), title: d.title, body: d.body, url: d.url });
+      // тап по системному сповіщенню: воркер просить відкрити потрібний екран (сам він на iPhone не завжди переходить)
+      if (d && d.type === 'push-open') {
+        const p = pathOf(d.url);
+        if (p) {
+          setItems((a) => a.filter((x) => baseOf(x.path) !== baseOf(p)));
+          navigate(p);
+        }
+        closeSystem();
+      }
     };
     navigator.serviceWorker.addEventListener('message', on);
     // сповіщення, що прийшли, поки додаток був закритий (ще висять у центрі сповіщень)
@@ -76,12 +86,12 @@ export default function PushBanner() {
       navigator.serviceWorker.removeEventListener('message', on);
       document.removeEventListener('visibilitychange', vis);
     };
-  }, [add]);
+  }, [add, navigate, setItems]);
 
   // відкрили потрібний діалог (будь-яким способом): плашки для нього прибираємо
   useEffect(() => {
-    if (ref.current.some((x) => x.path && x.path === pathname)) {
-      setItems((a) => a.filter((x) => x.path !== pathname));
+    if (ref.current.some((x) => x.path && baseOf(x.path) === pathname)) {
+      setItems((a) => a.filter((x) => baseOf(x.path) !== pathname));
       closeSystem();
     }
   }, [pathname, setItems]);
