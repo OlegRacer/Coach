@@ -244,18 +244,31 @@ function Plans() {
         <details className="ex-pick ex-top">
           <summary>{t('pay.planExercises')}{(edit.exercises || []).length > 0 ? ` · ${(edit.exercises || []).length}` : ''}</summary>
           <div className="stack">
+            {(edit.exercises || []).length > 0 && <span className="small"><b>{t('pay.selected', { n: (edit.exercises || []).length })}</b></span>}
             {rawSections.filter((x) => x.kind === 'exercises').map((sec) => {
               const list = allEx.filter((e) => e.section_id === sec.id);
               if (!list.length) return null;
-              const n = list.filter((e) => (edit.exercises || []).includes(e.id)).length;
+              const chosen = edit.exercises || [];
+              const n = list.filter((e) => chosen.includes(e.id)).length;
+              const all = n === list.length;
+              const setAll = (on) => setEdit((x) => {
+                const ids = list.map((e) => e.id);
+                const rest = (x.exercises || []).filter((id) => !ids.includes(id));
+                return { ...x, exercises: on ? [...rest, ...ids] : rest };
+              });
               return (
                 <details key={sec.id} className="ex-pick">
                   <summary>{pathOf(sec.id)}{n > 0 ? ` · ${n}` : ''}</summary>
-                  <div className="chips pick-list">
+                  <div className="also-list">
+                    <label className={'also-row' + (all ? ' on' : '')}>
+                      <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} />
+                      <span><b>{t('pay.selAll')}</b></span>
+                    </label>
                     {list.map((e) => (
-                      <button type="button" key={e.id} className={'chip chip-sub' + ((edit.exercises || []).includes(e.id) ? ' active' : '')} aria-pressed={(edit.exercises || []).includes(e.id)} onClick={() => toggleExercise(e.id)}>
-                        {L(e.title) || e.id}
-                      </button>
+                      <label key={e.id} className={'also-row' + (chosen.includes(e.id) ? ' on' : '')}>
+                        <input type="checkbox" checked={chosen.includes(e.id)} onChange={() => toggleExercise(e.id)} />
+                        <span>{L(e.title) || e.id}</span>
+                      </label>
                     ))}
                   </div>
                 </details>

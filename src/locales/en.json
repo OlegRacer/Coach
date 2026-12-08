@@ -1379,5 +1379,7 @@
   "chat.photoGone": "Photo was removed from the server and is not on this device",
   "chat.photoLoading": "Loading photo…",
   "update.countdown": "New version. Updating in {n} s",
-  "update.later": "Later"
+  "update.later": "Later",
+  "pay.selected": "Exercises selected: {n}",
+  "pay.selAll": "All exercises in section"
 }

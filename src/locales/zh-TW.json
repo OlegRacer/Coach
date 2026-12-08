@@ -1379,5 +1379,7 @@
   "chat.photoGone": "照片已從伺服器移除，且不在此裝置上",
   "chat.photoLoading": "照片載入中…",
   "update.countdown": "有新版本，{n} 秒後更新",
-  "update.later": "稍後"
+  "update.later": "稍後",
+  "pay.selected": "已選動作：{n}",
+  "pay.selAll": "此分類全部動作"
 }

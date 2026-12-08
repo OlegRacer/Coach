@@ -1375,5 +1375,7 @@
   "chat.photoGone": "Фото вже видалено з сервера й немає на цьому пристрої",
   "chat.photoLoading": "Завантаження фото…",
   "update.countdown": "Нова версія. Оновлення через {n} с",
-  "update.later": "Пізніше"
+  "update.later": "Пізніше",
+  "pay.selected": "Вибрано вправ: {n}",
+  "pay.selAll": "Усі вправи розділу"
 }
