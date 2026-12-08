@@ -9,7 +9,13 @@ export default function SorenessCard() {
   const { t } = useI18n();
   const { user } = useAuth();
   useSore();
-  useEffect(() => { pullSore(user); }, [user]);
+  useEffect(() => {
+    pullSore(user);
+    // повернувся в додаток (наприклад, з пуша): перевіряємо, чи тренер не надіслав опитування
+    const on = () => document.visibilityState === 'visible' && pullSore(user);
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, [user]);
   const p = pendingSore();
   if (!p) return null;
   return (

@@ -88,8 +88,8 @@ export async function pushSore(user) {
 export async function pullSore(user, force = false) {
   const c = load();
   if (!user) return;
-  // Раз на добу; плюс не частіше разу на 30 хв, щоб підхопити опитування, яке тренер надіслав пушем
-  if (!force && c.pulled === dayStr() && Date.now() - (c.pulledAt || 0) < 30 * 60e3) { pushSore(user); return; }
+  // Раз на добу; плюс не частіше разу на 2 хв, щоб одразу підхопити опитування, яке тренер надіслав пушем
+  if (!force && c.pulled === dayStr() && Date.now() - (c.pulledAt || 0) < 2 * 60e3) { pushSore(user); return; }
   let q = await supabase.from('soreness_log').select('day,level,zones,wd,fatigue').eq('user_id', user.id).order('day', { ascending: false }).limit(60);
   if (q.error) q = await supabase.from('soreness_log').select('day,level,zones,wd').eq('user_id', user.id).order('day', { ascending: false }).limit(60);
   const { data, error } = q;
