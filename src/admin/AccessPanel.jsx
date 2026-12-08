@@ -4,6 +4,7 @@ import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useContent, useL } from '../lib/content.jsx';
 import { ConfirmButton } from './ContentCommon.jsx';
+import PlanPicker from './PlanPicker.jsx';
 
 const PRESETS = [7, 14, 30, 90];
 const DAY = 86400000;
@@ -14,10 +15,9 @@ const DAY = 86400000;
 export default function AccessPanel({ student, rows, onChanged }) {
   const { t, locale } = useI18n();
   const { user } = useAuth();
-  const { rawSections, chainOf, exercises, exercise, subtreeIds } = useContent();
+  const { chainOf, exercises, exercise, subtreeIds } = useContent();
   const L = useL();
   const pathOf = (id) => chainOf(id).map((a) => L(a.title) || a.id).join(' › ');
-  const SECTIONS = [...rawSections].sort((a, b) => pathOf(a.id).localeCompare(pathOf(b.id)));
   const [picked, setPicked] = useState([]);
   const [days, setDays] = useState(30);
   const [busy, setBusy] = useState(false);
@@ -150,14 +150,14 @@ export default function AccessPanel({ student, rows, onChanged }) {
         const end = packEnd(p);
         const active = !p.closed_at && end > Date.now();
         return (
-          <div key={p.id} className={'access-row pack-row' + (active ? '' : ' pack-off')}>
-            <span>
-              <b>{L(p.plan && p.plan.title) || '—'}</b>
-              <small>
+          <div key={p.id} className={'list-item plan-row pack-row' + (active ? '' : ' pack-off')}>
+            <span className="list-main">
+              <span className="list-title">{L(p.plan && p.plan.title) || '—'}</span>
+              <small className="muted">
                 {active ? t('students.accessLeft', { date: fmt(new Date(end).toISOString()), n: left(new Date(end).toISOString()) }) : p.closed_at ? t('students.packClosed') : t('students.packEnded')}
                 {' · '}{new Date(p.granted_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}{p.source === 'manual' ? ' · ' + t('students.packManual') : ''}
               </small>
-              <small>{packItems(p)}</small>
+              <small className="muted">{packItems(p)}</small>
             </span>
             {active ? (
               <button type="button" className="btn-ghost" disabled={busy} onClick={() => closePack(p)}>{t('students.accessRevokeOne')}</button>
@@ -180,15 +180,7 @@ export default function AccessPanel({ student, rows, onChanged }) {
 
       <details className="ex-pick">
         <summary>{t('students.manual')}</summary>
-      {SECTIONS.map((s) => (
-        <label key={s.id} className="access-row">
-          <input type="checkbox" checked={picked.includes(s.id)} onChange={() => toggle(s.id)} />
-          <span>
-            {pathOf(s.id)}{!s.published && " ·  " + t("content.draft")}
-            <small>{status(s.id)}</small>
-          </span>
-        </label>
-      ))}
+      <PlanPicker onlySections cascade={false} sections={picked} onChange={(v) => setPicked(v.sections)} statusOf={status} />
 
       {exRows.length > 0 && (
         <>
@@ -197,10 +189,10 @@ export default function AccessPanel({ student, rows, onChanged }) {
             const e = exercise(r.exercise_id);
             const sec = e && chainOf(e.section_id).map((a) => L(a.title) || a.id).join(' › ');
             return (
-              <div key={r.exercise_id} className="access-row">
-                <span>
-                  {e ? L(e.title) || e.id : r.exercise_id}
-                  <small>{sec ? sec + ' · ' : ''}{t('students.accessLeft', { date: fmt(r.expires_at), n: left(r.expires_at) })}</small>
+              <div key={r.exercise_id} className="list-item plan-row">
+                <span className="list-main">
+                  <span className="list-title">{e ? L(e.title) || e.id : r.exercise_id}</span>
+                  <span className="muted small">{sec ? sec + ' · ' : ''}{t('students.accessLeft', { date: fmt(r.expires_at), n: left(r.expires_at) })}</span>
                 </span>
                 <button type="button" className="btn-ghost" disabled={busy} onClick={() => revokeEx(r.exercise_id)}>{t('students.accessRevokeOne')}</button>
               </div>

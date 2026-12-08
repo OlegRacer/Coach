@@ -6,13 +6,11 @@ import TopBar from '../components/TopBar.jsx';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
-import { useContent, useL, mediaUrl } from '../lib/content.jsx';
+import { useL, mediaUrl } from '../lib/content.jsx';
 import { formatMoney } from '../lib/money.js';
 import { useStudioData } from '../lib/studios.js';
 import { ConfirmButton, LangField } from './ContentCommon.jsx';
-import SectionTile from '../components/SectionIcon.jsx';
-import Icon from '../components/Icon.jsx';
-import { Thumb } from '../pages/Section.jsx';
+import PlanPicker from './PlanPicker.jsx';
 
 const errText = (e) => (e ? `${e.code || ''} ${e.message || ''}`.trim() : '');
 
@@ -151,75 +149,6 @@ function Requests() {
 }
 
 const emptyPlan = () => ({ title: {}, description: {}, sections: [], exercises: [], studios: [], classes: [], days: '30', price: '', currency: 'TWD', active: false, audience: [], coaching: false, ai_food: false, ai_body: false, dyn: false });
-
-// Вибір розділів і вправ для пакета: ті самі плитки, що в додатку, але з галочкою замість олівця.
-// Галочка на розділі відкриває весь розділ; усередині можна відмітити окремі вправи.
-function PlanPicker({ sections, exercises, onChange }) {
-  const { t } = useI18n();
-  const L = useL();
-  const { rawSections, exercises: allEx } = useContent();
-  const [cur, setCur] = useState(null);
-  const byPos = (a, b) => (a.position || 0) - (b.position || 0);
-  const kids = (id) => rawSections.filter((x) => (x.parent_id || null) === id).sort(byPos);
-  const own = (id) => allEx.filter((e) => e.section_id === id).sort(byPos);
-  const leaves = (id) => [...own(id), ...kids(id).flatMap((k) => leaves(k.id))];
-  const chosenIn = (id) => leaves(id).filter((e) => exercises.includes(e.id)).length;
-  const byId = Object.fromEntries(rawSections.map((x) => [x.id, x]));
-  const covered = (id) => { for (let x = byId[id]; x; x = x.parent_id ? byId[x.parent_id] : null) if (sections.includes(x.id)) return true; return false; };
-  const sec = cur ? byId[cur] : null;
-  const flip = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
-  const tick = (on, dim) => <span className={'plan-tick' + (on ? ' on' : '') + (dim ? ' dim' : '')} aria-hidden="true">{on ? '✓' : ''}</span>;
-  const lv = cur ? leaves(cur) : [];
-  const allOn = lv.length > 0 && lv.every((e) => exercises.includes(e.id));
-  const setAll = () => {
-    const ids = lv.map((e) => e.id);
-    onChange({ sections, exercises: allOn ? exercises.filter((x) => !ids.includes(x)) : [...new Set([...exercises, ...ids])] });
-  };
-  return (
-    <div className="stack plan-pick">
-      {sec && (
-        <div className="row" style={{ alignItems: 'center', gap: 10 }}>
-          <button type="button" className="btn-ghost btn-small" aria-label={t('signin.cancel')} onClick={() => setCur(sec.parent_id || null)}><Icon name="back" size={16} /></button>
-          <b>{L(sec.title)}</b>
-        </div>
-      )}
-      {cur && lv.length > 0 && !covered(cur) && (
-        <div className="list-item" role="button" tabIndex={0} onClick={setAll}>
-          <span className="list-main"><span className="muted small">{t('pay.selAll')}</span></span>
-          {tick(allOn)}
-        </div>
-      )}
-      <div className="list">
-        {kids(cur).map((s) => {
-          const n = chosenIn(s.id);
-          const drill = kids(s.id).length > 0 || own(s.id).length > 0;
-          const on = covered(s.id);
-          return (
-            <div key={s.id} className="list-item" role="button" tabIndex={0} onClick={() => drill && setCur(s.id)}>
-              <SectionTile section={s} size={22} className="small-icon" />
-              <span className="list-main">
-                <span className="list-title">{L(s.title)}</span>
-                {on ? <span className="muted small">{t('pay.wholeSection')}</span> : n > 0 && <span className="muted small">{t('pay.selected', { n })}</span>}
-              </span>
-              <span className="plan-tick-hit" onClick={(e) => { e.stopPropagation(); onChange({ sections: flip(sections, s.id), exercises }); }}>{tick(sections.includes(s.id), !sections.includes(s.id) && on)}</span>
-              {drill ? <span className="muted"><Icon name="chevron" size={20} /></span> : null}
-            </div>
-          );
-        })}
-        {own(cur).map((e) => {
-          const cov = cur ? covered(cur) : false;
-          return (
-            <div key={e.id} className="list-item" role="button" tabIndex={0} onClick={() => { if (!cov) onChange({ sections, exercises: flip(exercises, e.id) }); }}>
-              <span className="ex-thumb">{e.preview && <Thumb src={mediaUrl(e.preview)} preview={e.preview} crop={e.preview_crop} />}</span>
-              <span className="list-main"><span className="list-title">{L(e.title) || e.id}</span></span>
-              {tick(cov || exercises.includes(e.id), cov)}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 function Plans() {
   const { t, locale } = useI18n();
