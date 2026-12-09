@@ -1385,5 +1385,8 @@
   "pay.selClear": "清除選擇",
   "pay.pickDone": "完成 · {n}",
   "pay.planPick": "方案內的分類與動作",
-  "pay.wholeSection": "整個分類"
+  "pay.wholeSection": "整個分類",
+  "pay.getFree": "免費領取",
+  "pay.freeDone": "方案已啟用",
+  "pay.freeActive": "此方案已啟用"
 }

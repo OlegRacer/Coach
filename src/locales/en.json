@@ -1385,5 +1385,8 @@
   "pay.selClear": "Clear selection",
   "pay.pickDone": "Done · {n}",
   "pay.planPick": "Sections and exercises in the plan",
-  "pay.wholeSection": "Whole section"
+  "pay.wholeSection": "Whole section",
+  "pay.getFree": "Get for free",
+  "pay.freeDone": "Plan activated",
+  "pay.freeActive": "This plan is already active"
 }

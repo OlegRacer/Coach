@@ -11,6 +11,7 @@ import { useContent, useL, mediaUrl } from '../lib/content.jsx';
 import { formatMoney } from '../lib/money.js';
 import ChallengesBlock from '../components/ChallengesBlock.jsx';
 import { useChallenges } from '../lib/challenges.js';
+import { refreshFeatures } from '../lib/features.js';
 
 // Доступ і оплата: учень обирає пакет, платить переказом (LINE Pay) і натискає «Я оплатив».
 // Тренер підтверджує заявку в адмінці, і доступ відкривається автоматично.
@@ -19,7 +20,7 @@ export default function Plans() {
   const L = useL();
   const online = useOnline();
   const { ready, user, isAdmin } = useAuth();
-  const { section, exercise } = useContent();
+  const { section, exercise, reload } = useContent();
   const chal = useChallenges();
   const [plans, setPlans] = useState(null);
   const [settings, setSettings] = useState(null);
@@ -31,6 +32,7 @@ export default function Plans() {
   const [err, setErr] = useState('');
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [got, setGot] = useState(false);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -126,6 +128,23 @@ export default function Plans() {
   };
 
   const status = (s) => t(`pay.status.${s}`);
+  const priceText = (p) => (Number(p.price) === 0 ? t('chal.free') : formatMoney(p.price, p.currency, locale));
+  const isFree = (p) => !!p && !p.challenge_id && Number(p.price) === 0;
+  // Безкоштовний пакет: сервер активує одразу, без заявки на підтвердження
+  const claim = async () => {
+    setBusy(true);
+    setErr('');
+    const { error } = await supabase.rpc('claim_free_plan', { p_plan: chosen.id });
+    setBusy(false);
+    if (error) return setErr(error.message === 'already_active' ? t('pay.freeActive') : `${error.code || ''} ${error.message || ''}`.trim());
+    setChosen(null);
+    setSent(false);
+    setGot(true);
+    await refreshFeatures(user, isAdmin, true);
+    if (reload) reload();
+    window.dispatchEvent(new Event('pay-changed'));
+    load();
+  };
   const hasPending = requests.some((r) => r.status === 'pending');
 
   return (
@@ -135,6 +154,12 @@ export default function Plans() {
         <div className="card pay-sent" role="status">
           <Icon name="check" size={22} />
           <span>{t('pay.sent')}</span>
+        </div>
+      )}
+      {got && (
+        <div className="card pay-sent" role="status">
+          <Icon name="check" size={22} />
+          <span>{t('pay.freeDone')}</span>
         </div>
       )}
       {err && <p className="err" role="alert">{err}</p>}
@@ -151,7 +176,7 @@ export default function Plans() {
               <button type="button" className="card plan-card" onClick={() => { setChosen(p); setSent(false); }}>
                 <span className="plan-top">
                   <b className="plan-title">{L(p.title)}</b>
-                  <span className="plan-price">{formatMoney(p.price, p.currency, locale)}</span>
+                  <span className="plan-price">{priceText(p)}</span>
                 </span>
                 <span className="muted small">{t('pay.days', { n: p.days })} · {planContents(p)}</span>
                 {L(p.description) && <span className="body">{L(p.description)}</span>}
@@ -170,8 +195,14 @@ export default function Plans() {
           </button>
           <h2 className="h2">{L(chosen.title)}</h2>
           <p className="muted small">{chosen.challenge_id ? t('chal.title') : `${t('pay.days', { n: chosen.days })} · ${planContents(chosen)}`}</p>
-          <p className="pay-amount">{formatMoney(chosen.price, chosen.currency, locale)}</p>
+          <p className="pay-amount">{priceText(chosen)}</p>
 
+          {isFree(chosen) ? (
+            <button type="button" className="btn-primary" disabled={busy} onClick={claim}>
+              {busy ? t('pay.sending') : t('pay.getFree')}
+            </button>
+          ) : (
+            <>
           <h3 className="h3">{t('pay.step1')}</h3>
           {settings && settings.line_id ? (
             <div className="pay-id">
@@ -198,6 +229,8 @@ export default function Plans() {
             {busy ? t('pay.sending') : t('pay.paid')}
           </button>
           {hasPending && <p className="muted small">{t('pay.hasPending')}</p>}
+            </>
+          )}
         </section>
       )}
 
@@ -210,7 +243,7 @@ export default function Plans() {
                 <div className="list-main">
                   <span className="list-title">{L(r.plan.title)}</span>
                   <span className="muted small">
-                    {new Date(r.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })} · {formatMoney(r.plan.price, r.plan.currency, locale)}
+                    {new Date(r.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })} · {priceText(r.plan)}
                     {r.status === 'rejected' && r.reject_reason ? ` · ${r.reject_reason}` : ''}
                   </span>
                 </div>

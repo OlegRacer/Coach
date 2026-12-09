@@ -1381,5 +1381,8 @@
   "pay.selClear": "Скинути вибір",
   "pay.pickDone": "Готово · {n}",
   "pay.planPick": "Розділи і вправи в пакеті",
-  "pay.wholeSection": "Весь розділ"
+  "pay.wholeSection": "Весь розділ",
+  "pay.getFree": "Отримати безкоштовно",
+  "pay.freeDone": "Пакет активовано",
+  "pay.freeActive": "Цей пакет уже активний"
 }

@@ -121,7 +121,7 @@ function Requests() {
         <span className={'badge-status ' + r.status}>{t(`pay.status.${r.status}`)}</span>
       </div>
       <span className="muted small">
-        {L(r.plan.title)} · {r.plan.challenge_id ? t('chal.title') : t('pay.days', { n: r.plan.days })} · {formatMoney(r.plan.price, r.plan.currency, locale)} · {new Date(r.created_at).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+        {L(r.plan.title)} · {r.plan.challenge_id ? t('chal.title') : t('pay.days', { n: r.plan.days })} · {Number(r.plan.price) === 0 ? t('chal.free') : formatMoney(r.plan.price, r.plan.currency, locale)} · {new Date(r.created_at).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
       </span>
       {r.note && <p className="body pre">{r.note}</p>}
       {r.proof_path && (proof[r.id] ? <img className="pay-proof" src={proof[r.id]} alt="" /> : <button type="button" className="btn-ghost" onClick={() => showProof(r)}>{t('pay.showProof')}</button>)}
@@ -289,7 +289,7 @@ function Plans() {
           <button type="button" key={p.id} className="list-item plan-row" onClick={() => setEdit({ ...p, days: String(p.days), price: String(p.price) })}>
             <span className="list-main">
               <span className="list-title">{L(p.title) || '—'}{!p.active && <span className="badge-draft">{t('content.draft')}</span>}</span>
-              <span className="muted small">{t('pay.days', { n: p.days })} · {formatMoney(p.price, p.currency, locale)}</span>
+              <span className="muted small">{t('pay.days', { n: p.days })} · {Number(p.price) === 0 ? t('chal.free') : formatMoney(p.price, p.currency, locale)}</span>
             </span>
           </button>
         ))}
