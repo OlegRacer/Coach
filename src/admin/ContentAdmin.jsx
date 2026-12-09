@@ -61,15 +61,19 @@ function Translate() {
     setLevels(error ? [] : data || []);
   }, []);
   useEffect(() => { loadLevels(); }, [loadLevels]);
-  // пакети (назва, опис) і реквізити оплати (інструкція) теж перекладаємо
+  // пакети, реквізити оплати й челенджі (назва, опис, назви занять) теж перекладаємо
   const [payRows, setPayRows] = useState([]);
   const loadPay = useCallback(async () => {
-    const [a, b] = await Promise.all([
+    const [a, b, c, ci] = await Promise.all([
       supabase.from('access_plans').select('id, title, description').order('position'),
-      supabase.from('payment_settings').select('id, instructions').eq('id', 1).maybeSingle()
+      supabase.from('payment_settings').select('id, instructions').eq('id', 1).maybeSingle(),
+      supabase.from('challenges').select('id, title, description').order('position'),
+      supabase.from('challenge_items').select('id, title')
     ]);
     const out = (a.error ? [] : a.data || []).map((x) => ({ table: 'access_plans', pre: 'p', row: x, fields: ['title', 'description'] }));
     if (!b.error && b.data) out.push({ table: 'payment_settings', pre: 'ps', row: b.data, fields: ['instructions'] });
+    (c.error ? [] : c.data || []).forEach((x) => out.push({ table: 'challenges', pre: 'c', row: x, fields: ['title', 'description'] }));
+    (ci.error ? [] : ci.data || []).forEach((x) => out.push({ table: 'challenge_items', pre: 'ci', row: x, fields: ['title'] }));
     setPayRows(out);
   }, []);
   useEffect(() => { loadPay(); }, [loadPay]);
