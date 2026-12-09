@@ -153,6 +153,16 @@ export default function FoodSheet({ open, day, goals, onClose }) {
     setF({ name: d.name, kcal: String(d.kcal || ''), p: String(d.p || ''), f: String(d.f || ''), c: String(d.c || ''), fib: d.fib != null ? String(d.fib) : '', nv: d.nv || 0 });
     setDk(d.drink && DRINKS.some((x) => x.id === d.drink) ? { id: d.drink, ml: String(d.ml || 250), on: true } : null);
   };
+  // Тап по вже з'їденому: назва й БЖВ підставляються в поля, лишається натиснути «Додати» (ще одна порція без сканування)
+  const again = (e) => {
+    setFromDish(true);
+    setF({ name: e.name || '', kcal: String(e.kcal || ''), p: String(e.p || ''), f: String(e.f || ''), c: String(e.c || ''), fib: e.fib != null ? String(e.fib) : '', nv: e.nv || 0 });
+    setDk(null);
+    setBase(null);
+    setPct(100);
+    const body = sheetRef.current && sheetRef.current.querySelector('.sheet-body');
+    if (body && body.scrollTo) body.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const saved = f.name.trim() ? findDish(f.name) : null;
   const doSave = () => saveDish({ name: f.name, kcal, p: n0(f.p), f: n0(f.f), c: n0(f.c), ...(String(f.fib).trim() !== '' ? { fib: n0(f.fib) } : {}), ...(f.nv ? { nv: f.nv } : {}), ...(dmeta ? { drink: dmeta.id, ml: Math.round(n0(dk.ml)) } : {}) });
   const shown = dishes.filter((d) => !dq.trim() || d.name.toLowerCase().includes(dq.trim().toLowerCase()));
@@ -256,10 +266,11 @@ export default function FoodSheet({ open, day, goals, onClose }) {
           {list.length > 0 && (
             <>
               <h3 className="h3 drink-today">{t('food.today')}</h3>
+              <span className="muted small">{t('food.again')}</span>
               <div className="macro-food-list">
                 {list.map((e) => (
                   <div className="macro-food-row" key={e.id}>
-                    <span className="macro-food-name">
+                    <span className="macro-food-name" role="button" tabIndex={0} style={{ cursor: 'pointer' }} title={t('food.again')} onClick={() => again(e)} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') again(e); }}>
                       {e.name || t('food.meal')}{e.nv ? <span className={'fq-tag nv' + e.nv}>{t('fq.' + NV_KEY[e.nv])}</span> : null}
                       <small className="muted">{e.p} / {e.f} / {e.c} {t('cal.gram')} · {new Date(e.ts).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}</small>
                     </span>
