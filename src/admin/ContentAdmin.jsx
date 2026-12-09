@@ -61,6 +61,18 @@ function Translate() {
     setLevels(error ? [] : data || []);
   }, []);
   useEffect(() => { loadLevels(); }, [loadLevels]);
+  // пакети (назва, опис) і реквізити оплати (інструкція) теж перекладаємо
+  const [payRows, setPayRows] = useState([]);
+  const loadPay = useCallback(async () => {
+    const [a, b] = await Promise.all([
+      supabase.from('access_plans').select('id, title, description').order('position'),
+      supabase.from('payment_settings').select('id, instructions').eq('id', 1).maybeSingle()
+    ]);
+    const out = (a.error ? [] : a.data || []).map((x) => ({ table: 'access_plans', pre: 'p', row: x, fields: ['title', 'description'] }));
+    if (!b.error && b.data) out.push({ table: 'payment_settings', pre: 'ps', row: b.data, fields: ['instructions'] });
+    setPayRows(out);
+  }, []);
+  useEffect(() => { loadPay(); }, [loadPay]);
   const [lang, setLang] = useState('en');
   const [all, setAll] = useState(false);
   const [text, setText] = useState('');
@@ -69,7 +81,8 @@ function Translate() {
   const targets = LANGS.filter((l) => l.code !== 'uk');
   const rows = [
     ...rawSections.map((s) => ({ table: 'content_sections', pre: 's', row: s, fields: ['title', 'hint'] })),
-    ...exercises.map((e) => ({ table: 'content_exercises', pre: 'e', row: e, fields: ['title', 'description'] }))
+    ...exercises.map((e) => ({ table: 'content_exercises', pre: 'e', row: e, fields: ['title', 'description'] })),
+    ...payRows
   ];
 
   const exportKeys = () => {
@@ -197,6 +210,7 @@ function Translate() {
     if (!bad) setText('');
     reload();
     loadLevels();
+    loadPay();
     refreshCfg(user, true);
   };
 
