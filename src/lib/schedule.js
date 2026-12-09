@@ -103,6 +103,7 @@ const normPersonal = (r) => ({
   on_date: r.on_date,
   start_time: String(r.start_time).slice(0, 5),
   duration_min: r.duration_min,
+  met: r.met != null ? Number(r.met) : null,
   trainer_id: null
 });
 

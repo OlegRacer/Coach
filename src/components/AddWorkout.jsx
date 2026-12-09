@@ -185,7 +185,8 @@ export default function AddWorkout({ onClose, onSaved }) {
       onClose();
       return;
     }
-    const base = { student_id: user.id, ...row, wtype: isClass ? ((sd.classes.find((c) => c.id === pick) || {}).kind || '') : wtype };
+    const metV = (() => { const v = parseFloat(String(privMet).replace(',', '.')); return Number.isFinite(v) && v >= 1 && v <= 15 ? Math.round(v * 10) / 10 : null; })();
+    const base = { student_id: user.id, ...row, wtype: isClass ? ((sd.classes.find((c) => c.id === pick) || {}).kind || '') : wtype, ...(custom && metV ? { met: metV } : {}) };
     const rows = slotMode
       ? [{ ...base, weekday: effSlot.weekday, on_date: effSlot.on_date, start_time: effSlot.start_time, duration_min: effSlot.duration_min }]
       : (repeat === 'weekly' ? days : [null]).map((d) => ({
@@ -196,7 +197,7 @@ export default function AddWorkout({ onClose, onSaved }) {
           duration_min: kind === 'class' ? Math.max(5, parseInt(dur, 10) || 60) : 60
         }));
     let { error } = await supabase.from('student_plan_items').insert(rows);
-    if (error && /wtype|column|schema/i.test(error.message || '')) ({ error } = await supabase.from('student_plan_items').insert(rows.map(({ wtype: _w, ...r }) => r)));
+    if (error && /wtype|met|column|schema/i.test(error.message || '')) ({ error } = await supabase.from('student_plan_items').insert(rows.map(({ wtype: _w, met: _m, ...r }) => r)));
     setBusy(false);
     if (error) return setErr(t('ob.saveError') + ' [' + (error.code || '') + ' ' + (error.message || '') + ']');
     onSaved();
@@ -312,6 +313,8 @@ export default function AddWorkout({ onClose, onSaved }) {
                 <>
                   <input className="field" value={oStudio} maxLength={120} placeholder={t('sa.studioName')} onChange={(e) => setOStudio(e.target.value)} />
                   <input className="field" value={oClass} maxLength={120} placeholder={t('sa.className')} onChange={(e) => setOClass(e.target.value)} />
+                  <input className="field" inputMode="decimal" value={privMet} placeholder={t('sa.met') + ' (' + t('sa.metOpt') + ')'} onChange={(e) => setPrivMet(e.target.value.replace(/[^\d.,]/g, '').slice(0, 4))} />
+                  <p className="muted small">{t('wk.metHelp')}</p>
                 </>
               )}
               {studio && !other && (
@@ -324,6 +327,12 @@ export default function AddWorkout({ onClose, onSaved }) {
               {newCls && (
                 <>
                   <input className="field" value={oClass} maxLength={120} placeholder={t('sa.className')} onChange={(e) => setOClass(e.target.value)} />
+                  {!isAdmin && (
+                    <>
+                      <input className="field" inputMode="decimal" value={privMet} placeholder={t('sa.met') + ' (' + t('sa.metOpt') + ')'} onChange={(e) => setPrivMet(e.target.value.replace(/[^\d.,]/g, '').slice(0, 4))} />
+                      <p className="muted small">{t('wk.metHelp')}</p>
+                    </>
+                  )}
                   {isAdmin && (
                     <>
                       <label className="access-row">

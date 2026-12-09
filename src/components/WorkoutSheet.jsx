@@ -10,12 +10,15 @@ import useSheetDrag from '../lib/useSheetDrag.js';
 import { dayStr } from '../lib/diary.js';
 import { readLife } from '../lib/calories.js';
 import { useSchedule, slotsOn } from '../lib/schedule.js';
-import { addEntry, credited, lastSetOf, recentNames, setSteps, todaySteps, useTraining } from '../lib/workouts.js';
+import { addEntry, credited, getEntries, updateEntry, removeEntry, lastSetOf, recentNames, setSteps, todaySteps, useTraining } from '../lib/workouts.js';
 
 // Мій рівень у груповому занятті (запам'ятовується для кожного класу): веду (0 ккал: уже в денній нормі), легко, як у класі, важко
 const LV = { teach: 0, light: 2.5, hard: 6 };
 const LV_KEY = 'grp:lvl';
 const readLv = () => { try { return JSON.parse(localStorage.getItem(LV_KEY)) || {}; } catch { return {}; } };
+// Власні заняття учня (інша студія): запам'ятовуємо, щоб повторне додавалось одним тапом
+const OWN_KEY = 'grp:own';
+const readOwn = () => { try { return JSON.parse(localStorage.getItem(OWN_KEY)) || []; } catch { return []; } };
 const PRESETS = ['bike', 'walk', 'run', 'swim', 'badminton', 'dance'];
 const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
 
@@ -60,9 +63,10 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
   // Групові заняття з розкладу: свої (учень) або всі (тренер/адмін), сьогодні й учора
   const sch = useSchedule();
   const [, bump] = useState(0);
+  const [ownCls, setOwnCls] = useState(readOwn);
   const groups = useMemo(() => {
     if (!open) return [];
-    const base = (isAdmin ? sch.slots : sch.slots.filter((x) => sch.mine.some((m) => m.id === x.id))).filter((x) => !x.personal);
+    const base = (isAdmin ? sch.slots : sch.slots.filter((x) => sch.mine.some((m) => m.id === x.id))).filter((x) => !x.personal || x.kind === 'class');
     const out = [];
     [0, -1].forEach((n) => {
       const d = new Date();
@@ -74,13 +78,47 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
         out.push({ ck: sl.class_id || sl.title || sl.id, key: `${sl.id}:${dd}`, day: dd, today: n === 0, time: sl.start_time, name: (cls && cls.name) || sl.title || (st && st.name) || t('wk.tabG'), min: Number(sl.duration_min) || 60, met: Number(sl.met) || (cls && Number(cls.met)) || (cls && cls.intensity === 'h' ? 6 : cls && cls.intensity === 'm' ? 3 : 4) });
       });
     });
+    // власні заняття (інша студія): завжди на сьогодні
+    ownCls.forEach((o) => {
+      const dd = dayStr();
+      out.push({ ck: 'own:' + o.id, key: `own:${o.id}:${dd}`, day: dd, today: true, time: '', name: o.name, min: o.min, met: o.met, own: o.id });
+    });
     return out;
-  }, [open, sch.slots, sch.mine, sch.classes, sch.studios, isAdmin, t]);
+  }, [open, sch.slots, sch.mine, sch.classes, sch.studios, isAdmin, t, ownCls]);
   const [lv, setLv] = useState(readLv);
-  const pickLv = (ck, v) => {
-    const n = { ...lv, [ck]: v };
+  // Рівень можна змінити й після запису: калорії цього запису перераховуються
+  const pickLv = (g, v) => {
+    const n = { ...lv, [g.ck]: v };
     setLv(n);
     try { localStorage.setItem(LV_KEY, JSON.stringify(n)); } catch { /* ignore */ }
+    const e = getEntries(g.day).find((x) => x.key === g.key);
+    if (e) { updateEntry(g.day, e.id, { met: v in LV ? LV[v] : g.met }); bump((x) => x + 1); }
+  };
+  const [ownOpen, setOwnOpen] = useState(false);
+  const [oName, setOName] = useState('');
+  const [oMin, setOMin] = useState('60');
+  const [oMet, setOMet] = useState('');
+  const saveOwn = () => {
+    const name = oName.trim();
+    const min = Math.max(5, Math.round(num(oMin)) || 60);
+    const mv = num(oMet);
+    const met = mv >= 1 && mv <= 15 ? Math.round(mv * 10) / 10 : 4;
+    if (!name) return;
+    const id = Math.random().toString(36).slice(2, 8);
+    const list = [...ownCls.filter((x) => x.name.toLowerCase() !== name.toLowerCase()), { id, name, min, met }].slice(-8);
+    try { localStorage.setItem(OWN_KEY, JSON.stringify(list)); } catch { /* ignore */ }
+    setOwnCls(list);
+    const dd = dayStr();
+    addEntry(dd, { kind: 'a', name, min, met, key: `own:${id}:${dd}`, src: 'group' });
+    setOName(''); setOMet(''); setOwnOpen(false);
+    bump((x) => x + 1);
+  };
+  const delOwn = (g) => {
+    const e = getEntries(g.day).find((x) => x.key === g.key);
+    if (e) removeEntry(g.day, e.id);
+    const list = ownCls.filter((x) => x.id !== g.own);
+    try { localStorage.setItem(OWN_KEY, JSON.stringify(list)); } catch { /* ignore */ }
+    setOwnCls(list);
   };
   const metOf = (g) => (lv[g.ck] in LV ? LV[lv[g.ck]] : g.met);
   const addGroup = (g) => {
@@ -235,18 +273,32 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
                 const done = credited(g.day, g.key);
                 return (
                   <div key={g.key} className={'wk-pick' + (done ? ' on' : '')} style={{ display: 'grid', gap: 8 }}>
-                    <span><b>{g.name}</b><small className="muted"> · {g.today ? t('wk.today') : t('wk.yesterday')} {g.time}</small></span>
-                    {!done && (
-                      <div className="chips" role="group" aria-label={t('wk.myLevel')}>
-                        {[['teach', 'wk.lvTeach'], ['light', 'wk.lvLight'], ['def', 'wk.lvDef'], ['hard', 'wk.lvHard']].map(([k, lb]) => (
-                          <button key={k} type="button" className={'chip' + ((lv[g.ck] || 'def') === k ? ' active' : '')} aria-pressed={(lv[g.ck] || 'def') === k} onClick={() => pickLv(g.ck, k)}>{t(lb)}</button>
-                        ))}
-                      </div>
-                    )}
-                    <button type="button" className="btn-ghost btn-small" disabled={done} onClick={() => addGroup(g)}>{done ? '✓ ' + t('wk.added') : '+ ' + t('wk.addGroup')}</button>
+                    <span><b>{g.name}</b><small className="muted"> · {g.own ? `${g.min} ${t('wk.min')} · MET ${g.met}` : `${g.today ? t('wk.today') : t('wk.yesterday')} ${g.time}`}</small></span>
+                    <div className="chips" role="group" aria-label={t('wk.myLevel')}>
+                      {[['teach', 'wk.lvTeach'], ['light', 'wk.lvLight'], ['def', 'wk.lvDef'], ['hard', 'wk.lvHard']].map(([k, lb]) => (
+                        <button key={k} type="button" className={'chip' + ((lv[g.ck] || 'def') === k ? ' active' : '')} aria-pressed={(lv[g.ck] || 'def') === k} onClick={() => pickLv(g, k)}>{t(lb)}</button>
+                      ))}
+                    </div>
+                    <div className="row">
+                      <button type="button" className="btn-ghost btn-small" disabled={done} onClick={() => addGroup(g)}>{done ? '✓ ' + t('wk.added') : '+ ' + t('wk.addGroup')}</button>
+                      {g.own && <button type="button" className="btn-ghost btn-small" onClick={() => delOwn(g)}>{t('sa.delete')}</button>}
+                    </div>
                   </div>
                 );
               })}
+              {ownOpen ? (
+                <div className="wk-add stack">
+                  <input className="fd-name" placeholder={t('sa.className')} maxLength={120} value={oName} onChange={(e) => setOName(e.target.value)} />
+                  <div className="row">
+                    <label className="drink-amt"><input type="number" inputMode="numeric" min="5" max="600" value={oMin} onChange={(e) => setOMin(e.target.value)} onFocus={(e) => e.target.select()} /><span>{t('wk.min')}</span></label>
+                    <label className="drink-amt"><input inputMode="decimal" value={oMet} placeholder="4" onChange={(e) => setOMet(e.target.value.replace(/[^\d.,]/g, '').slice(0, 4))} /><span>MET</span></label>
+                  </div>
+                  <p className="muted small">{t('wk.metHelp')}</p>
+                  <button type="button" className="btn-primary" disabled={!oName.trim()} onClick={saveOwn}>{t('wk.ownAdd')}</button>
+                </div>
+              ) : (
+                <button type="button" className="btn-ghost" onClick={() => setOwnOpen(true)}>+ {t('wk.ownClass')}</button>
+              )}
             </>
           )}
           {tab !== 'g' && <button type="button" className="btn-primary fd-add" disabled={tab === 's' ? !okS : !okA} onClick={save}>{t('wk.save')}</button>}
