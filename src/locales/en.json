@@ -1391,5 +1391,9 @@
   "pay.freeActive": "This plan is already active",
   "wk.ownClass": "My own class",
   "wk.ownAdd": "Log class",
-  "wk.metHelp": "MET: how demanding the class is for the body. 1 = rest, 3 = light (stretching, yoga), 5 = moderate (dance, aerobics), 8+ = very intense. Calories = MET × weight × hours. Not sure? Leave it empty, it will be 4. You can change the level (Light or Hard) after logging too."
+  "wk.metHelp": "MET: how demanding the class is for the body. 1 = rest, 3 = light (stretching, yoga), 5 = moderate (dance, aerobics), 8+ = very intense. Calories = MET × weight × hours. Not sure? Leave it empty, it will be 4. You can change the level (Light or Hard) after logging too.",
+  "rate.title": "How was the class \"{name}\"?",
+  "rate.hint": "Rate your fatigue from 1 to 10. Didn't go? Choose 0: no calories will be added.",
+  "rate.zero": "Didn't go",
+  "rate.save": "Save"
 }

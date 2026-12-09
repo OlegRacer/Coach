@@ -28,6 +28,7 @@ const TXT = {
   chal: { uk: 'Челендж: час тренування', en: 'Challenge: workout time', 'zh-TW': '挑戰：該訓練了' },
   sore: { uk: 'Як м\'язи після тренування?', en: 'How are your muscles?', 'zh-TW': '肌肉痠痛程度如何？' },
   soreBody: { uk: 'Оціни крепатуру і втому від 1 до 10', en: 'Rate your soreness and fatigue from 1 to 10', 'zh-TW': '請以 1 到 10 評分痠痛與疲勞程度' },
+  rate: { uk: 'Як пройшов клас?', en: 'How was your class?', 'zh-TW': '課程如何？' },
   test: { uk: 'Сповіщення працюють', en: 'Notifications work', 'zh-TW': '通知正常' }
 };
 
@@ -70,7 +71,7 @@ async function send(userIds: string[], build: (lang: Lang) => { title: string; b
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
-  let body: { type?: string; id?: string; student_id?: string; item_id?: string; mode?: string; ids?: string[]; title?: string; text?: string; dry?: boolean; kind?: string } = {};
+  let body: { type?: string; id?: string; student_id?: string; item_id?: string; mode?: string; ids?: string[]; title?: string; text?: string; dry?: boolean; kind?: string; slot_id?: string; day?: string } = {};
   try {
     body = await req.json();
   } catch {
@@ -139,6 +140,22 @@ Deno.serve(async (req) => {
       body: [pick(it.challenge && it.challenge.title, l), pick(it.title, l)].filter(Boolean).join(' · '),
       url: './#/schedule',
       tag: 'chal-' + body.item_id
+    }));
+    return json({ sent });
+  }
+
+  // Оцінка втоми після класу з розкладу. Викликає class_rate_tick(): спершу пише рядок у class_rate_requests.
+  if (body.type === 'class_rate') {
+    if (!body.student_id || !body.slot_id || !body.day) return json({ error: 'no_id' }, 400);
+    const { data: r } = await db.from('class_rate_requests').select('*').eq('user_id', body.student_id).eq('slot_id', body.slot_id).eq('day', body.day).maybeSingle();
+    if (!r || r.sent_at || Date.now() - new Date(r.created_at).getTime() > 10 * 60 * 1000) return json({ skipped: true });
+    await db.from('class_rate_requests').update({ sent_at: new Date().toISOString() }).eq('user_id', r.user_id).eq('slot_id', r.slot_id).eq('day', r.day);
+    const nm = r.name;
+    const sent = await send([body.student_id], (l) => ({
+      title: TXT.rate[l],
+      body: l === 'en' ? `"${nm}": rate your fatigue from 1 to 10. Didn't go? Put 0.` : l === 'zh-TW' ? `「${nm}」：請以 1 到 10 評分疲勞程度，沒去請選 0` : `«${nm}»: оціни втому від 1 до 10. Не ходив(ла) — постав 0`,
+      url: './',
+      tag: 'rate-' + r.slot_id + r.day
     }));
     return json({ sent });
   }

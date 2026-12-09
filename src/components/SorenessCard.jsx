@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { pendingSore, pullSore, skipSore, useSore } from '../lib/soreness.js';
+import ClassRateCard from './ClassRateCard.jsx';
 
 // Картка на головній: через 2 дні після силового питаємо про крепатуру. Зникає після оцінки або «Пізніше».
 export default function SorenessCard() {
@@ -17,8 +18,10 @@ export default function SorenessCard() {
     return () => document.removeEventListener('visibilitychange', on);
   }, [user]);
   const p = pendingSore();
-  if (!p) return null;
+  if (!p) return <ClassRateCard />;
   return (
+    <>
+    <ClassRateCard />
     <div className="card sore-card">
       <i className="sore-ic" aria-hidden="true" />
       <Link to={p.ask ? '/soreness?ask=1' : '/soreness'} className="sore-main">
@@ -28,5 +31,6 @@ export default function SorenessCard() {
       <Link to="/soreness" className="btn-ghost btn-small">{t('sore.rate')}</Link>
       <button type="button" className="sore-x" aria-label={t('sore.later')} onClick={() => skipSore(p.wd)}>×</button>
     </div>
+    </>
   );
 }
