@@ -10,6 +10,7 @@ const EV = 'feat-change';
 const TTL = 600e3;
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 export const hasFeature = (id) => {
+  if (id === 'dyn') return true; // динамічна норма доступна всім учням
   const c = read();
   if (!c) return false;
   if (c.all || c.admin) return true;

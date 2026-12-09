@@ -11,7 +11,7 @@ import { useContent, useL, mediaUrl } from '../lib/content.jsx';
 import { formatMoney } from '../lib/money.js';
 import ChallengesBlock from '../components/ChallengesBlock.jsx';
 import { useChallenges } from '../lib/challenges.js';
-import { refreshFeatures } from '../lib/features.js';
+import { fullSync } from '../lib/fullSync.js';
 
 // Доступ і оплата: учень обирає пакет, платить переказом (LINE Pay) і натискає «Я оплатив».
 // Тренер підтверджує заявку в адмінці, і доступ відкривається автоматично.
@@ -20,7 +20,7 @@ export default function Plans() {
   const L = useL();
   const online = useOnline();
   const { ready, user, isAdmin } = useAuth();
-  const { section, exercise, reload } = useContent();
+  const { section, exercise } = useContent();
   const chal = useChallenges();
   const [plans, setPlans] = useState(null);
   const [settings, setSettings] = useState(null);
@@ -43,7 +43,16 @@ export default function Plans() {
     ]);
     setPlans(p.error ? [] : p.data || []);
     setSettings(s.error ? null : s.data);
-    setRequests(r.error ? [] : r.data || []);
+    const list = r.error ? [] : r.data || [];
+    setRequests(list);
+    // оплату підтвердили, поки учня не було тут: повне оновлення (перший запуск лише запам'ятовує вже підтверджені)
+    try {
+      const key = 'pay:seen:' + user.id;
+      const ok = list.filter((x) => x.status === 'approved').map((x) => x.id);
+      const prev = JSON.parse(localStorage.getItem(key) || 'null');
+      localStorage.setItem(key, JSON.stringify(ok));
+      if (prev && ok.some((id) => !prev.includes(id))) fullSync();
+    } catch { /* ignore */ }
   }, [user]);
 
   useEffect(() => {
@@ -140,10 +149,7 @@ export default function Plans() {
     setChosen(null);
     setSent(false);
     setGot(true);
-    await refreshFeatures(user, isAdmin, true);
-    if (reload) reload();
-    window.dispatchEvent(new Event('pay-changed'));
-    load();
+    fullSync();
   };
   const hasPending = requests.some((r) => r.status === 'pending');
 

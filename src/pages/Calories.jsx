@@ -162,18 +162,20 @@ export default function Calories() {
       if (m && m.cal_dyn != null) { try { localStorage.setItem('cal-dyn', m.cal_dyn ? '1' : '0'); } catch { /* ignore */ } setDynS(!!m.cal_dyn); }
       if (m && m.cal_lbm != null) { try { localStorage.setItem('cal-lbm', m.cal_lbm ? '1' : '0'); } catch { /* ignore */ } setLbmOn(!!m.cal_lbm); }
       if (m && m.cal_adj != null) { try { localStorage.setItem('cal-adj', String(Number(m.cal_adj) || 0)); } catch { /* ignore */ } }
-      // пакет з динамічною нормою щойно відкрився, а вибору ще не було — вмикаємо одразу
-      let never = false;
-      try { never = localStorage.getItem('cal-dyn') === null; } catch { /* ignore */ }
-      if (dynOk && never && !(m && m.cal_dyn != null)) { writeDyn(true); setDynS(true); }
     });
-  }, [user, dynOk]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user]);
   // рівень, збережений в анкеті, має пріоритет; якщо його там ще немає — дописуємо відомий
   useEffect(() => {
     if (!user || !details) return;
     if (details.cal_level) { setLevel(details.cal_level); try { localStorage.setItem('cal-level', details.cal_level); } catch { /* ignore */ } window.dispatchEvent(new Event('cal-goal')); }
     else if (level) supabase.from('student_details').upsert({ student_id: user.id, cal_level: level }).then(() => {}, () => {});
   }, [details && details.cal_level]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Налаштування калорій одразу пишемо на сервер (акаунт) і оновлюємо анкету, щоб на всіх пристроях і в тренера було те саме
+  const pushCal = (data) => {
+    if (!user) return;
+    supabase.auth.updateUser({ data }).then(() => { if (refreshDetails) refreshDetails(); }, () => {});
+    window.dispatchEvent(new Event('cal-goal'));
+  };
   const pickLevel = (id) => {
     setLevel(id);
     try {
@@ -204,7 +206,7 @@ export default function Calories() {
     setGoal(id);
     try { localStorage.setItem('cal-goal', id); } catch { /* ignore */ }
     window.dispatchEvent(new Event('cal-goal'));
-    supabase.auth.updateUser({ data: { cal_goal: id } }).catch(() => {});
+    pushCal({ cal_goal: id });
   };
 
   const save = async () => {
@@ -224,6 +226,7 @@ export default function Calories() {
       return;
     }
     await refreshDetails();
+    window.dispatchEvent(new Event('cal-goal'));
     setEditing(false);
   };
 
@@ -241,12 +244,12 @@ export default function Calories() {
   const wmax = week.length ? Math.max(...wvals, 1) : 1;
   const wmin = week.length ? Math.min(...wvals) * 0.9 : 0;
   const hasLean = !!(lastMeasure() && body.gender && body.height && leanMass(body.gender, body.height, body.weight));
-  const toggleLbm = () => { const v = !lbmOn; setLbmOn(v); writeLbm(v); };
-  const toggleDyn = () => { const v = !dyn; setDynS(v); writeDyn(v); };
+  const toggleLbm = () => { const v = !lbmOn; setLbmOn(v); writeLbm(v); pushCal({ cal_lbm: v }); };
+  const toggleDyn = () => { const v = !dyn; setDynS(v); writeDyn(v); pushCal({ cal_dyn: v }); };
   const cal2 = ok ? calibrate() : null;
   const adjNow = calc ? calc.adj : 0;
   const diff = cal2 && cal2.ready && calc ? cal2.actual - (calc.total - adjNow) : 0;
-  const applyAdj = (n) => writeCalAdj(Math.max(-400, Math.min(400, Math.round(n / 10) * 10)));
+  const applyAdj = (n) => { const v = Math.max(-400, Math.min(400, Math.round(n / 10) * 10)); writeCalAdj(v); pushCal({ cal_adj: v }); };
   const target = tdee ? goalValue(tdee, base, goal) : 0;
   const mac = target && body.weight ? macros(target, body.weight, goal, body.lbm) : [];
   const gIdx = CAL_GOALS.findIndex((g) => g.id === goal);
