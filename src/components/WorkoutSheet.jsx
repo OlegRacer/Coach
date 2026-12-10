@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useLocation, useNavigate } from 'react-router-dom';
 import Icon from './Icon.jsx';
+import PlanPicker from '../admin/PlanPicker.jsx';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useContent, useL } from '../lib/content.jsx';
@@ -29,8 +29,6 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
   const { user, isAdmin } = useAuth();
   const { rpeOn } = useTraining(user);
   const { exercises, exerciseOpen, sections, sectionOpen, openCount } = useContent();
-  const nav = useNavigate();
-  const loc = useLocation();
   const [chooser, setChooser] = useState(false);
   useScrollLock(open);
   const [sheetRef, drag] = useSheetDrag(open, onClose);
@@ -138,12 +136,6 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
     setExs((l) => [...l.map((x) => ({ ...x, open: false })), { key: Math.random().toString(36).slice(2), id: id || undefined, name: name.trim(), open: true, sets: [{ r: last ? String(last.r) : '10', kg: last && last.kg ? String(last.kg) : '', w: false }] }]);
     setAdding(false); setQ(''); setOwn('');
   };
-  const openSection = (id) => {
-    try { sessionStorage.setItem('wk:pick', JSON.stringify({ exs, rpe, ret: loc.pathname + loc.search })); } catch { /* ignore */ }
-    onClose();
-    nav(`/section/${id}?pick=1`);
-  };
-  const pickSecs = (sections || []).filter((x) => x.kind === 'exercises' && (sectionOpen(x.id) || openCount(x.id) > 0));
   const patchEx = (key, fn) => setExs((l) => l.map((x) => (x.key === key ? fn(x) : x)));
   const patchSet = (key, i, p) => patchEx(key, (x) => ({ ...x, sets: x.sets.map((s, j) => (j === i ? { ...s, ...p } : s)) }));
   const addSet = (key) => patchEx(key, (x) => ({ ...x, sets: [...x.sets, { ...(x.sets[x.sets.length - 1] || { r: '10', kg: '' }), w: false }] }));
@@ -220,9 +212,7 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
                   ) : (
                     <>
                       <span className="muted small">{t('wk.pickSection')}</span>
-                      {pickSecs.map((s) => (
-                        <button type="button" key={s.id} className="wk-pick" onClick={() => openSection(s.id)}>{L(s.title)}</button>
-                      ))}
+                      <PlanPicker hideEmpty onPick={(e) => { addEx(L(e.title) || e.id, e.id); setChooser(false); }} canSection={(x) => isAdmin || sectionOpen(x.id) || openCount(x.id) > 0} canExercise={(e) => exerciseOpen(e)} />
                     </>
                   )}
                   <div className="row">

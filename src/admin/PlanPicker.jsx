@@ -7,14 +7,17 @@ import { Thumb } from '../pages/Section.jsx';
 
 // Вибір розділів і вправ для пакета: ті самі плитки, що в додатку, але з галочкою замість олівця.
 // Галочка на розділі відкриває весь розділ; усередині можна відмітити окремі вправи.
-export default function PlanPicker({ sections, exercises = [], onChange, onlySections = false, cascade = true, statusOf }) {
+// onPick(e): режим «обери вправу» (без галочок): тап по вправі одразу віддає її. canSection/canExercise: що показувати (для учня лише відкрите).
+export default function PlanPicker({ sections = [], exercises = [], onChange, onlySections = false, cascade = true, statusOf, onPick, canSection, canExercise, hideEmpty = false }) {
   const { t } = useI18n();
   const L = useL();
   const { rawSections, exercises: allEx } = useContent();
   const [cur, setCur] = useState(null);
   const byPos = (a, b) => (a.position || 0) - (b.position || 0);
-  const kids = (id) => rawSections.filter((x) => (x.parent_id || null) === id).sort(byPos);
-  const own = (id) => allEx.filter((e) => e.section_id === id).sort(byPos);
+  const ownAll = (id) => allEx.filter((e) => e.section_id === id && (!canExercise || canExercise(e))).sort(byPos);
+  const leavesAll = (id) => [...ownAll(id), ...rawSections.filter((x) => (x.parent_id || null) === id).flatMap((k) => leavesAll(k.id))];
+  const kids = (id) => rawSections.filter((x) => (x.parent_id || null) === id && (!canSection || canSection(x)) && (!hideEmpty || leavesAll(x.id).length > 0)).sort(byPos);
+  const own = (id) => ownAll(id);
   const leaves = (id) => [...own(id), ...kids(id).flatMap((k) => leaves(k.id))];
   const chosenIn = (id) => (onlySections ? 0 : leaves(id).filter((e) => exercises.includes(e.id)).length);
   const byId = Object.fromEntries(rawSections.map((x) => [x.id, x]));
@@ -36,7 +39,7 @@ export default function PlanPicker({ sections, exercises = [], onChange, onlySec
           <b>{L(sec.title)}</b>
         </div>
       )}
-      {!onlySections && cur && lv.length > 0 && !covered(cur) && (
+      {!onlySections && !onPick && cur && lv.length > 0 && !covered(cur) && (
         <div className="list-item" role="button" tabIndex={0} onClick={setAll}>
           <span className="list-main"><span className="muted small">{t('pay.selAll')}</span></span>
           {tick(allOn)}
@@ -54,7 +57,7 @@ export default function PlanPicker({ sections, exercises = [], onChange, onlySec
                 <span className="list-title">{L(s.title)}</span>
                 {statusOf ? <span className="muted small">{statusOf(s.id)}</span> : on ? <span className="muted small">{t('pay.wholeSection')}</span> : n > 0 && <span className="muted small">{t('pay.selected', { n })}</span>}
               </span>
-              <span className="plan-tick-hit" onClick={(e) => { e.stopPropagation(); onChange({ sections: flip(sections, s.id), exercises }); }}>{tick(sections.includes(s.id), !sections.includes(s.id) && on)}</span>
+              {!onPick && <span className="plan-tick-hit" onClick={(e) => { e.stopPropagation(); onChange({ sections: flip(sections, s.id), exercises }); }}>{tick(sections.includes(s.id), !sections.includes(s.id) && on)}</span>}
               {drill ? <span className="muted"><Icon name="chevron" size={20} /></span> : null}
             </div>
           );
@@ -62,10 +65,10 @@ export default function PlanPicker({ sections, exercises = [], onChange, onlySec
         {!onlySections && own(cur).map((e) => {
           const cov = cur ? covered(cur) : false;
           return (
-            <div key={e.id} className="list-item" role="button" tabIndex={0} onClick={() => { if (!cov) onChange({ sections, exercises: flip(exercises, e.id) }); }}>
+            <div key={e.id} className="list-item" role="button" tabIndex={0} onClick={() => { if (onPick) onPick(e); else if (!cov) onChange({ sections, exercises: flip(exercises, e.id) }); }}>
               <span className="ex-thumb">{e.preview && <Thumb src={mediaUrl(e.preview)} preview={e.preview} crop={e.preview_crop} />}</span>
               <span className="list-main"><span className="list-title">{L(e.title) || e.id}</span></span>
-              {tick(cov || exercises.includes(e.id), cov)}
+              {onPick ? <span className="muted"><Icon name="plus" size={22} /></span> : tick(cov || exercises.includes(e.id), cov)}
             </div>
           );
         })}
