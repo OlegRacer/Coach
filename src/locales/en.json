@@ -1396,5 +1396,6 @@
   "rate.hint": "Rate your fatigue from 1 to 10. Didn't go? Choose 0: no calories will be added.",
   "rate.zero": "Didn't go",
   "rate.save": "Save",
-  "food.again": "Tap a meal to fill the fields and add another portion without scanning"
+  "food.again": "Tap a meal to fill the fields and add another portion without scanning",
+  "sa.cancelBadge": "Cancelled"
 }

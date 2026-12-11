@@ -964,3 +964,9 @@ html[data-theme="light"] .sa-page .card.open::after, html[data-theme="light"] .s
 .plan-pick .plan-tick{flex:none;width:28px;height:28px;margin:0}
 .plan-pick .plan-tick.dim{opacity:.45}
 .plan-tick-hit{display:inline-flex;padding:6px;margin:-6px;flex:none}
+
+/* скасоване заняття: червона позначка «Відміна» */
+.session.is-cancelled { background: rgba(220, 60, 60, .16); }
+.session.is-cancelled .session-time b, .session.is-cancelled .session-status { color: #ff6b6b; font-weight: 700; }
+html[data-theme="light"] .session.is-cancelled { background: rgba(220, 60, 60, .12); }
+html[data-theme="light"] .session.is-cancelled .session-time b, html[data-theme="light"] .session.is-cancelled .session-status { color: #c62828; }

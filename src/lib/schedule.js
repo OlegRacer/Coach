@@ -36,7 +36,7 @@ const withSub = (s, key) => {
 };
 
 // s.forTrainer: показати лише заняття, які в цей день веде саме цей тренер (з урахуванням замін)
-export function slotsOn(slots, date) {
+export function slotsOn(slots, date, opts = {}) {
   const wd = weekdayOf(date);
   const key = iso(date);
   const out = [];
@@ -46,6 +46,7 @@ export function slotsOn(slots, date) {
     const paused = s.pause_from && s.pause_to && key >= s.pause_from && key <= s.pause_to;
     const add = (o) => { const e = withSub(o, key); if (!s.forTrainer || e.trainer_id === s.forTrainer) out.push(e); };
     if (base && !paused && !ex[key]) add(s);
+    else if (opts.cancelled && base && !paused && ex[key] && ex[key].kind === 'cancel') add({ ...s, id: `${s.id}@x${key}`, cancelled: true });
     Object.keys(ex).forEach((orig) => {
       const e = ex[orig];
       if (e.kind === 'move' && e.new_date === key) {

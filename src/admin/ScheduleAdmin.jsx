@@ -478,12 +478,15 @@ export default function ScheduleAdmin() {
               const todayIso = iso(new Date());
               const moved = !!nx && (nx.slot.moved || Object.values(withEx.ex).some((e) => e.kind === 'move' && e.new_date >= todayIso));
               const ended = !nx;
+              // найближча скасована дата (сьогодні чи далі), якщо вона раніше за наступне заняття: червона позначка «Відміна»
+              const cxDate = Object.keys(withEx.ex).filter((d) => withEx.ex[d].kind === 'cancel' && d >= todayIso).sort()[0] || '';
+              const cancelled = !!cxDate && (!nx || cxDate < iso(nx.date));
               const paused = !ended && !!s.pause_from && !!s.pause_to && s.pause_to >= todayIso;
               const nxDate = nx ? iso(nx.date) : '';
               const nxText = nx ? `${t(`day.short.${weekdayOf(nx.date)}`)} ${fmt(nxDate)} ${nx.slot.start_time}` : '';
               return (
               <div key={s.id} id={'slot-' + s.id}>
-                <div className={'session' + (moved && !paused ? ' is-moved' : '') + (paused ? ' is-paused' : '') + (ended ? ' is-ended' : '') + (s.weekday == null && !ended && !paused && !moved ? ' is-once' : '')}>
+                <div className={'session' + (cancelled && !paused ? ' is-cancelled' : '') + (moved && !paused && !cancelled ? ' is-moved' : '') + (paused ? ' is-paused' : '') + (ended ? ' is-ended' : '') + (s.weekday == null && !ended && !paused && !moved ? ' is-once' : '')}>
                   <div className="session-time">
                     <b>{nx ? nx.slot.start_time : s.start_time}</b>
                     <span>{nx ? `${t(`day.short.${weekdayOf(nx.date)}`)} ${fmt(nxDate)}` : when(s)}</span>
@@ -491,7 +494,7 @@ export default function ScheduleAdmin() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="session-title">{s.title}</div>
                     <div className="muted small">{[t('common.minutes', { n: s.duration_min }), (studios.find((g) => g.id === s.studio_id) || {}).name, (classes.find((c) => c.id === s.class_id) || {}).name, s.private ? '🔒 ' + t('sa.privateTag') + (links.filter((l) => l.slot_id === s.id).map((l) => (people.find((x) => x.id === l.student_id) || {}).full_name || (people.find((x) => x.id === l.student_id) || {}).email).filter(Boolean).map((n) => ': ' + n).join('')) : null, s.pause_from && s.pause_to ? t('sa.pausedRange', { a: fmt(s.pause_from), b: fmt(s.pause_to) }) : null].filter(Boolean).join(' · ')}</div>
-                    <div className="small session-status">{ended ? t('sa.ended') : `${paused ? t('sa.paused') + ' · ' : moved ? t('sa.moved') + ' · ' : s.weekday == null ? t('sa.once') + ' · ' : ''}${t('sa.next', { d: nxText })}`}</div>
+                    <div className="small session-status">{cancelled && !paused ? `${t('sa.cancelBadge')} · ${t(`day.short.${weekdayOf(parse(cxDate))}`)} ${fmt(cxDate)}${nx ? ' · ' + t('sa.next', { d: nxText }) : ''}` : ended ? t('sa.ended') : `${paused ? t('sa.paused') + ' · ' : moved ? t('sa.moved') + ' · ' : s.weekday == null ? t('sa.once') + ' · ' : ''}${t('sa.next', { d: nxText })}`}</div>
                   </div>
                   <button type="button" className="icon-btn" aria-label={t('sa.edit')} aria-expanded={editId === s.id} onClick={() => setEditId(editId === s.id ? null : s.id)}>
                     <Icon name="edit" size={22} />
