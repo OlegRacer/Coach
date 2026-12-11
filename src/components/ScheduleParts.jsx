@@ -75,7 +75,7 @@ export function SessionList({ items, trainers, studios = [], classes = [], showS
   return (
     <div className="stack" style={{ gap: 10 }}>
       {items.map((s) => (
-        <div key={s.id} className={'session' + (s.moved ? ' is-moved' : '') + (s.challenge ? ' is-chal' : '') + (s.challenge && s.done ? ' is-done' : '') + (s.to || hasInfo(s) ? ' is-link' : '')}
+        <div key={s.id} className={'session' + (s.cancelled ? ' is-cancelled' : '') + (s.moved ? ' is-moved' : '') + (s.challenge ? ' is-chal' : '') + (s.challenge && s.done ? ' is-done' : '') + (s.to || hasInfo(s) ? ' is-link' : '')}
           onClick={s.to || hasInfo(s) ? (e) => { if (!e.target.closest('a, button')) go(s); } : undefined}
           onKeyDown={s.to || hasInfo(s) ? (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) go(s); } : undefined}
           role={s.to ? 'link' : hasInfo(s) ? 'button' : undefined}
@@ -92,7 +92,7 @@ export function SessionList({ items, trainers, studios = [], classes = [], showS
             )}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="session-title">{s.to ? <Link to={s.to}>{s.title}</Link> : s.title}{s.moved && <span className="badge-moved">{t('sa.moved')}</span>}</div>
+            <div className="session-title">{s.to ? <Link to={s.to}>{s.title}</Link> : s.title}{s.moved && <span className="badge-moved">{t('sa.moved')}</span>}{s.cancelled && <span className="badge-cancel">{t('sa.cancelBadge')}</span>}</div>
             {s.refs && s.refs.length > 1 && openRefs.has(s.id) && (
               <div className="session-refs">
                 {s.refs.map((r) => <Link key={r.kind + r.to} to={r.to} className="session-ref">{r.title}</Link>)}

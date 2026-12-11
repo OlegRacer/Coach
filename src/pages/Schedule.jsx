@@ -104,7 +104,7 @@ export default function Schedule() {
     k === 'mine' && !mine.length ? (
       <p className="muted">{t('sched.noMine')}</p>
     ) : (
-      <SessionList items={slotsOn(list, day, { cancelled: true }).map((x) => { let o = x; if (x.sub_for) o = { ...o, title: `${t('sub.badge')} · ${x.title}` }; if (x.cancelled) o = { ...o, title: `✕ ${t('sa.cancelBadge')} · ${x.title}` }; return o; })} trainers={trainers} studios={studios} classes={classes} showStudio={k !== 'mine'} onDelete={removeItem} />
+      <SessionList items={slotsOn(list, day, { cancelled: true }).map((x) => { let o = x; if (x.sub_for) o = { ...o, title: `${t('sub.badge')} · ${x.title}` }; return o; })} trainers={trainers} studios={studios} classes={classes} showStudio={k !== 'mine'} onDelete={removeItem} />
     );
 
   return (

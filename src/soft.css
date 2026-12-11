@@ -970,3 +970,5 @@ html[data-theme="light"] .sa-page .card.open::after, html[data-theme="light"] .s
 .session.is-cancelled .session-time b, .session.is-cancelled .session-status { color: #ff6b6b; font-weight: 700; }
 html[data-theme="light"] .session.is-cancelled { background: rgba(220, 60, 60, .12); }
 html[data-theme="light"] .session.is-cancelled .session-time b, html[data-theme="light"] .session.is-cancelled .session-status { color: #c62828; }
+.badge-cancel { margin-left: 8px; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; background: #d94545; color: #fff; vertical-align: middle; }
+.session.is-cancelled .session-title { text-decoration: line-through; opacity: .85; }
