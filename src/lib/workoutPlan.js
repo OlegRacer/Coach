@@ -101,3 +101,80 @@ export function useMyWorkouts(uid) {
   };
   return { list, save, remove, reload: load };
 }
+
+// ---------- програми з кількох тренувань ----------
+// { v:1, mode:'cal'|'free', dows:[1,3,5], workouts:[{id,title,items}], weeks:[[workoutId,...],...] }
+export const normProgram = (p) => {
+  const workouts = (p && Array.isArray(p.workouts) ? p.workouts : []).map((w) => ({ id: w.id || newKey(), title: String(w.title || '').slice(0, 80), items: normWorkout(w).items }));
+  const ids = new Set(workouts.map((w) => w.id));
+  const weeks = (p && Array.isArray(p.weeks) ? p.weeks : []).map((wk) => (Array.isArray(wk) ? wk.filter((x) => ids.has(x)) : [])).slice(0, 24);
+  const dows = (p && Array.isArray(p.dows) ? p.dows : [1, 3, 5]).map(Number).filter((d) => d >= 0 && d <= 6);
+  return { v: 1, mode: p && p.mode === 'free' ? 'free' : 'cal', dows: [...new Set(dows)].sort(), workouts, weeks };
+};
+export const hasProgram = (p) => !!p && Array.isArray(p.weeks) && p.weeks.some((w) => w.length > 0);
+// Усі тренування програми по черзі: [{ idx, wid, week, n }]
+export function programSeq(p) {
+  const out = [];
+  (p.weeks || []).forEach((wk, wi) => wk.forEach((wid, n) => out.push({ idx: out.length, wid, week: wi, n })));
+  return out;
+}
+// Дати для календарного режиму: від дня старту по днях тижня програми.
+export function programDates(p, startISO, total) {
+  const dows = p.dows && p.dows.length ? p.dows : [1, 3, 5];
+  const out = [];
+  const d = new Date(startISO + 'T12:00:00');
+  for (let guard = 0; out.length < total && guard < 800; guard++) {
+    if (dows.includes(d.getDay())) out.push(ymd(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const todayISO = () => ymd(new Date());
+
+export function useSectionPrograms(uid) {
+  const key = 'spg:v1:' + (uid || 'guest');
+  const read = () => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
+  const [map, setMap] = useState(read);
+  const load = useCallback(async () => {
+    if (!uid || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+    const { data, error } = await supabase.from('section_programs').select('section_id, program');
+    if (error || !data) return;
+    const m = {};
+    data.forEach((r) => { m[r.section_id] = normProgram(r.program); });
+    setMap(m);
+    try { localStorage.setItem(key, JSON.stringify(m)); } catch { /* ignore */ }
+  }, [uid, key]);
+  useEffect(() => { setMap(read()); load(); }, [key, load]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const on = () => document.visibilityState === 'visible' && load();
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, [load]);
+  return { map, reload: load };
+}
+
+// Прогрес учня в програмі: зберігається на телефоні, на сервер іде фоном (для тренера).
+export function useProgramRun(uid, sid) {
+  const key = `prg:run:${uid || 'guest'}:${sid}`;
+  const read = () => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
+  const [run, setRun] = useState(read);
+  const push = (n) => { if (uid && sid) supabase.from('program_runs').upsert({ student_id: uid, section_id: sid, started_on: n.started || null, done: n.done || {}, updated_at: new Date().toISOString() }).then(() => {}, () => {}); };
+  const keep = (n) => { setRun(n); try { localStorage.setItem(key, JSON.stringify(n)); } catch { /* ignore */ } push(n); };
+  useEffect(() => {
+    setRun(read());
+    if (!uid || !sid || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+    supabase.from('program_runs').select('started_on, done').eq('student_id', uid).eq('section_id', sid).maybeSingle().then(({ data }) => {
+      if (!data) return;
+      const loc = read();
+      const done = { ...(data.done || {}), ...(loc.done || {}) };
+      const n = { started: loc.started || data.started_on || '', done };
+      setRun(n);
+      try { localStorage.setItem(key, JSON.stringify(n)); } catch { /* ignore */ }
+    });
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const start = () => { const r = read(); if (!r.started) keep({ ...r, started: todayISO() }); };
+  const markDone = (idx) => { const r = read(); keep({ started: r.started || todayISO(), done: { ...(r.done || {}), [idx]: todayISO() } }); };
+  const reset = () => keep({ started: '', done: {} });
+  return { run, start, markDone, reset };
+}

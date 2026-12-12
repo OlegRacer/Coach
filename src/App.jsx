@@ -19,6 +19,7 @@ const PayWatcher = lazy(() => import('./components/PayWatcher.jsx'));
 const Workouts = lazy(() => import('./pages/Workouts.jsx'));
 const WorkoutEdit = lazy(() => import('./pages/WorkoutEdit.jsx'));
 const WorkoutPlayer = lazy(() => import('./pages/WorkoutPlayer.jsx'));
+const Program = lazy(() => import('./pages/Program.jsx'));
 const AdminWorkouts = lazy(() => import('./admin/AdminWorkouts.jsx'));
 
 function useAfterPaint() {
@@ -62,7 +63,7 @@ export default function App() {
       {late && <Suspense fallback={null}><PayWatcher /><DiarySync /></Suspense>}
       <PushOpen />
       {late && <Suspense fallback={null}><PushBanner /><Tour /></Suspense>}
-      <AppRoutes extra={<><Route path="/" element={<NextHome />} /><Route path="/profile" element={<ProfilePage />} /><Route path="/workouts" element={<Suspense fallback={null}><Workouts /></Suspense>} /><Route path="/workouts/new" element={<Suspense fallback={null}><WorkoutEdit /></Suspense>} /><Route path="/workouts/edit/:id" element={<Suspense fallback={null}><WorkoutEdit /></Suspense>} /><Route path="/workout/:kind/:id" element={<Suspense fallback={null}><WorkoutPlayer /></Suspense>} /><Route path="/admin/workouts" element={<Suspense fallback={null}><AdminWorkouts /></Suspense>} /></>} />
+      <AppRoutes extra={<><Route path="/" element={<NextHome />} /><Route path="/profile" element={<ProfilePage />} /><Route path="/workouts" element={<Suspense fallback={null}><Workouts /></Suspense>} /><Route path="/workouts/new" element={<Suspense fallback={null}><WorkoutEdit /></Suspense>} /><Route path="/workouts/edit/:id" element={<Suspense fallback={null}><WorkoutEdit /></Suspense>} /><Route path="/workout/:kind/:id" element={<Suspense fallback={null}><WorkoutPlayer /></Suspense>} /><Route path="/program/:id" element={<Suspense fallback={null}><Program /></Suspense>} /><Route path="/admin/workouts" element={<Suspense fallback={null}><AdminWorkouts /></Suspense>} /></>} />
       <TabBar />
     </div>
   );

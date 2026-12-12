@@ -14,7 +14,7 @@ import SectionTile from '../components/SectionIcon.jsx';
 import useSortable from '../lib/useSortable.js';
 import useAddContent from '../admin/useAddContent.js';
 import { supabase } from '../lib/supabase.js';
-import { estMin, hasItems, useSectionWorkouts } from '../lib/workoutPlan.js';
+import { estMin, hasItems, hasProgram, programSeq, useSectionPrograms, useSectionWorkouts } from '../lib/workoutPlan.js';
 import { posterUrl } from '../lib/poster.js';
 
 // Розділ містить підрозділи і/або вправи (на будь-яку глибину). Закрите учень бачить із замком,
@@ -82,6 +82,8 @@ export default function Section() {
   const sec = section(category);
   const swk = useSectionWorkouts(user && user.id);
   const wk = swk.map[category];
+  const spg = useSectionPrograms(user && user.id);
+  const pg = spg.map[category];
   const progText = (id) => setsText(sec && sec.program_sets && sec.program_sets[id], lang);
   const full = sectionOpen(category);
   const subs = childrenOf(category);
@@ -160,6 +162,13 @@ export default function Section() {
           )}
         </div>
       ) : null} />
+      {hasProgram(pg) && !pick && (
+        <Link to={`/program/${category}`} className="wp-glass wp-entry">
+          <span className="wp-entry-i" aria-hidden="true">📅</span>
+          <span className="wp-entry-t"><b>{t('wp.sectionProgram')}</b><small className="muted">{t('wp.workoutsCount', { n: programSeq(pg).length })}</small></span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      )}
       {hasItems(wk) && !pick && (
         <Link to={`/workout/s/${category}`} className="wp-glass wp-entry">
           <span className="wp-entry-i" aria-hidden="true">▶</span>

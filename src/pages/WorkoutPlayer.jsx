@@ -7,7 +7,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { useContent, useL, mediaUrl } from '../lib/content.jsx';
 import { dayStr } from '../lib/diary.js';
 import { addEntry, lastSetOf, useTraining } from '../lib/workouts.js';
-import { stepsOf, useMyWorkouts, useSectionWorkouts } from '../lib/workoutPlan.js';
+import { programSeq, stepsOf, useMyWorkouts, useProgramRun, useSectionPrograms, useSectionWorkouts } from '../lib/workoutPlan.js';
 
 const mmss = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
@@ -35,8 +35,19 @@ export default function WorkoutPlayer() {
   const tr = useTraining(user);
   const sw = useSectionWorkouts(user && user.id);
   const mine = useMyWorkouts(user && user.id);
+  const sp = useSectionPrograms(user && user.id);
+  const [psid, pidx] = kind === 'p' ? String(id).split('~') : ['', ''];
+  const pr = useProgramRun(user && user.id, psid);
+  const back = kind === 'p' ? `/program/${psid}` : '/workouts';
 
   const src = useMemo(() => {
+    if (kind === 'p') {
+      const s = section(psid);
+      const prog = sp.map[psid];
+      const st = prog ? programSeq(prog)[Number(pidx)] : null;
+      const w = st ? prog.workouts.find((x) => x.id === st.wid) : null;
+      return s && w ? { title: `${L(s.title)} · ${w.title || Number(pidx) + 1}`, workout: { items: w.items } } : null;
+    }
     if (kind === 's') {
       const s = section(id);
       const w = sw.map[id];
@@ -44,7 +55,7 @@ export default function WorkoutPlayer() {
     }
     const m = mine.list.find((x) => x.id === id);
     return m ? { title: m.title, workout: m.workout } : null;
-  }, [kind, id, section, sw.map, mine.list, L]);
+  }, [kind, id, psid, pidx, section, sw.map, sp.map, mine.list, L]);
 
   const steps = useMemo(() => (src ? stepsOf(src.workout.items) : []), [src]);
   const runKey = `wp:run:${kind}:${id}`;
@@ -181,12 +192,13 @@ export default function WorkoutPlayer() {
     const ex = result();
     if (ex.length) addEntry(dayStr(), { kind: 's', name: src.title, ex, src: 'workout', ...(tr.rpeOn && rpe ? { rpe } : {}) });
     try { localStorage.removeItem(runKey); } catch { /* ignore */ }
-    nav('/workouts', { replace: true });
+    if (kind === 'p' && ex.length) pr.markDone(Number(pidx));
+    nav(back, { replace: true });
   };
   const restart = () => { try { localStorage.removeItem(runKey); } catch { /* ignore */ } setRun({}); setRest(null); setFin(false); setOpen(0); };
 
   if (!src) {
-    return <main className="page"><TopBar title={t('wp.title')} to="/workouts" /><p className="muted">{t('wp.noWorkout')}</p></main>;
+    return <main className="page"><TopBar title={t('wp.title')} to={back} /><p className="muted">{t('wp.noWorkout')}</p></main>;
   }
   const R = rest;
   const left = R ? Math.round(R.planned + R.plus * 15 - (Date.now() - R.t0) / 1000) : 0;
@@ -197,7 +209,7 @@ export default function WorkoutPlayer() {
   if (fin) {
     return (
       <main className="page wide wp-play">
-        <TopBar title={src.title} to="/workouts" />
+        <TopBar title={src.title} to={back} />
         <section className="wp-glass wp-fin">
           <div className="wp-fin-e">🎉</div>
           <h2 className="h2">{t('wp.finishTitle')}</h2>
@@ -217,7 +229,7 @@ export default function WorkoutPlayer() {
 
   return (
     <main className="page wide wp-play">
-      <TopBar title={src.title} to="/workouts" />
+      <TopBar title={src.title} to={back} />
       <div className="wp-bar" aria-label={pct + '%'}><i style={{ width: pct + '%' }} /></div>
       {steps.map((s, si) => {
         const dn = stepDone(s);

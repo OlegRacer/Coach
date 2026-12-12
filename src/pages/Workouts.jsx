@@ -4,7 +4,7 @@ import TopBar from '../components/TopBar.jsx';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useContent, useL } from '../lib/content.jsx';
-import { estMin, hasItems, newKey, useMyWorkouts, useSectionWorkouts } from '../lib/workoutPlan.js';
+import { estMin, hasItems, hasProgram, newKey, programSeq, useMyWorkouts, useSectionPrograms, useSectionWorkouts } from '../lib/workoutPlan.js';
 
 const started = (kind, id) => { try { return !!localStorage.getItem(`wp:run:${kind}:${id}`); } catch { return false; } };
 
@@ -17,6 +17,9 @@ export default function Workouts() {
   const { section } = useContent();
   const sw = useSectionWorkouts(user && user.id);
   const mine = useMyWorkouts(user && user.id);
+  const sp = useSectionPrograms(user && user.id);
+  const progs = Object.keys(sp.map).filter((id) => hasProgram(sp.map[id]) && section(id));
+  const doneN = (id) => { try { return Object.keys((JSON.parse(localStorage.getItem(`prg:run:${user ? user.id : 'guest'}:${id}`)) || {}).done || {}).length; } catch { return 0; } };
   const [armed, setArmed] = useState('');
   const coach = Object.keys(sw.map).filter((id) => hasItems(sw.map[id]) && section(id));
   const del = async (id) => {
@@ -34,6 +37,22 @@ export default function Workouts() {
   return (
     <main className="page wide">
       <TopBar title={t('wp.title')} />
+      {progs.length > 0 && (
+        <section className="stack">
+          <h2 className="h2">{t('wp.programs')}</h2>
+          {progs.map((id) => {
+            const total = programSeq(sp.map[id]).length;
+            const n = doneN(id);
+            return (
+              <Link key={id} to={`/program/${id}`} className="wp-glass wp-card wp-card-main">
+                <b>{L(section(id).title)}</b>
+                <small className="muted">{t('wp.progress', { a: n, b: total })}</small>
+                <div className="wp-bar"><i style={{ width: Math.round((n / total) * 100) + '%' }} /></div>
+              </Link>
+            );
+          })}
+        </section>
+      )}
       <section className="stack">
         <h2 className="h2">{t('wp.fromCoach')}</h2>
         {coach.length === 0 && <p className="muted">{t('wp.noneCoach')}</p>}
