@@ -14,6 +14,7 @@ import SectionTile from '../components/SectionIcon.jsx';
 import useSortable from '../lib/useSortable.js';
 import useAddContent from '../admin/useAddContent.js';
 import { supabase } from '../lib/supabase.js';
+import { estMin, hasItems, useSectionWorkouts } from '../lib/workoutPlan.js';
 import { posterUrl } from '../lib/poster.js';
 
 // Розділ містить підрозділи і/або вправи (на будь-яку глибину). Закрите учень бачить із замком,
@@ -74,11 +75,13 @@ export default function Section() {
   const q1 = pick ? '?pick=1' : '';
   const nav = useNavigate();
   const { t, lang } = useI18n();
-  const { ready, isAdmin } = useAuth();
+  const { ready, isAdmin, user } = useAuth();
   const { section, exercisesOf, childrenOf, chainOf, sectionOpen, exerciseOpen, openCount, isFreeSection, programExercisesOf, linkedOf } = useContent();
   const L = useL();
   const { byId, needed, missing, only, setOnly } = useEquipment();
   const sec = section(category);
+  const swk = useSectionWorkouts(user && user.id);
+  const wk = swk.map[category];
   const progText = (id) => setsText(sec && sec.program_sets && sec.program_sets[id], lang);
   const full = sectionOpen(category);
   const subs = childrenOf(category);
@@ -157,6 +160,13 @@ export default function Section() {
           )}
         </div>
       ) : null} />
+      {hasItems(wk) && !pick && (
+        <Link to={`/workout/s/${category}`} className="wp-glass wp-entry">
+          <span className="wp-entry-i" aria-hidden="true">▶</span>
+          <span className="wp-entry-t"><b>{t('wp.sectionTraining')}</b><small className="muted">{t('wp.exCount', { n: wk.items.length })} · {t('wp.minAbout', { n: estMin(wk.items) })}</small></span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      )}
       {!full && (
         <div className="card partial-note">
           <span className="muted small">{t('access.partialNote', { n: total })}</span>

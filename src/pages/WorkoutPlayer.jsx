@@ -1,0 +1,317 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import TopBar from '../components/TopBar.jsx';
+import Media from '../components/Media.jsx';
+import { useAuth } from '../auth/index.jsx';
+import { useI18n } from '../i18n/index.jsx';
+import { useContent, useL, mediaUrl } from '../lib/content.jsx';
+import { dayStr } from '../lib/diary.js';
+import { addEntry, lastSetOf, useTraining } from '../lib/workouts.js';
+import { stepsOf, useMyWorkouts, useSectionWorkouts } from '../lib/workoutPlan.js';
+
+const mmss = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+
+// М'які звуки відпочинку: один тихий тон за 5 с до кінця і два тони, коли відпочинок завершено.
+let AC = null;
+const unlock = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch { /* ignore */ } };
+const tone = (f, d, v, t0 = 0) => {
+  if (!AC || localStorage.getItem('wp:mute') === '1') return;
+  const o = AC.createOscillator(); const g = AC.createGain(); const t = AC.currentTime + t0;
+  o.type = 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.05);
+};
+const warnSound = () => tone(660, 0.18, 0.05);
+const endSound = () => { tone(660, 0.22, 0.07); tone(880, 0.35, 0.07, 0.2); try { if (navigator.vibrate) navigator.vibrate(60); } catch { /* ignore */ } };
+
+export default function WorkoutPlayer() {
+  const { kind, id } = useParams();
+  const nav = useNavigate();
+  const { t } = useI18n();
+  const L = useL();
+  const { user, isAdmin } = useAuth();
+  const { section, exercise } = useContent();
+  const tr = useTraining(user);
+  const sw = useSectionWorkouts(user && user.id);
+  const mine = useMyWorkouts(user && user.id);
+
+  const src = useMemo(() => {
+    if (kind === 's') {
+      const s = section(id);
+      const w = sw.map[id];
+      return s && w ? { title: L(s.title), workout: w } : null;
+    }
+    const m = mine.list.find((x) => x.id === id);
+    return m ? { title: m.title, workout: m.workout } : null;
+  }, [kind, id, section, sw.map, mine.list, L]);
+
+  const steps = useMemo(() => (src ? stepsOf(src.workout.items) : []), [src]);
+  const runKey = `wp:run:${kind}:${id}`;
+  const [run, setRun] = useState(() => { try { return JSON.parse(localStorage.getItem(runKey)) || {}; } catch { return {}; } });
+  const done = run.done || {};
+  const vals = run.vals || {};
+  const logs = run.logs || [];
+  const save = useCallback((p) => setRun((r) => { const n = { ...r, ...p }; try { localStorage.setItem(runKey, JSON.stringify(n)); } catch { /* ignore */ } return n; }), [runKey]);
+  const [open, setOpen] = useState(0);
+  const [rest, setRest] = useState(null);
+  const [, setNow] = useState(0);
+  const [tm, setTm] = useState(null); // таймер вправи на час: { key, left }
+  const [fin, setFin] = useState(false);
+  const [rpe, setRpe] = useState(0);
+  const [mute, setMute] = useState(() => localStorage.getItem('wp:mute') === '1');
+  const refs = useRef({});
+  const restRef = useRef(null);
+  restRef.current = rest;
+
+  const nameOf = (it) => { const e = it.id ? exercise(it.id) : null; return (e && !e.locked && L(e.title)) || it.n; };
+  const stepName = (s) => (s.type === 'group' ? s.items.map(nameOf).join(' + ') : nameOf(s.item));
+  const dk = (s, r) => (s.type === 'group' ? `g:${s.key}:${r}` : `${s.item.k}:${r}`);
+  const stepDone = (s) => Array.from({ length: s.sets }, (_, r) => !!done[dk(s, r)]).every(Boolean);
+  const doneCount = steps.filter(stepDone).length;
+
+  const closeRest = useCallback(() => {
+    const R = restRef.current;
+    if (!R) return;
+    const l = { ex: R.ex, kind: R.kind, planned: R.planned, actual: Math.round((Date.now() - R.t0) / 1000), plus: R.plus, ...(R.next ? { next: R.next } : {}) };
+    setRun((r) => { const n = { ...r, logs: [...(r.logs || []), l] }; try { localStorage.setItem(runKey, JSON.stringify(n)); } catch { /* ignore */ } return n; });
+    setRest(null);
+  }, [runKey]);
+  const startRest = (planned, kindR, ex, next) => {
+    closeRest();
+    if (kindR === 'set' && !planned) return;
+    setRest({ planned, kind: kindR, ex, next, t0: Date.now(), plus: 0, w: 0, e: false });
+  };
+
+  // тік таймера відпочинку, звуки
+  useEffect(() => {
+    if (!rest) return undefined;
+    const h = setInterval(() => {
+      const R = restRef.current;
+      if (!R) return;
+      const left = Math.round(R.planned + R.plus * 15 - (Date.now() - R.t0) / 1000);
+      if (left <= 5 && left > 0 && R.w !== left) { R.w = left; if (left === 5) warnSound(); }
+      if (left <= 0 && !R.e) { R.e = true; endSound(); }
+      if (left > 5) R.e = false;
+      setNow((x) => x + 1);
+    }, 250);
+    return () => clearInterval(h);
+  }, [!!rest]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { if (restRef.current) closeRest(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const goNext = (idx, nextDone) => {
+    const i = steps.findIndex((s, j) => j > idx && !nextDone(s));
+    const j = i >= 0 ? i : steps.findIndex((s) => !nextDone(s));
+    if (j < 0) return -1;
+    setOpen(j);
+    setTimeout(() => { const el = refs.current[j]; if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+    return j;
+  };
+  const onDone = (si, nd) => {
+    const s = steps[si];
+    const all = (x) => (x === s ? true : stepDone(x));
+    if (nd(s)) {
+      const j = goNext(si, all);
+      startRest(s.rest, 'move', stepName(s), j >= 0 ? stepName(steps[j]) : '');
+    } else startRest(s.rest, 'set', stepName(s));
+  };
+  const toggle = (si, r) => {
+    unlock();
+    const s = steps[si];
+    const k = dk(s, r);
+    const on = !done[k];
+    const nd = { ...done, [k]: on };
+    save({ done: nd });
+    if (!on) { closeRest(); return; }
+    onDone(si, (x) => Array.from({ length: x.sets }, (_, q) => !!nd[dk(x, q)]).every(Boolean));
+  };
+  const runTime = (si, r) => {
+    unlock();
+    const s = steps[si];
+    const it = s.item;
+    const k = dk(s, r);
+    if (done[k]) { save({ done: { ...done, [k]: false } }); return; }
+    closeRest();
+    let left = it.sec;
+    setTm({ key: k, left });
+    const h = setInterval(() => {
+      left -= 1;
+      setTm({ key: k, left });
+      if (left <= 0) {
+        clearInterval(h);
+        setTm(null);
+        endSound();
+        setRun((rr) => {
+          const nd = { ...(rr.done || {}), [k]: true };
+          const n = { ...rr, done: nd };
+          try { localStorage.setItem(runKey, JSON.stringify(n)); } catch { /* ignore */ }
+          setTimeout(() => onDone(si, (x) => Array.from({ length: x.sets }, (_, q) => !!nd[dk(x, q)]).every(Boolean)), 0);
+          return n;
+        });
+      }
+    }, 1000);
+  };
+  const setVal = (k, p) => save({ vals: { ...vals, [k]: { ...(vals[k] || {}), ...p } } });
+  const valOf = (it, r) => {
+    const v = vals[`${it.k}:${r}`] || {};
+    const last = it.mode === 'reps' && !it.kg ? lastSetOf(nameOf(it), it.id) : null;
+    return { kg: v.kg != null ? v.kg : (it.kg || (last && last.kg) || 0), r: v.r != null ? v.r : it.reps };
+  };
+
+  const finishNow = () => { closeRest(); setFin(true); };
+  const result = () => {
+    const out = [];
+    steps.forEach((s) => {
+      const list = s.type === 'group' ? s.items : [s.item];
+      list.forEach((it) => {
+        const sets = [];
+        for (let r = 0; r < s.sets; r++) {
+          const dkey = s.type === 'group' ? `g:${s.key}:${r}` : `${it.k}:${r}`;
+          if (!done[dkey]) continue;
+          if (it.mode === 'time') sets.push({ r: 0, kg: 0, sec: it.sec });
+          else { const v = valOf(it, r); sets.push({ r: Math.round(num(v.r)), kg: num(v.kg) }); }
+        }
+        if (sets.length) out.push({ ...(it.id ? { id: it.id } : {}), name: nameOf(it), sets });
+      });
+    });
+    return out;
+  };
+  const totalSets = () => result().reduce((s, e) => s + e.sets.length, 0);
+  const saveLog = () => {
+    const ex = result();
+    if (ex.length) addEntry(dayStr(), { kind: 's', name: src.title, ex, src: 'workout', ...(tr.rpeOn && rpe ? { rpe } : {}) });
+    try { localStorage.removeItem(runKey); } catch { /* ignore */ }
+    nav('/workouts', { replace: true });
+  };
+  const restart = () => { try { localStorage.removeItem(runKey); } catch { /* ignore */ } setRun({}); setRest(null); setFin(false); setOpen(0); };
+
+  if (!src) {
+    return <main className="page"><TopBar title={t('wp.title')} to="/workouts" /><p className="muted">{t('wp.noWorkout')}</p></main>;
+  }
+  const R = rest;
+  const left = R ? Math.round(R.planned + R.plus * 15 - (Date.now() - R.t0) / 1000) : 0;
+  const over = R && left < 0;
+  const elapsed = R ? Math.round((Date.now() - R.t0) / 1000) : 0;
+  const pct = steps.length ? Math.round((doneCount / steps.length) * 100) : 0;
+
+  if (fin) {
+    return (
+      <main className="page wide wp-play">
+        <TopBar title={src.title} to="/workouts" />
+        <section className="wp-glass wp-fin">
+          <div className="wp-fin-e">🎉</div>
+          <h2 className="h2">{t('wp.finishTitle')}</h2>
+          <p className="muted">{t('wp.finishSub', { e: result().length, s: totalSets() })}</p>
+          {tr.rpeOn && (
+            <>
+              <p className="muted small">{t('wp.rpeAsk')}</p>
+              <div className="wp-rpe">{Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <button key={n} type="button" className={rpe === n ? 'on' : ''} onClick={() => setRpe(rpe === n ? 0 : n)}>{n}</button>)}</div>
+            </>
+          )}
+          <button type="button" className="btn-primary" disabled={!totalSets()} onClick={saveLog}>{t('wp.saveLog')}</button>
+          <button type="button" className="btn-ghost" onClick={() => setFin(false)}>{t('wp.back')}</button>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className="page wide wp-play">
+      <TopBar title={src.title} to="/workouts" />
+      <div className="wp-bar" aria-label={pct + '%'}><i style={{ width: pct + '%' }} /></div>
+      {steps.map((s, si) => {
+        const dn = stepDone(s);
+        const cur = open === si;
+        const list = s.type === 'group' ? s.items : [s.item];
+        const sub = s.type === 'group'
+          ? `${list.map(nameOf).join(' + ')} · ${s.sets}`
+          : s.item.mode === 'time' ? `${s.sets} × ${s.item.sec} ${t('wp.s')}` : `${s.sets} × ${s.item.reps}${s.item.kg ? ' · ' + s.item.kg + ' ' + t('wp.kgS') : ''}`;
+        const first = list[0];
+        const ex0 = first.id ? exercise(first.id) : null;
+        return (
+          <section key={s.key} ref={(el) => { refs.current[si] = el; }} className={'wp-glass wp-ex' + (cur ? ' open' : '') + (dn ? ' done' : '')}>
+            <button type="button" className="wp-ex-head" aria-expanded={cur} onClick={() => setOpen(cur ? -1 : si)}>
+              <span className="wp-ex-n">{s.type === 'group' ? '🔁' : si + 1}</span>
+              <span className="wp-ex-t"><b>{s.type === 'group' ? t('wp.superName', { n: si + 1 }) : nameOf(first)}</b><small>{sub}</small></span>
+              <span className={'wp-chk' + (dn ? ' on' : '')} aria-hidden="true">{dn ? '✓' : ''}</span>
+            </button>
+            {cur && (
+              <div className="wp-ex-body">
+                {s.type === 'single' && first.note && <p className="wp-note-t">💬 {first.note}</p>}
+                {s.type === 'single' && ex0 && !ex0.locked && ex0.preview && (
+                  <div className="wp-media"><Media src={mediaUrl(ex0.preview)} title={nameOf(first)} /></div>
+                )}
+                {s.type === 'single' && first.id && ex0 && !ex0.locked && <Link className="link-btn small" to={`/exercise/${first.id}`}>{t('wp.details')}</Link>}
+                {s.type === 'single' && first.mode === 'reps' && Array.from({ length: s.sets }, (_, r) => {
+                  const v = valOf(first, r); const k = dk(s, r);
+                  return (
+                    <div key={r} className={'wp-set' + (done[k] ? ' ok' : '')}>
+                      <span className="wp-sn">{r + 1}</span>
+                      <label><input inputMode="decimal" value={v.kg} onChange={(e) => setVal(k, { kg: e.target.value })} /><span>{t('wp.kgS')}</span></label>
+                      <label><input inputMode="numeric" value={v.r} onChange={(e) => setVal(k, { r: e.target.value })} /><span>{t('wp.repsS')}</span></label>
+                      <button type="button" className={'wp-tick' + (done[k] ? ' on' : '')} aria-label={t('wp.done')} aria-pressed={!!done[k]} onClick={() => toggle(si, r)}>{done[k] ? '✓' : ''}</button>
+                    </div>
+                  );
+                })}
+                {s.type === 'single' && first.mode === 'time' && Array.from({ length: s.sets }, (_, r) => {
+                  const k = dk(s, r); const on = tm && tm.key === k;
+                  return (
+                    <div key={r} className="wp-timer">
+                      <span className="muted small">{t('wp.setOf', { a: r + 1, b: s.sets })}</span>
+                      <div className={'wp-ring' + (done[k] ? ' ok' : '')}><b>{done[k] ? '✓' : on ? tm.left : first.sec}</b></div>
+                      <button type="button" className={done[k] ? 'btn-ghost' : 'btn-primary'} disabled={!!tm && !on} onClick={() => runTime(si, r)}>{done[k] ? t('wp.done') : on ? t('wp.running') : t('wp.go')}</button>
+                    </div>
+                  );
+                })}
+                {s.type === 'group' && (
+                  <>
+                    <p className="muted small">{t('wp.superLabel')}</p>
+                    {Array.from({ length: s.sets }, (_, r) => {
+                      const k = dk(s, r);
+                      return (
+                        <div key={r} className={'wp-round' + (done[k] ? ' ok' : '')}>
+                          <b>{t('wp.round', { a: r + 1, b: s.sets })}</b>
+                          {s.items.map((it) => {
+                            const v = valOf(it, r);
+                            return (
+                              <div key={it.k} className="wp-round-ex">
+                                <span className="wp-round-n">{nameOf(it)}</span>
+                                {it.mode === 'reps' ? (
+                                  <>
+                                    <label><input inputMode="decimal" value={v.kg} onChange={(e) => setVal(`${it.k}:${r}`, { kg: e.target.value })} /><span>{t('wp.kgS')}</span></label>
+                                    <label><input inputMode="numeric" value={v.r} onChange={(e) => setVal(`${it.k}:${r}`, { r: e.target.value })} /><span>{t('wp.repsS')}</span></label>
+                                  </>
+                                ) : <span className="muted">{it.sec} {t('wp.s')}</span>}
+                              </div>
+                            );
+                          })}
+                          <button type="button" className={done[k] ? 'btn-ghost' : 'btn-primary'} onClick={() => toggle(si, r)}>{done[k] ? '✓ ' + t('wp.roundDone') : t('wp.roundDone')}</button>
+                        </div>
+                      );
+                    })}
+                  </>
+                )}
+              </div>
+            )}
+          </section>
+        );
+      })}
+      <button type="button" className="btn-primary wp-finish" disabled={doneCount === 0} onClick={finishNow}>{t('wp.finishNow')}</button>
+      {logs.length > 0 && <button type="button" className="btn-ghost" onClick={restart}>{t('wp.restart')}</button>}
+
+      {R && (
+        <div className={'wp-rest' + (over ? ' over' : '')} role="timer">
+          <div>
+            <div className="wp-rest-t">{over ? '+' + mmss(-left) : mmss(Math.max(0, left))}</div>
+            <small>{R.kind === 'move' && R.next ? t('wp.moveTo', { n: R.next }) + (over ? ' · ' + t('wp.over') : '') : t('wp.restL') + (over ? ' · ' + t('wp.over') : '')}</small>
+            <small className="wp-rest-sub">{t('wp.pauseTotal', { t: mmss(elapsed) })}{R.plus ? ` · +15 ${t('wp.s')} × ${R.plus}` : ''}</small>
+          </div>
+          <span className="wp-sp" />
+          <button type="button" className="wp-rbtn" aria-label={t('wp.sound')} onClick={() => { const m = !mute; setMute(m); try { localStorage.setItem('wp:mute', m ? '1' : '0'); } catch { /* ignore */ } }}>{mute ? '🔕' : '🔔'}</button>
+          <button type="button" className="wp-rbtn" onClick={() => { R.plus += 1; setNow((x) => x + 1); }}>+15 {t('wp.s')}</button>
+          <button type="button" className="wp-rbtn" onClick={closeRest}>{t('wp.skip')}</button>
+        </div>
+      )}
+    </main>
+  );
+}

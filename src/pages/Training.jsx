@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import TopBar from '../components/TopBar.jsx';
 import WorkoutSheet from '../components/WorkoutSheet.jsx';
 import { useAuth } from '../auth/index.jsx';
@@ -27,6 +28,12 @@ export default function Training() {
   return (
     <main className="page wide">
       <TopBar title={t('wk.title')} />
+      <Link to="/workouts" className="wp-glass wp-entry">
+        <span className="wp-entry-i" aria-hidden="true">▶</span>
+        <span className="wp-entry-t"><b>{t('wp.title')}</b><small className="muted">{t('wp.entryHint')}</small></span>
+        <span aria-hidden="true">›</span>
+      </Link>
+
       <section className="card stack">
         <h2 className="h2">{t('wk.level')}</h2>
         <p className="muted small">{t('wk.levelHint')}</p>
