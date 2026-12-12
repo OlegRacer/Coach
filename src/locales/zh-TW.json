@@ -1501,5 +1501,17 @@
   "wp.dow3": "三",
   "wp.dow4": "四",
   "wp.dow5": "五",
-  "wp.dow6": "六"
+  "wp.dow6": "六",
+  "wp.share": "分享",
+  "wp.shareText": "訓練「{n}」，{c} 個動作",
+  "wp.linkCopied": "連結已複製，請貼到通訊軟體。",
+  "wp.sharedTitle": "分享的訓練",
+  "wp.sharedBy": "分享者：{n}",
+  "wp.sharedAnon": "有人與你分享的訓練",
+  "wp.addToMine": "加入我的",
+  "wp.shareCopyNote": "你會得到自己的副本，作者之後的修改不會影響它。",
+  "wp.shareLogin": "請先登入 App，再重新開啟連結。我們已記住這個連結。",
+  "wp.shareGone": "此連結已失效，請對方重新分享。",
+  "wp.videoLocked": "影片未解鎖",
+  "wp.shareLockNote": "你沒有權限的單元中的動作只顯示名稱，沒有影片。購買方案即可解鎖影片。"
 }

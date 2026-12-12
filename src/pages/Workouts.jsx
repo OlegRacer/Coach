@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import TopBar from '../components/TopBar.jsx';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useContent, useL } from '../lib/content.jsx';
+import { shareWorkout, takePending } from '../lib/workoutShare.js';
 import { estMin, hasItems, hasProgram, newKey, programSeq, useMyWorkouts, useSectionPrograms, useSectionWorkouts } from '../lib/workoutPlan.js';
 
 const started = (kind, id) => { try { return !!localStorage.getItem(`wp:run:${kind}:${id}`); } catch { return false; } };
@@ -21,6 +22,14 @@ export default function Workouts() {
   const progs = Object.keys(sp.map).filter((id) => hasProgram(sp.map[id]) && section(id));
   const doneN = (id) => { try { return Object.keys((JSON.parse(localStorage.getItem(`prg:run:${user ? user.id : 'guest'}:${id}`)) || {}).done || {}).length; } catch { return 0; } };
   const [armed, setArmed] = useState('');
+  const [note, setNote] = useState('');
+  useEffect(() => { if (!user) return; const tk = takePending(); if (tk) nav(`/t/${tk}`, { replace: true }); }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
+  const share = async (m) => {
+    setNote('');
+    const r = await shareWorkout(m.title, m.workout, t('wp.shareText', { n: m.title, c: m.workout.items.length }));
+    if (r === 'copied') setNote(t('wp.linkCopied'));
+    else if (r === 'error') setNote(t('wp.err'));
+  };
   const coach = Object.keys(sw.map).filter((id) => hasItems(sw.map[id]) && section(id));
   const del = async (id) => {
     if (armed !== id) { setArmed(id); setTimeout(() => setArmed((a) => (a === id ? '' : a)), 3000); return; }
@@ -75,6 +84,7 @@ export default function Workouts() {
       <section className="stack">
         <h2 className="h2">{t('wp.mine')}</h2>
         <Link to="/workouts/new" className="btn-ghost wp-create">+ {t('wp.create')}</Link>
+        {note && <p className="muted small" role="status">{note}</p>}
         {mine.list.length === 0 && <p className="muted">{t('wp.noneMine')}</p>}
         {mine.list.map((m) => (
           <div key={m.id} className="wp-glass wp-card">
@@ -85,6 +95,7 @@ export default function Workouts() {
             <div className="wp-card-act">
               <Link to={`/workout/m/${m.id}`} className="btn-primary">{started('m', m.id) ? t('wp.resume') : t('wp.start')}</Link>
               <Link to={`/workouts/edit/${m.id}`} className="btn-ghost">{t('wp.edit')}</Link>
+              <button type="button" className="btn-ghost" onClick={() => share(m)}>{t('wp.share')}</button>
               <button type="button" className={'btn-danger' + (armed === m.id ? ' armed' : '')} onClick={() => del(m.id)}>{armed === m.id ? t('sa.deleteConfirm') : t('sa.delete')}</button>
             </div>
           </div>
