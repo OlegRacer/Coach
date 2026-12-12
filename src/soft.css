@@ -1041,3 +1041,11 @@ html[data-theme="light"] .wp-day-n{background:rgba(0,0,0,.08)}
 .wp-wrow{display:flex;align-items:center;gap:6px}
 /* поділитися */
 .wp-share-list{display:flex;flex-direction:column}.wp-share-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:9px 0;border-bottom:1px solid rgba(127,127,127,.2)}.wp-share-row:last-child{border:0}.wp-share-row b{flex:1 1 100%;overflow-wrap:anywhere}.wp-lock{color:#ffc864}
+/* звіт тренера */
+.wp-rep{background:rgba(127,127,127,.1);border-radius:16px;padding:10px 12px}
+.wp-rep-head{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;text-align:left;padding:0}
+.wp-rep-head small{display:block}
+.wp-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.wp-tiles div{background:rgba(127,127,127,.14);border-radius:14px;padding:10px}.wp-tiles b{display:block;font-size:20px}.wp-tiles small{opacity:.7;font-size:12px}
+.wp-rep-ex{padding:8px 0;border-top:1px solid rgba(127,127,127,.2)}.wp-rep-t{display:flex;justify-content:space-between;gap:8px}.wp-rep-row{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0;opacity:.9}
+.wp-flag{font-style:normal;display:inline-block;border-radius:9px;padding:2px 8px;font-size:12px;font-weight:700;margin-left:6px}.wp-flag.y{background:rgba(255,190,80,.22);color:#c98a10}.wp-flag.r{background:rgba(217,69,69,.22);color:#d94545}.wp-flag.g{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+html[data-theme="dark"] .wp-flag.y{color:#ffc864}html[data-theme="dark"] .wp-flag.r{color:#ff9a9a}

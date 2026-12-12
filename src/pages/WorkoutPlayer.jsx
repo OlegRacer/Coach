@@ -7,6 +7,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { useContent, useL, mediaUrl } from '../lib/content.jsx';
 import { dayStr } from '../lib/diary.js';
 import { addEntry, lastSetOf, useTraining } from '../lib/workouts.js';
+import { sendSession } from '../lib/workoutSession.js';
 import { programSeq, stepsOf, useMyWorkouts, useProgramRun, useSectionPrograms, useSectionWorkouts } from '../lib/workoutPlan.js';
 
 const mmss = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
@@ -132,7 +133,7 @@ export default function WorkoutPlayer() {
     const k = dk(s, r);
     const on = !done[k];
     const nd = { ...done, [k]: on };
-    save({ done: nd });
+    save({ done: nd, ...(run.t0 ? {} : { t0: Date.now() }) });
     if (!on) { closeRest(); return; }
     onDone(si, (x) => Array.from({ length: x.sets }, (_, q) => !!nd[dk(x, q)]).every(Boolean));
   };
@@ -142,6 +143,7 @@ export default function WorkoutPlayer() {
     const it = s.item;
     const k = dk(s, r);
     if (done[k]) { save({ done: { ...done, [k]: false } }); return; }
+    if (!run.t0) save({ t0: Date.now() });
     closeRest();
     let left = it.sec;
     setTm({ key: k, left });
@@ -191,6 +193,10 @@ export default function WorkoutPlayer() {
   const saveLog = () => {
     const ex = result();
     if (ex.length) addEntry(dayStr(), { kind: 's', name: src.title, ex, src: 'workout', ...(tr.rpeOn && rpe ? { rpe } : {}) });
+    // Таймінги для тренера: лише коли діє ведення
+    if (ex.length && tr.coachOn && user) {
+      sendSession(user.id, { title: src.title, started_at: new Date(run.t0 || Date.now() - 60000).toISOString(), ended_at: new Date().toISOString(), data: { kind, ref: id, ex, rests: logs, ...(rpe ? { rpe } : {}) } });
+    }
     try { localStorage.removeItem(runKey); } catch { /* ignore */ }
     if (kind === 'p' && ex.length) pr.markDone(Number(pidx));
     nav(back, { replace: true });

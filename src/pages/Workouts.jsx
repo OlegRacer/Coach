@@ -5,6 +5,7 @@ import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useContent, useL } from '../lib/content.jsx';
 import { shareWorkout, takePending } from '../lib/workoutShare.js';
+import { flushSessions } from '../lib/workoutSession.js';
 import { estMin, hasItems, hasProgram, newKey, programSeq, useMyWorkouts, useSectionPrograms, useSectionWorkouts } from '../lib/workoutPlan.js';
 
 const started = (kind, id) => { try { return !!localStorage.getItem(`wp:run:${kind}:${id}`); } catch { return false; } };
@@ -24,6 +25,7 @@ export default function Workouts() {
   const [armed, setArmed] = useState('');
   const [note, setNote] = useState('');
   useEffect(() => { if (!user) return; const tk = takePending(); if (tk) nav(`/t/${tk}`, { replace: true }); }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (user) flushSessions(user.id); }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
   const share = async (m) => {
     setNote('');
     const r = await shareWorkout(m.title, m.workout, t('wp.shareText', { n: m.title, c: m.workout.items.length }));

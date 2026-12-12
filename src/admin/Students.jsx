@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AccessPanel from './AccessPanel.jsx';
 import StudentTraining from './StudentTraining.jsx';
+import StudentWorkouts from './StudentWorkouts.jsx';
 import StudentBody from './StudentBody.jsx';
 import StudentSoreness from './StudentSoreness.jsx';
 import StudentDiary from './StudentDiary.jsx';
@@ -304,7 +305,7 @@ export default function Students() {
             </>
           )}
 
-          {tab === 'train' && <StudentTraining studentId={s.id} coaching={coachOn} />}
+          {tab === 'train' && <><StudentTraining studentId={s.id} coaching={coachOn} /><StudentWorkouts studentId={s.id} coaching={coachOn} /></>}
           {tab === 'body' && <StudentBody studentId={s.id} details={det} coaching={coachOn} />}
           {tab === 'sore' && <StudentSoreness studentId={s.id} />}
           {tab === 'coach' && coachOn && (
