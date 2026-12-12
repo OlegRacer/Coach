@@ -5,7 +5,9 @@ import Icon from '../components/Icon.jsx';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
-import { useContent, useL } from '../lib/content.jsx';
+import { useContent, useL, mediaUrl } from '../lib/content.jsx';
+import PlanPicker from './PlanPicker.jsx';
+import { Thumb } from '../pages/Section.jsx';
 import AudiencePicker from './AudiencePicker.jsx';
 import { ConfirmButton, COLORS, LangField } from './ContentCommon.jsx';
 import Fold from './Fold.jsx';
@@ -20,12 +22,13 @@ export default function SectionEditor() {
   const L = useL();
   const nav = useNavigate();
   const { ready, isAdmin } = useAuth();
-  const { section, exercisesOf, exercise, rawSections, childrenOf, chainOf, reload } = useContent();
+  const { section, exercisesOf, exercise, childrenOf, chainOf, reload } = useContent();
   const sec = section(sid);
   const [f, setF] = useState(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [pickOpen, setPickOpen] = useState(false);
 
   useEffect(() => {
     if (sec && !f) setF({ title: sec.title, hint: sec.hint, icon: sec.icon, color: sec.color, published: sec.published, audience: sec.audience || [], free: !!sec.free, is_program: !!sec.is_program, program_exercises: sec.program_exercises || [], program_sets: sec.program_sets || {}, days_per_week: sec.days_per_week || '' });
@@ -124,24 +127,18 @@ export default function SectionEditor() {
           </label>
           {f.is_program && (
             <div className="stack">
-              <span className="muted small">{t('content.programExercises')}</span>
-              <select
-                className="field"
-                value=""
-                aria-label={t('content.programAdd')}
-                onChange={(e) => e.target.value && set('program_exercises', [...f.program_exercises, e.target.value])}
-              >
-                <option value="">{t('content.programAdd')}</option>
-                {rawSections
-                  .filter((s) => s.id !== sid && (chainOf(s.id)[0] || {}).id === (chainOf(sid)[0] || {}).id && exercisesOf(s.id).some((e) => !f.program_exercises.includes(e.id)))
-                  .map((s) => (
-                    <optgroup key={s.id} label={L(s.title)}>
-                      {exercisesOf(s.id).filter((e) => !f.program_exercises.includes(e.id)).map((e) => (
-                        <option key={e.id} value={e.id}>{L(e.title)}</option>
-                      ))}
-                    </optgroup>
-                  ))}
-              </select>
+              <span className="muted small">{t('content.programExercises')}{f.program_exercises.length > 0 ? ` · ${f.program_exercises.length}` : ''}</span>
+              <button type="button" className="btn-ghost" aria-expanded={pickOpen} onClick={() => setPickOpen(!pickOpen)}>{pickOpen ? t('wp.hidePick') : '+ ' + t('content.programAdd')}</button>
+              {pickOpen && (
+                <div className="wp-pick">
+                  <PlanPicker
+                    hideEmpty
+                    onPick={(e) => set('program_exercises', [...f.program_exercises, e.id])}
+                    canSection={(x) => (chainOf(x.id)[0] || {}).id === (chainOf(sid)[0] || {}).id}
+                    canExercise={(e) => e.section_id !== sid && !f.program_exercises.includes(e.id)}
+                  />
+                </div>
+              )}
               {f.program_exercises.map((id, i) => {
                 const e = exercise(id);
                 const move = (d) => {
@@ -153,6 +150,7 @@ export default function SectionEditor() {
                 };
                 return (
                   <div key={id} className="prog-ex">
+                    {e && <span className="ex-thumb">{e.preview && <Thumb src={mediaUrl(e.preview)} preview={e.preview} crop={e.preview_crop} />}</span>}
                     <span className="prog-ex-title">{e ? L(e.title) : id}</span>
                     <input className="field prog-n" inputMode="numeric" aria-label={t('content.progSets')} placeholder={t('content.progSets')} value={(f.program_sets[id] || {}).s ?? ''}
                       onChange={(ev) => set('program_sets', { ...f.program_sets, [id]: { ...(f.program_sets[id] || {}), s: ev.target.value.replace(/\D/g, '').slice(0, 2) } })} />
