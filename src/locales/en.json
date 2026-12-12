@@ -1532,5 +1532,8 @@
   "wp.cClearHint": "The data stays until you delete it. The student’s own log on their phone is not affected.",
   "wp.cClear": "Clear workout data",
   "wp.cClearConfirm": "Delete for sure? This cannot be undone",
-  "wp.cCleared": "Deleted"
+  "wp.cCleared": "Deleted",
+  "content.progModeReps": "Reps",
+  "content.progModeTime": "Time",
+  "content.progTime": "Seconds"
 }

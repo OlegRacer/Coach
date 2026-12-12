@@ -148,23 +148,36 @@ export default function SectionEditor() {
                   [a[i], a[j]] = [a[j], a[i]];
                   set('program_exercises', a);
                 };
+                const ps = f.program_sets[id] || {};
+                const timed = ps.m === 't';
+                const patch = (q) => set('program_sets', { ...f.program_sets, [id]: { ...ps, ...q } });
                 return (
-                  <div key={id} className="prog-ex">
-                    {e && <span className="ex-thumb">{e.preview && <Thumb src={mediaUrl(e.preview)} preview={e.preview} crop={e.preview_crop} />}</span>}
-                    <span className="prog-ex-title">{e ? L(e.title) : id}</span>
-                    <input className="field prog-n" inputMode="numeric" aria-label={t('content.progSets')} placeholder={t('content.progSets')} value={(f.program_sets[id] || {}).s ?? ''}
-                      onChange={(ev) => set('program_sets', { ...f.program_sets, [id]: { ...(f.program_sets[id] || {}), s: ev.target.value.replace(/\D/g, '').slice(0, 2) } })} />
-                    <input className="field prog-n" aria-label={t('content.progReps')} placeholder={t('content.progReps')} maxLength={12} value={(f.program_sets[id] || {}).r ?? ''}
-                      onChange={(ev) => set('program_sets', { ...f.program_sets, [id]: { ...(f.program_sets[id] || {}), r: ev.target.value } })} />
-                    <button type="button" className="icon-btn" aria-label="↑" disabled={i === 0} onClick={() => move(-1)}>
-                      <span style={{ display: 'inline-flex', transform: 'rotate(-90deg)' }}><Icon name="arrow" size={18} /></span>
-                    </button>
-                    <button type="button" className="icon-btn" aria-label="↓" disabled={i === f.program_exercises.length - 1} onClick={() => move(1)}>
-                      <span style={{ display: 'inline-flex', transform: 'rotate(90deg)' }}><Icon name="arrow" size={18} /></span>
-                    </button>
-                    <button type="button" className="icon-btn trash-btn" aria-label={t('sa.delete')} onClick={() => { set('program_exercises', f.program_exercises.filter((x) => x !== id)); const { [id]: _d, ...rest } = f.program_sets; set('program_sets', rest); }}>
-                      <Icon name="trash" size={20} />
-                    </button>
+                  <div key={id} className="wp-prog">
+                    <div className="wp-prog-head">
+                      <span className="wp-prog-th ex-thumb">{e && e.preview && <Thumb src={mediaUrl(e.preview)} preview={e.preview} crop={e.preview_crop} />}</span>
+                      <span className="wp-prog-title">{e ? L(e.title) : id}</span>
+                      <button type="button" className="icon-btn" aria-label="↑" disabled={i === 0} onClick={() => move(-1)}>
+                        <span style={{ display: 'inline-flex', transform: 'rotate(-90deg)' }}><Icon name="arrow" size={18} /></span>
+                      </button>
+                      <button type="button" className="icon-btn" aria-label="↓" disabled={i === f.program_exercises.length - 1} onClick={() => move(1)}>
+                        <span style={{ display: 'inline-flex', transform: 'rotate(90deg)' }}><Icon name="arrow" size={18} /></span>
+                      </button>
+                      <button type="button" className="icon-btn trash-btn" aria-label={t('sa.delete')} onClick={() => { set('program_exercises', f.program_exercises.filter((x) => x !== id)); const { [id]: _d, ...rest } = f.program_sets; set('program_sets', rest); }}>
+                        <Icon name="trash" size={20} />
+                      </button>
+                    </div>
+                    <div className="wp-seg">
+                      <button type="button" className={!timed ? 'on' : ''} aria-pressed={!timed} onClick={() => patch({ m: 'r' })}>{t('content.progModeReps')}</button>
+                      <button type="button" className={timed ? 'on' : ''} aria-pressed={timed} onClick={() => patch({ m: 't' })}>{t('content.progModeTime')}</button>
+                    </div>
+                    <div className="wp-prog-in">
+                      <label><span>{t('content.progSets')}</span><input className="field" inputMode="numeric" value={ps.s ?? ''} onChange={(ev) => patch({ s: ev.target.value.replace(/\D/g, '').slice(0, 2) })} /></label>
+                      {timed ? (
+                        <label><span>{t('content.progTime')}</span><input className="field" inputMode="numeric" value={ps.t ?? ''} onChange={(ev) => patch({ t: ev.target.value.replace(/\D/g, '').slice(0, 4) })} /></label>
+                      ) : (
+                        <label><span>{t('content.progReps')}</span><input className="field" maxLength={12} value={ps.r ?? ''} onChange={(ev) => patch({ r: ev.target.value })} /></label>
+                      )}
+                    </div>
                   </div>
                 );
               })}

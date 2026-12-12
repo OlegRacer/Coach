@@ -1528,5 +1528,8 @@
   "wp.cClearHint": "Дані лишаються, поки ти їх не видалиш. Журнал самого учня на його телефоні це не чіпає.",
   "wp.cClear": "Очистити дані тренувань",
   "wp.cClearConfirm": "Точно видалити? Це незворотно",
-  "wp.cCleared": "Видалено"
+  "wp.cCleared": "Видалено",
+  "content.progModeReps": "Повтори",
+  "content.progModeTime": "Час",
+  "content.progTime": "Секунд"
 }

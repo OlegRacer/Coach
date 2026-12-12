@@ -1532,5 +1532,8 @@
   "wp.cClearHint": "資料會保留到你刪除為止。學員手機上的自己的日誌不受影響。",
   "wp.cClear": "清除訓練資料",
   "wp.cClearConfirm": "確定刪除？無法復原",
-  "wp.cCleared": "已刪除"
+  "wp.cCleared": "已刪除",
+  "content.progModeReps": "次數",
+  "content.progModeTime": "時間",
+  "content.progTime": "秒數"
 }

@@ -1049,3 +1049,9 @@ html[data-theme="light"] .wp-day-n{background:rgba(0,0,0,.08)}
 .wp-rep-ex{padding:8px 0;border-top:1px solid rgba(127,127,127,.2)}.wp-rep-t{display:flex;justify-content:space-between;gap:8px}.wp-rep-row{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0;opacity:.9}
 .wp-flag{font-style:normal;display:inline-block;border-radius:9px;padding:2px 8px;font-size:12px;font-weight:700;margin-left:6px}.wp-flag.y{background:rgba(255,190,80,.22);color:#c98a10}.wp-flag.r{background:rgba(217,69,69,.22);color:#d94545}.wp-flag.g{background:color-mix(in srgb,var(--accent) 28%,transparent)}
 html[data-theme="dark"] .wp-flag.y{color:#ffc864}html[data-theme="dark"] .wp-flag.r{color:#ff9a9a}
+/* вправа в програмі розділу */
+.wp-prog{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 12%,transparent),color-mix(in srgb,var(--card,#1c1c1e) 72%,transparent));border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px}
+html[data-theme="light"] .wp-prog{border-color:rgba(0,0,0,.07)}
+.wp-prog-head{display:flex;align-items:center;gap:8px}.wp-prog-th{width:52px;height:52px;border-radius:14px;overflow:hidden;flex:none;background:rgba(0,0,0,.25)}
+.wp-prog-title{flex:1;min-width:0;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.wp-prog-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wp-prog-in label{display:flex;flex-direction:column;gap:3px;font-size:12px}.wp-prog-in label span{opacity:.7}

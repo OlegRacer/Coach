@@ -84,7 +84,11 @@ export default function Section() {
   const wk = swk.map[category];
   const spg = useSectionPrograms(user && user.id);
   const pg = spg.map[category];
-  const progText = (id) => setsText(sec && sec.program_sets && sec.program_sets[id], lang);
+  const progText = (id) => {
+    const p = sec && sec.program_sets && sec.program_sets[id];
+    if (p && p.m === 't' && p.t) return `${p.s ? p.s + ' × ' : ''}${p.t} ${t('wp.s')}`;
+    return setsText(p, lang);
+  };
   const full = sectionOpen(category);
   const subs = childrenOf(category);
   const progEx = programExercisesOf(category);
