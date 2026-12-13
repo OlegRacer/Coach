@@ -22,7 +22,6 @@ export default function Soreness() {
   const [tab, setTab] = useState('all');
   const [zone, setZone] = useState(ZONES[0]);
   const [saved, setSaved] = useState(false);
-  const [fatigue, setFatigue] = useState((mine && mine.fatigue) || 5);
   const [sp] = useSearchParams();
   useEffect(() => { pullSore(user, sp.get('ask') === '1'); }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
   const pend = pendingSore();
@@ -30,7 +29,7 @@ export default function Soreness() {
   const setZ = (v) => { setZones((z) => ({ ...z, [zone]: v })); setSaved(false); };
   const clearZ = () => setZones((z) => { const n = { ...z }; delete n[zone]; return n; });
   const save = async () => {
-    await saveSore(user, level, coachOn ? zones : {}, pend && !pend.ask ? pend.wd : mine ? mine.wd : null, dayStr(), fatigue);
+    await saveSore(user, level, coachOn ? zones : {}, pend && !pend.ask ? pend.wd : mine ? mine.wd : null, dayStr(), mine && mine.fatigue ? mine.fatigue : null);
     setSaved(true);
   };
   const list = soreList().slice().reverse();
@@ -54,11 +53,6 @@ export default function Soreness() {
             <LevelSwipe value={level} onChange={(v) => { setLevel(v); setSaved(false); }} label={t('sore.now')} />
             <div className="row between ls-ends muted small"><span>{t('sore.none')}</span><span>{t('sore.hard')}</span></div>
             <span className="sore-chip" style={{ '--c': levelColor(level) }}>{level} · {t(`sore.${levelWord(level)}`)}</span>
-            <b>{t('fat.now')}</b>
-            <span className="muted small">{t('fat.hint')}</span>
-            <LevelSwipe value={fatigue} onChange={(v) => { setFatigue(v); setSaved(false); }} label={t('fat.now')} />
-            <div className="row between ls-ends muted small"><span>{t('fat.none')}</span><span>{t('fat.hard')}</span></div>
-            <span className="sore-chip" style={{ '--c': levelColor(fatigue) }}>{fatigue}</span>
           </>
         )}
         {coachOn && tab === 'zones' && (
