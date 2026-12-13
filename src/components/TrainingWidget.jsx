@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
+import WorkoutSheet from './WorkoutSheet.jsx';
+import FatigueSheet from './FatigueSheet.jsx';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { dayStr } from '../lib/diary.js';
 import { iso, slotsOn, useSchedule } from '../lib/schedule.js';
 import { addEntry, credited, lvName, myTotals, skip, skipped, useTraining } from '../lib/workouts.js';
 import { lastSore, useSore } from '../lib/soreness.js';
+import { useFatigue } from '../lib/fatigue.js';
 
 const hm = (d) => d.getHours() * 60 + d.getMinutes();
 const toMin = (s) => { const [h, m] = String(s).split(':'); return (parseInt(h, 10) || 0) * 60 + (parseInt(m, 10) || 0); };
@@ -84,12 +87,15 @@ export default function TrainingWidget() {
   const { user } = useAuth();
   const tr = useTraining(user);
   useSore();
+  const [sheet, setSheet] = useState('');
+  const fatToday = useFatigue();
   const pend = usePendingClasses(tr.tick);
   const tot = myTotals(dayStr());
   const { level, settings } = tr;
   const lvTitle = lvName(level, locale);
   const sore = lastSore();
-  const fat = tot.rpe > 0 ? String(tot.rpe).replace('.', ',') : '';
+  const fat = fatToday > 0 ? String(fatToday) : tot.rpe > 0 ? String(tot.rpe).replace('.', ',') : '';
+  const fatSub = fatToday > 0 ? t('tw.today') : fat ? t('tw.perWeek') : t('tw.noData');
   const ago = (d) => {
     const n = Math.round((new Date(dayStr()) - new Date(d)) / 86400000);
     return n <= 0 ? t('tw.today') : n === 1 ? t('tw.yesterday') : t('tw.daysAgo', { n });
@@ -109,18 +115,20 @@ export default function TrainingWidget() {
         </span>
       </Link>
       <div className="tw-pair">
-        <Link to="/training" className="tw-mini"><b>{t('wk.activity')}</b>
-          <span className="tw-mini-in"><Ring pct={(tot.min / settings.act_goal) * 100} label={tot.min} /><span className="muted small">{t('wk.of', { n: settings.act_goal })}</span></span></Link>
-        <Link to="/training" className="tw-mini"><b>{t('wk.steps')}</b>
-          <span className="tw-mini-in"><Ring pct={(tot.steps / settings.steps_goal) * 100} label={tot.steps >= 1000 ? (tot.steps / 1000).toFixed(1).replace('.', ',') + 'к' : tot.steps} /><span className="muted small">{t('wk.stepsOf', { n: settings.steps_goal >= 1000 ? Math.round(settings.steps_goal / 1000) + 'к' : settings.steps_goal })}</span></span></Link>
+        <button type="button" className="tw-mini" onClick={() => setSheet('a')}><b>{t('wk.activity')}</b>
+          <span className="tw-mini-in"><Ring pct={(tot.min / settings.act_goal) * 100} label={tot.min} /><span className="muted small">{t('wk.of', { n: settings.act_goal })}</span></span></button>
+        <button type="button" className="tw-mini" onClick={() => setSheet('a')}><b>{t('wk.steps')}</b>
+          <span className="tw-mini-in"><Ring pct={(tot.steps / settings.steps_goal) * 100} label={tot.steps >= 1000 ? (tot.steps / 1000).toFixed(1).replace('.', ',') + 'к' : tot.steps} /><span className="muted small">{t('wk.stepsOf', { n: settings.steps_goal >= 1000 ? Math.round(settings.steps_goal / 1000) + 'к' : settings.steps_goal })}</span></span></button>
       </div>
       <div className="tw-pair">
-        <Link to="/training" className="tw-mini"><b>{t('tw.fatigue')}</b>
-          <span className="tw-mini-in"><span className="tw-num">{fat || '—'}<small> / 10</small></span><span className="muted small">{fat ? t('tw.perWeek') : t('tw.noData')}</span></span></Link>
+        <button type="button" className="tw-mini" onClick={() => setSheet('f')}><b>{t('tw.fatigue')}</b>
+          <span className="tw-mini-in tw-col"><span className="tw-num">{fat || '—'}<small> / 10</small></span><span className="muted small">{fatSub}</span></span></button>
         <Link to="/soreness" className="tw-mini"><b>{t('sore.title')}</b>
-          <span className="tw-mini-in"><span className="tw-num">{sore ? sore.level : '—'}<small> / 10</small></span><span className="muted small">{sore ? ago(sore.day) : t('tw.noData')}</span></span></Link>
+          <span className="tw-mini-in tw-col"><span className="tw-num">{sore ? sore.level : '—'}<small> / 10</small></span><span className="muted small">{sore ? ago(sore.day) : t('tw.noData')}</span></span></Link>
       </div>
       {pend.map((c) => <ClassConfirm key={c.key} c={c} />)}
+      <WorkoutSheet open={sheet === 'a'} onClose={() => setSheet('')} tab0="a" only="a" />
+      {sheet === 'f' && <FatigueSheet onClose={() => setSheet('')} />}
     </section>
   );
 }

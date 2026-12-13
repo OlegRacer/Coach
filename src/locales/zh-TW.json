@@ -1585,5 +1585,10 @@
   "tw.noData": "尚無資料",
   "tw.today": "今天",
   "tw.yesterday": "昨天",
-  "tw.daysAgo": "{n} 天前"
+  "tw.daysAgo": "{n} 天前",
+  "tw.fatTitle": "今天的疲勞",
+  "tw.fatHint": "評估你現在有多累。",
+  "tw.fatLow": "1 · 精神飽滿",
+  "tw.fatHigh": "10 · 筋疲力盡",
+  "tw.fatClear": "清除評分"
 }

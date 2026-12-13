@@ -23,7 +23,7 @@ const PRESETS = ['bike', 'walk', 'run', 'swim', 'badminton', 'dance'];
 const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
 
 // «Записати тренування»: силові (кілька вправ, у кожної свої підходи) або активність + кроки.
-export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
+export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '', only = '' }) {
   const { t } = useI18n();
   const L = useL();
   const { user, isAdmin } = useAuth();
@@ -32,7 +32,8 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
   const [chooser, setChooser] = useState(false);
   useScrollLock(open);
   const [sheetRef, drag] = useSheetDrag(open, onClose);
-  const [tab, setTab] = useState('s');
+  const [tab, setTab] = useState(tab0 || 's');
+  useEffect(() => { if (open && tab0) setTab(tab0); }, [open, tab0]);
   const [exs, setExs] = useState([]); // {key,id?,name,open,sets:[{r,kg,w}]}
   const [adding, setAdding] = useState(false);
   const [q, setQ] = useState('');
@@ -169,11 +170,13 @@ export default function WorkoutSheet({ open, onClose, day = dayStr() }) {
         <div className="sheet-head"><span className="sheet-grab" aria-hidden="true" /></div>
         <div className="sheet-body macro-food wk-sheet">
           <h2 className="h2">{t('wk.newRecord')}</h2>
+          {!only && (
           <div className="wk-tabs" role="tablist">
             {['s', 'a', 'g'].map((k) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(k === 's' ? 'wk.tabS' : k === 'a' ? 'wk.tabA' : 'wk.tabG')}</button>
             ))}
           </div>
+          )}
 
           {tab === 's' && (
             <>

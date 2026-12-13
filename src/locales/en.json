@@ -1585,5 +1585,10 @@
   "tw.noData": "no data yet",
   "tw.today": "today",
   "tw.yesterday": "yesterday",
-  "tw.daysAgo": "{n} days ago"
+  "tw.daysAgo": "{n} days ago",
+  "tw.fatTitle": "Fatigue today",
+  "tw.fatHint": "Rate how tired you are right now.",
+  "tw.fatLow": "1 · fresh",
+  "tw.fatHigh": "10 · exhausted",
+  "tw.fatClear": "Clear rating"
 }

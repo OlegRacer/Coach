@@ -68,7 +68,7 @@ export function totals(src, end = dayStr()) {
       ds += setsOf(e);
       min += minutesOf(e);
       if (e.kind === 'k') steps = Number(e.n) || 0;
-      if (e.kind === 's' && e.rpe) { rpeSum += e.rpe; rpeN += 1; }
+      if ((e.kind === 's' || e.kind === 'a') && e.rpe) { rpeSum += e.rpe; rpeN += 1; }
     });
     sets += ds;
     if (ds > 0) strDays += 1;

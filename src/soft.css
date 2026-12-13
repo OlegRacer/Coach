@@ -1075,3 +1075,5 @@ html[data-theme="light"] .tp-lv.mid{color:#8a5d10}html[data-theme="light"] .tp-l
 .tp-strip-ck{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
 .tp-strip.on .tp-strip-ck{background:var(--soft-bg);color:var(--soft-fg);border-color:var(--soft-bg)}
 .tw-num{font-size:30px;font-weight:800;line-height:1}.tw-num small{font-size:13px;font-weight:600;opacity:.6}
+button.tw-mini{border:0;font:inherit;text-align:left;cursor:pointer}
+.tw-mini-in.tw-col{flex-direction:column;align-items:flex-start;gap:4px}.tw-num{white-space:nowrap}
