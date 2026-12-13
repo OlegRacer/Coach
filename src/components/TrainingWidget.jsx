@@ -127,7 +127,7 @@ export default function TrainingWidget() {
           <span className="tw-mini-in tw-col"><span className="tw-num">{sore ? sore.level : '—'}<small> / 10</small></span><span className="muted small">{sore ? ago(sore.day) : t('tw.noData')}</span></span></Link>
       </div>
       {pend.map((c) => <ClassConfirm key={c.key} c={c} />)}
-      <WorkoutSheet open={sheet === 'a'} onClose={() => setSheet('')} tab0="a" only="a" />
+      <WorkoutSheet open={sheet === 'a'} onClose={() => setSheet('')} tab0="a" />
       {sheet === 'f' && <FatigueSheet onClose={() => setSheet('')} />}
     </section>
   );
