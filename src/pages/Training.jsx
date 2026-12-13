@@ -84,7 +84,7 @@ export default function Training() {
           </div>
         ))}
       </section>
-      <WorkoutSheet open={rec} onClose={() => setRec(false)} />
+      <WorkoutSheet open={rec} onClose={() => setRec(false)} tab0="a" only="a" />
     </main>
   );
 }
