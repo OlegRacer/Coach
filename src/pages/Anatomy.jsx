@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import TopBar from '../components/TopBar.jsx';
-import WkCard from '../components/WkCard.jsx';
+import WkCard, { SecProgCard } from '../components/WkCard.jsx';
+import { useContent } from '../lib/content.jsx';
 import { matchZones, useMine, usePrograms } from '../lib/wk.js';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
@@ -35,6 +36,7 @@ export default function Anatomy() {
   const { t } = useI18n();
   const { ready, details, user } = useAuth();
   const pg = usePrograms(user && user.id);
+  const { rawSections } = useContent();
   const mine = useMine(user && user.id);
   // Модель тіла: за замовчуванням за статтю з анкети, можна перемкнути (вибір запам'ятовується)
   const [model, setModel] = useState(() => {
@@ -59,6 +61,10 @@ export default function Anatomy() {
   // Вибрані «листки» (найдрібніші зони). ?m= може містити і групу, вона розгортається в півзони.
   const sel = expand((params.get('m') || '').split(',').filter(Boolean));
   const progs = matchZones(pg.list, sel);
+  // розділи з галочкою «Програма тренувань» і вибраними зонами
+  const secProgs = matchZones(rawSections.filter((x) => x.is_program && x.published && (x.zones || []).length).map((x) => ({ id: x.id, zones: x.zones, level: x.program_level || 'mid', sec: x })), sel);
+  const LV = ['light', 'mid', 'hard'];
+  const shown = [...progs.map((p) => ({ key: p.id, lv: LV.indexOf(p.level), node: <WkCard key={p.id} p={p} run={pg.runs[p.id]} /> })), ...secProgs.map((x) => ({ key: 's' + x.id, lv: LV.indexOf(x.level), node: <SecProgCard key={'s' + x.id} sec={x.sec} /> }))].sort((a, b) => a.lv - b.lv);
   const mineP = pg.list.filter((p) => p.assigned);
   const cont = pg.list.map((p) => ({ p, r: pg.runs[p.id] })).filter((x) => x.r && x.p.kind === 'plan' && Object.keys(x.r.done || {}).length < x.p.n && Object.keys(x.r.done || {}).length > 0).sort((a, b) => String(b.r.at).localeCompare(String(a.r.at)))[0];
 
@@ -212,8 +218,8 @@ export default function Anatomy() {
       {sel.size > 0 && (
         <section className="stack">
           <h2 className="h2 section-title">{t('tp.programsFor', { name: names.join(', ') })}</h2>
-          {progs.map((p) => <WkCard key={p.id} p={p} run={pg.runs[p.id]} />)}
-          {!progs.length && <p className="muted">{t('tp.noPrograms')}</p>}
+          {shown.map((x) => x.node)}
+          {!shown.length && <p className="muted">{t('tp.noPrograms')}</p>}
         </section>
       )}
       <section className="stack">

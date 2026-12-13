@@ -14,7 +14,7 @@ import SectionTile from '../components/SectionIcon.jsx';
 import useSortable from '../lib/useSortable.js';
 import useAddContent from '../admin/useAddContent.js';
 import { supabase } from '../lib/supabase.js';
-import WkCard from '../components/WkCard.jsx';
+import WkCard, { SecProgCard } from '../components/WkCard.jsx';
 import { usePrograms } from '../lib/wk.js';
 import { posterUrl } from '../lib/poster.js';
 
@@ -165,6 +165,7 @@ export default function Section() {
           )}
         </div>
       ) : null} />
+      {!pick && sec && sec.is_program && <SecProgCard sec={sec} />}
       {!pick && secProgs.map((x) => <WkCard key={x.id} p={x} run={wkp.runs[x.id]} />)}
       {!full && (
         <div className="card partial-note">

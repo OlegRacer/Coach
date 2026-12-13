@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './supabase.js';
 import { expand } from './muscles.js';
-import { estMin, normProgram, normWorkout, programSeq, todayISO } from './workoutPlan.js';
+import { estMin, normItem, normProgram, normWorkout, programSeq, todayISO } from './workoutPlan.js';
 
 export const LEVELS = ['light', 'mid', 'hard'];
 const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
@@ -130,4 +130,16 @@ export function useMine(uid) {
     return {};
   };
   return { list, save, remove, reload: load };
+}
+
+// Програма-розділ (розділ з галочкою «Програма тренувань»): вправи й підходи беруться з розділу.
+// Підходи й повтори тренер задає текстом («10», «8-12»), тому беремо перше число.
+const num = (v, d) => { const m = String(v == null ? '' : v).match(/\d+/); return m ? Number(m[0]) : d; };
+export function sectionItems(sec, exs, titleOf) {
+  const sets = (sec && sec.program_sets) || {};
+  return exs.filter((e) => e && !e.locked && e.published !== false).map((e) => {
+    const q = sets[e.id] || {};
+    const timed = q.m === 't';
+    return normItem({ id: e.id, n: titleOf(e), mode: timed ? 'time' : 'reps', sets: num(q.s, 3), reps: num(q.r, 10), sec: num(q.t, 45), rest: 45 });
+  });
 }

@@ -1590,5 +1590,8 @@
   "tw.fatHint": "評估你現在有多累。",
   "tw.fatLow": "1 · 精神飽滿",
   "tw.fatHigh": "10 · 筋疲力盡",
-  "tw.fatClear": "清除評分"
+  "tw.fatClear": "清除評分",
+  "tp.levelLabel": "課程等級（選填）",
+  "tp.exercisesN": "{n} 個動作",
+  "tp.zonesSecHint": "學員選擇這些部位時，課程會出現在「訓練」分頁。"
 }

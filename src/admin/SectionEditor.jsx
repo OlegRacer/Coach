@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useContent, useL, mediaUrl } from '../lib/content.jsx';
+import { GROUPS } from '../lib/muscles.js';
 import PlanPicker from './PlanPicker.jsx';
 import { Thumb } from '../pages/Section.jsx';
 import AudiencePicker from './AudiencePicker.jsx';
@@ -31,7 +32,7 @@ export default function SectionEditor() {
   const [pickOpen, setPickOpen] = useState(false);
 
   useEffect(() => {
-    if (sec && !f) setF({ title: sec.title, hint: sec.hint, icon: sec.icon, color: sec.color, published: sec.published, audience: sec.audience || [], free: !!sec.free, is_program: !!sec.is_program, program_exercises: sec.program_exercises || [], program_sets: sec.program_sets || {}, days_per_week: sec.days_per_week || '' });
+    if (sec && !f) setF({ title: sec.title, hint: sec.hint, icon: sec.icon, color: sec.color, published: sec.published, audience: sec.audience || [], free: !!sec.free, is_program: !!sec.is_program, zones: sec.zones || [], program_level: sec.program_level || null, program_exercises: sec.program_exercises || [], program_sets: sec.program_sets || {}, days_per_week: sec.days_per_week || '' });
   }, [sec, f]);
 
   if (!ready) return <main className="page" />;
@@ -182,6 +183,22 @@ export default function SectionEditor() {
                 );
               })}
               <small className="muted">{t('content.programExercisesHint')}</small>
+            </div>
+          )}
+          {f.is_program && (
+            <div className="stack">
+              <span className="muted small">{t('tp.zonesLabel')}</span>
+              <div className="chips">
+                {GROUPS.map((g) => {
+                  const on = (f.zones || []).includes(g.id);
+                  return <button key={g.id} type="button" className={'chip' + (on ? ' active' : '')} aria-pressed={on} onClick={() => set('zones', on ? f.zones.filter((z) => z !== g.id) : [...(f.zones || []), g.id])}>{t('muscle.' + g.id)}</button>;
+                })}
+              </div>
+              <small className="muted">{t('tp.zonesSecHint')}</small>
+              <span className="muted small">{t('tp.levelLabel')}</span>
+              <div className="chips">
+                {['light', 'mid', 'hard'].map((lv) => <button key={lv} type="button" className={'chip' + (f.program_level === lv ? ' active' : '')} aria-pressed={f.program_level === lv} onClick={() => set('program_level', f.program_level === lv ? null : lv)}>{t('tp.lv.' + lv)}</button>)}
+              </div>
             </div>
           )}
           {f.is_program && (

@@ -1590,5 +1590,8 @@
   "tw.fatHint": "Rate how tired you are right now.",
   "tw.fatLow": "1 · fresh",
   "tw.fatHigh": "10 · exhausted",
-  "tw.fatClear": "Clear rating"
+  "tw.fatClear": "Clear rating",
+  "tp.levelLabel": "Program level (optional)",
+  "tp.exercisesN": "{n} exercises",
+  "tp.zonesSecHint": "The program shows up in the Training tab when a student picks these zones."
 }

@@ -9,7 +9,7 @@ import { dayStr } from '../lib/diary.js';
 import { addEntry, lastSetOf, useTraining } from '../lib/workouts.js';
 import { sendSession } from '../lib/workoutSession.js';
 import { programSeq, stepsOf } from '../lib/workoutPlan.js';
-import { useBody, useMine, usePrograms, useRun } from '../lib/wk.js';
+import { sectionItems, useBody, useMine, usePrograms, useRun } from '../lib/wk.js';
 
 const mmss = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
@@ -33,14 +33,14 @@ export default function WorkoutPlayer() {
   const { t } = useI18n();
   const L = useL();
   const { user, isAdmin } = useAuth();
-  const { exercise } = useContent();
+  const { exercise, section, exercisesOf, programExercisesOf } = useContent();
   const tr = useTraining(user);
   const mine = useMine(user && user.id);
   const [psid, pidx] = kind === 'p' ? String(id).split('~') : ['', ''];
   const pg = usePrograms(user && user.id);
   const pb = useBody(kind === 'p' ? psid : '', user && user.id);
   const pr = useRun(user && user.id, psid);
-  const back = kind === 'p' ? (pg.list.find((x) => x.id === psid) || {}).kind === 'plan' ? `/wk/${psid}` : '/anatomy' : '/anatomy';
+  const back = kind === 'c' ? `/section/${id}` : kind === 'p' ? (pg.list.find((x) => x.id === psid) || {}).kind === 'plan' ? `/wk/${psid}` : '/anatomy' : '/anatomy';
 
   const src = useMemo(() => {
     if (kind === 'p') {
@@ -52,9 +52,15 @@ export default function WorkoutPlayer() {
       const multi = programSeq(prog).length > 1;
       return { title: meta ? (multi && w.title ? `${meta.title} · ${w.title}` : meta.title) : w.title, workout: { items: w.items } };
     }
+    if (kind === 'c') {
+      const sec = section(id);
+      if (!sec || !sec.is_program) return null;
+      const items = sectionItems(sec, [...exercisesOf(id), ...programExercisesOf(id)], (e) => L(e.title));
+      return items.length ? { title: L(sec.title), workout: { items } } : null;
+    }
     const m = mine.list.find((x) => x.id === id);
     return m ? { title: m.title, workout: m.workout } : null;
-  }, [kind, id, psid, pidx, pb.body, pg.list, mine.list]);
+  }, [kind, id, psid, pidx, pb.body, pg.list, mine.list, section, exercisesOf, programExercisesOf]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const steps = useMemo(() => (src ? stepsOf(src.workout.items) : []), [src]);
   const runKey = `wp:run:${kind}:${id}`;
