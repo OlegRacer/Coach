@@ -74,7 +74,7 @@ export function totals(src, end = dayStr()) {
     if (ds > 0) strDays += 1;
     if (steps != null) { stepSum += steps; stepDays += 1; }
   });
-  return { sets, min, steps: stepDays ? Math.round(stepSum / stepDays) : 0, rpe: rpeN ? Math.round((rpeSum / rpeN) * 10) / 10 : 0, strDays };
+  return { sets, min, steps: stepDays ? Math.round(stepSum / stepDays) : 0, rpe: rpeN ? Math.round((rpeSum / rpeN) * 10) / 10 : 0, rpeSum, rpeN, strDays };
 }
 export const myTotals = (end) => totals(getEntries, end);
 export const todaySteps = () => {

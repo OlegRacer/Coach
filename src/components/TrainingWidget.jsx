@@ -9,7 +9,7 @@ import { dayStr } from '../lib/diary.js';
 import { iso, slotsOn, useSchedule } from '../lib/schedule.js';
 import { addEntry, credited, lvName, myTotals, skip, skipped, useTraining } from '../lib/workouts.js';
 import { lastSore, useSore } from '../lib/soreness.js';
-import { useFatigue } from '../lib/fatigue.js';
+import { useFatigue, weekFatigue } from '../lib/fatigue.js';
 
 const hm = (d) => d.getHours() * 60 + d.getMinutes();
 const toMin = (s) => { const [h, m] = String(s).split(':'); return (parseInt(h, 10) || 0) * 60 + (parseInt(m, 10) || 0); };
@@ -94,8 +94,9 @@ export default function TrainingWidget() {
   const { level, settings } = tr;
   const lvTitle = lvName(level, locale);
   const sore = lastSore();
-  const fat = fatToday > 0 ? String(fatToday) : tot.rpe > 0 ? String(tot.rpe).replace('.', ',') : '';
-  const fatSub = fatToday > 0 ? t('tw.today') : fat ? t('tw.perWeek') : t('tw.noData');
+  const wf = weekFatigue(tot);
+  const fat = wf > 0 ? String(wf).replace('.', ',') : '';
+  const fatSub = fatToday > 0 ? `${t('tw.today')}: ${fatToday}` : fat ? t('tw.perWeek') : t('tw.noData');
   const ago = (d) => {
     const n = Math.round((new Date(dayStr()) - new Date(d)) / 86400000);
     return n <= 0 ? t('tw.today') : n === 1 ? t('tw.yesterday') : t('tw.daysAgo', { n });

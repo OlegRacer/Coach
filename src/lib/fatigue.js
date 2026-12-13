@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { dayStr } from './diary.js';
+import { lastDays } from './workouts.js';
+import { soreList } from './soreness.js';
 
 // Втома, яку учень поставив сам (плитка «Втома» у віджеті): {day: 1..10}. Зберігається на телефоні.
 const KEY = 'work:fatigue';
@@ -23,4 +25,15 @@ export function useFatigue() {
     return () => window.removeEventListener(EV, on);
   }, []);
   return fatigueOn();
+}
+
+// Середня втома за 7 днів: оцінки після занять і тренувань (tot.rpeSum/rpeN із totals), оцінки з плитки і втома з опитування крепатури.
+export function weekFatigue(tot) {
+  const days = new Set(lastDays(7));
+  let sum = (tot && tot.rpeSum) || 0;
+  let n = (tot && tot.rpeN) || 0;
+  const m = read();
+  Object.keys(m).forEach((d) => { if (days.has(d)) { sum += Number(m[d]) || 0; n += 1; } });
+  soreList().forEach((x) => { if (days.has(x.day) && Number(x.fatigue) > 0) { sum += Number(x.fatigue); n += 1; } });
+  return n ? Math.round((sum / n) * 10) / 10 : 0;
 }

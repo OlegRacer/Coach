@@ -45,7 +45,7 @@ export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '',
   const [steps, setStepsV] = useState('');
   useEffect(() => {
     if (!open) return;
-    setTab('s'); setExs([]); setAdding(false); setQ(''); setOwn(''); setRpe(0); setAn(''); setMin(''); setInten('m'); setChooser(false);
+    setTab(tab0 || 's'); setExs([]); setAdding(false); setQ(''); setOwn(''); setRpe(0); setAn(''); setMin(''); setInten('m'); setChooser(false);
     // Повернулись із розділу з обраною вправою: відновлюємо чернетку й додаємо вправу
     try {
       const p = JSON.parse(sessionStorage.getItem('wk:pick') || 'null');
@@ -58,7 +58,7 @@ export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '',
     } catch { /* без сховища чернетки немає */ }
     const s = todaySteps();
     setStepsV(s ? String(s) : '');
-  }, [open]);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   // Групові заняття з розкладу: свої (учень) або всі (тренер/адмін), сьогодні й учора
   const sch = useSchedule();
   const [, bump] = useState(0);
