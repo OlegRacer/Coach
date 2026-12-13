@@ -8,7 +8,8 @@ import { useContent, useL, mediaUrl } from '../lib/content.jsx';
 import { dayStr } from '../lib/diary.js';
 import { addEntry, lastSetOf, useTraining } from '../lib/workouts.js';
 import { sendSession } from '../lib/workoutSession.js';
-import { programSeq, stepsOf, useMyWorkouts, useProgramRun, useSectionPrograms, useSectionWorkouts } from '../lib/workoutPlan.js';
+import { programSeq, stepsOf } from '../lib/workoutPlan.js';
+import { useBody, useMine, usePrograms, useRun } from '../lib/wk.js';
 
 const mmss = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
@@ -32,31 +33,28 @@ export default function WorkoutPlayer() {
   const { t } = useI18n();
   const L = useL();
   const { user, isAdmin } = useAuth();
-  const { section, exercise } = useContent();
+  const { exercise } = useContent();
   const tr = useTraining(user);
-  const sw = useSectionWorkouts(user && user.id);
-  const mine = useMyWorkouts(user && user.id);
-  const sp = useSectionPrograms(user && user.id);
+  const mine = useMine(user && user.id);
   const [psid, pidx] = kind === 'p' ? String(id).split('~') : ['', ''];
-  const pr = useProgramRun(user && user.id, psid);
-  const back = kind === 'p' ? `/program/${psid}` : '/workouts';
+  const pg = usePrograms(user && user.id);
+  const pb = useBody(kind === 'p' ? psid : '', user && user.id);
+  const pr = useRun(user && user.id, psid);
+  const back = kind === 'p' ? (pg.list.find((x) => x.id === psid) || {}).kind === 'plan' ? `/wk/${psid}` : '/anatomy' : '/anatomy';
 
   const src = useMemo(() => {
     if (kind === 'p') {
-      const s = section(psid);
-      const prog = sp.map[psid];
+      const meta = pg.list.find((x) => x.id === psid);
+      const prog = pb.body;
       const st = prog ? programSeq(prog)[Number(pidx)] : null;
       const w = st ? prog.workouts.find((x) => x.id === st.wid) : null;
-      return s && w ? { title: `${L(s.title)} · ${w.title || Number(pidx) + 1}`, workout: { items: w.items } } : null;
-    }
-    if (kind === 's') {
-      const s = section(id);
-      const w = sw.map[id];
-      return s && w ? { title: L(s.title), workout: w } : null;
+      if (!w) return null;
+      const multi = programSeq(prog).length > 1;
+      return { title: meta ? (multi && w.title ? `${meta.title} · ${w.title}` : meta.title) : w.title, workout: { items: w.items } };
     }
     const m = mine.list.find((x) => x.id === id);
     return m ? { title: m.title, workout: m.workout } : null;
-  }, [kind, id, psid, pidx, section, sw.map, sp.map, mine.list, L]);
+  }, [kind, id, psid, pidx, pb.body, pg.list, mine.list]);
 
   const steps = useMemo(() => (src ? stepsOf(src.workout.items) : []), [src]);
   const runKey = `wp:run:${kind}:${id}`;

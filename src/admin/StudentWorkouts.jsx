@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
-import { useContent, useL } from '../lib/content.jsx';
 import { supabase } from '../lib/supabase.js';
-import { programSeq, useSectionPrograms } from '../lib/workoutPlan.js';
+import { usePrograms } from '../lib/wk.js';
 import { report } from '../lib/workoutSession.js';
 
 const mmss = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
@@ -12,10 +11,8 @@ const mmss = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 // Показується, поки діє ведення або поки на сервері лишились дані: їх видаляє лише тренер кнопкою.
 export default function StudentWorkouts({ studentId, coaching }) {
   const { t, locale } = useI18n();
-  const L = useL();
   const { user } = useAuth();
-  const { section } = useContent();
-  const sp = useSectionPrograms(user && user.id);
+  const pg = usePrograms(user && user.id);
   const [rows, setRows] = useState(null);
   const [runs, setRuns] = useState([]);
   const [open, setOpen] = useState('');
@@ -23,8 +20,8 @@ export default function StudentWorkouts({ studentId, coaching }) {
   const [msg, setMsg] = useState('');
   const load = useCallback(async () => {
     const [a, b] = await Promise.all([
-      supabase.from('workout_sessions').select('id, title, started_at, ended_at, data').eq('student_id', studentId).order('started_at', { ascending: false }).limit(30),
-      supabase.from('program_runs').select('section_id, started_on, done').eq('student_id', studentId)
+      supabase.from('wk_sessions').select('id, title, started_at, ended_at, data').eq('student_id', studentId).order('started_at', { ascending: false }).limit(30),
+      supabase.from('wk_runs').select('program_id, started_on, done').eq('student_id', studentId)
     ]);
     setRows(a.error ? [] : a.data || []);
     setRuns(b.error ? [] : b.data || []);
@@ -33,7 +30,7 @@ export default function StudentWorkouts({ studentId, coaching }) {
   const clear = async () => {
     if (!armed) { setArmed(true); setTimeout(() => setArmed(false), 4000); return; }
     setArmed(false);
-    const { error } = await supabase.rpc('clear_workout_data', { p_student: studentId });
+    const { error } = await supabase.rpc('wk_clear_data', { p_student: studentId });
     if (error) { setMsg(error.message); return; }
     setMsg(t('wp.cCleared'));
     load();
@@ -44,13 +41,13 @@ export default function StudentWorkouts({ studentId, coaching }) {
   return (
     <section className="card stack wp-coach">
       <h2 className="h2">{t('wp.cTitle')}</h2>
-      {runs.filter((r) => section(r.section_id)).map((r) => {
-        const total = sp.map[r.section_id] ? programSeq(sp.map[r.section_id]).length : 0;
+      {runs.filter((r) => pg.list.some((x) => x.id === r.program_id)).map((r) => {
+        const m = pg.list.find((x) => x.id === r.program_id);
         const n = Object.keys(r.done || {}).length;
         return (
-          <div key={r.section_id} className="wp-day">
+          <div key={r.program_id} className="wp-day">
             <span className="wp-day-n">{n}</span>
-            <span className="wp-day-t"><b>{L(section(r.section_id).title)}</b><small>{t('wp.progress', { a: n, b: total || '?' })}</small></span>
+            <span className="wp-day-t"><b>{m.title}</b><small>{t('wp.progress', { a: n, b: m.n })}</small></span>
           </div>
         );
       })}

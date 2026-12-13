@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import TopBar from '../components/TopBar.jsx';
-import Locked from '../components/Locked.jsx';
+import WkCard from '../components/WkCard.jsx';
+import { matchZones, useMine, usePrograms } from '../lib/wk.js';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
-import { useContent, useL } from '../lib/content.jsx';
 
 import bodyImgM from '../assets/body.webp';
 import litImgM from '../assets/body-lit.webp';
@@ -33,9 +33,9 @@ const FEMALE = build(bodyImgF, litImgF, regionsF);
 // Можна вибрати кілька зон одразу, з різних груп. Вибір зберігається в адресі: ?m=biceps,chest.
 export default function Anatomy() {
   const { t } = useI18n();
-  const { exercisesByMuscles, sectionOpen } = useContent();
-  const L = useL();
-  const { ready, details } = useAuth();
+  const { ready, details, user } = useAuth();
+  const pg = usePrograms(user && user.id);
+  const mine = useMine(user && user.id);
   // Модель тіла: за замовчуванням за статтю з анкети, можна перемкнути (вибір запам'ятовується)
   const [model, setModel] = useState(() => {
     try {
@@ -58,7 +58,9 @@ export default function Anatomy() {
   const [params, setParams] = useSearchParams();
   // Вибрані «листки» (найдрібніші зони). ?m= може містити і групу, вона розгортається в півзони.
   const sel = expand((params.get('m') || '').split(',').filter(Boolean));
-  const items = sel.size ? exercisesByMuscles([...sel]) : [];
+  const progs = matchZones(pg.list, sel);
+  const mineP = pg.list.filter((p) => p.assigned);
+  const cont = pg.list.map((p) => ({ p, r: pg.runs[p.id] })).filter((x) => x.r && x.p.kind === 'plan' && Object.keys(x.r.done || {}).length < x.p.n && Object.keys(x.r.done || {}).length > 0).sort((a, b) => String(b.r.at).localeCompare(String(a.r.at)))[0];
 
   const save = (set) => setParams(set.size ? { m: [...set].join(',') } : {}, { replace: true });
   const toggleLeaf = (id) => {
@@ -87,11 +89,23 @@ export default function Anatomy() {
   const names = LEAVES.filter((l) => sel.has(l.id)).map((l) => muscleName(t, l.id));
 
   if (!ready) return <main className="page" />;
-  if (!sectionOpen('anatomy')) return <Locked section="anatomy" title={t('anatomy.title')} />;
 
   return (
     <main className="page wide anatomy-page">
       <TopBar title={t('anatomy.title')} />
+
+      {mineP.length > 0 && (
+        <section className="stack">
+          <h2 className="h2 section-title">{t('tp.forYou')}</h2>
+          {mineP.map((p) => <WkCard key={p.id} p={p} run={pg.runs[p.id]} />)}
+        </section>
+      )}
+      {cont && !mineP.some((x) => x.id === cont.p.id) && (
+        <section className="stack">
+          <h2 className="h2 section-title">{t('tp.continueH')}</h2>
+          <WkCard p={cont.p} run={cont.r} />
+        </section>
+      )}
 
       <div className="chips anat-model" role="radiogroup" aria-label={t('anatomy.model')}>
         {['male', 'female'].map((m) => (
@@ -197,19 +211,28 @@ export default function Anatomy() {
 
       {sel.size > 0 && (
         <section className="stack">
-          <h2 className="h2 section-title">{t('anatomy.exercisesFor', { name: names.join(', ') })}</h2>
-          <div className="list">
-            {items.map((e) => (
-              <Link key={e.id} to={`/exercise/${e.id}`} className="list-item">
-                <span className="list-main">
-                  <span className="list-title">{L(e.title)}</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-          {!items.length && <p className="muted">{t('anatomy.noExercises')}</p>}
+          <h2 className="h2 section-title">{t('tp.programsFor', { name: names.join(', ') })}</h2>
+          {progs.map((p) => <WkCard key={p.id} p={p} run={pg.runs[p.id]} />)}
+          {!progs.length && <p className="muted">{t('tp.noPrograms')}</p>}
         </section>
       )}
+      <section className="stack">
+        <div className="row between">
+          <h2 className="h2 section-title">{t('tp.myWorkouts')}</h2>
+          <Link to="/wk/new" className="btn-ghost btn-small">+ {t('tp.create')}</Link>
+        </div>
+        {mine.list.map((m) => (
+          <div key={m.id} className="wp-glass wk-card wk-mine">
+            <b className="wk-title">{m.title}</b>
+            <span className="muted small">{t('wp.exCount', { n: m.workout.items.length })}</span>
+            <div className="wk-row">
+              <Link to={`/workout/m/${m.id}`} className="btn-primary wk-btn">▶ {t('tp.start')}</Link>
+              <Link to={`/wk/edit/${m.id}`} className="btn-ghost wk-btn">{t('tp.edit')}</Link>
+            </div>
+          </div>
+        ))}
+        {!mine.list.length && <p className="muted small">{t('tp.noMine')}</p>}
+      </section>
     </main>
   );
 }

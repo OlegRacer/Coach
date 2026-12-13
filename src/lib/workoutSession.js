@@ -6,7 +6,7 @@ const readQ = (uid) => { try { return JSON.parse(localStorage.getItem(qk(uid))) 
 const writeQ = (uid, q) => { try { localStorage.setItem(qk(uid), JSON.stringify(q.slice(-20))); } catch { /* ignore */ } };
 
 async function insert(uid, s) {
-  const { error } = await supabase.from('workout_sessions').insert({ student_id: uid, title: s.title, started_at: s.started_at, ended_at: s.ended_at, data: s.data });
+  const { error } = await supabase.from('wk_sessions').insert({ student_id: uid, title: s.title, started_at: s.started_at, ended_at: s.ended_at, data: s.data });
   // 42501: ведення вже закінчилось, сервер не приймає. Повторювати немає сенсу.
   return !error || error.code === '42501';
 }

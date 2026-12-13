@@ -16,12 +16,10 @@ const Tour = lazy(() => import('./tour/Tour.jsx'));
 const PushBanner = lazy(() => import('./components/PushBanner.jsx'));
 const DiarySync = lazy(() => import('./components/DiarySync.jsx'));
 const PayWatcher = lazy(() => import('./components/PayWatcher.jsx'));
-const Workouts = lazy(() => import('./pages/Workouts.jsx'));
-const WorkoutEdit = lazy(() => import('./pages/WorkoutEdit.jsx'));
+const WkEdit = lazy(() => import('./pages/WkEdit.jsx'));
+const WkProgram = lazy(() => import('./pages/WkProgram.jsx'));
+const AdminWk = lazy(() => import('./admin/AdminWk.jsx'));
 const WorkoutPlayer = lazy(() => import('./pages/WorkoutPlayer.jsx'));
-const SharedWorkout = lazy(() => import('./pages/SharedWorkout.jsx'));
-const Program = lazy(() => import('./pages/Program.jsx'));
-const AdminWorkouts = lazy(() => import('./admin/AdminWorkouts.jsx'));
 
 function useAfterPaint() {
   const [ok, setOk] = useState(false);
@@ -64,7 +62,7 @@ export default function App() {
       {late && <Suspense fallback={null}><PayWatcher /><DiarySync /></Suspense>}
       <PushOpen />
       {late && <Suspense fallback={null}><PushBanner /><Tour /></Suspense>}
-      <AppRoutes extra={<><Route path="/" element={<NextHome />} /><Route path="/profile" element={<ProfilePage />} /><Route path="/workouts" element={<Suspense fallback={null}><Workouts /></Suspense>} /><Route path="/workouts/new" element={<Suspense fallback={null}><WorkoutEdit /></Suspense>} /><Route path="/workouts/edit/:id" element={<Suspense fallback={null}><WorkoutEdit /></Suspense>} /><Route path="/workout/:kind/:id" element={<Suspense fallback={null}><WorkoutPlayer /></Suspense>} /><Route path="/t/:token" element={<Suspense fallback={null}><SharedWorkout /></Suspense>} /><Route path="/program/:id" element={<Suspense fallback={null}><Program /></Suspense>} /><Route path="/admin/workouts" element={<Suspense fallback={null}><AdminWorkouts /></Suspense>} /></>} />
+      <AppRoutes extra={<><Route path="/" element={<NextHome />} /><Route path="/profile" element={<ProfilePage />} /><Route path="/wk/new" element={<Suspense fallback={null}><WkEdit /></Suspense>} /><Route path="/wk/edit/:id" element={<Suspense fallback={null}><WkEdit /></Suspense>} /><Route path="/wk/:id" element={<Suspense fallback={null}><WkProgram /></Suspense>} /><Route path="/workout/:kind/:id" element={<Suspense fallback={null}><WorkoutPlayer /></Suspense>} /><Route path="/admin/wk" element={<Suspense fallback={null}><AdminWk /></Suspense>} /><Route path="/admin/wk/:id" element={<Suspense fallback={null}><AdminWk /></Suspense>} /></>} />
       <TabBar />
     </div>
   );

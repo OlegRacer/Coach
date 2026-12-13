@@ -28,7 +28,7 @@ export default function Training() {
   return (
     <main className="page wide">
       <TopBar title={t('wk.title')} />
-      <Link to="/workouts" className="wp-glass wp-entry">
+      <Link to="/anatomy" className="wp-glass wp-entry">
         <span className="wp-entry-i" aria-hidden="true">▶</span>
         <span className="wp-entry-t"><b>{t('wp.title')}</b><small className="muted">{t('wp.entryHint')}</small></span>
         <span aria-hidden="true">›</span>

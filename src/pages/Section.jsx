@@ -14,7 +14,8 @@ import SectionTile from '../components/SectionIcon.jsx';
 import useSortable from '../lib/useSortable.js';
 import useAddContent from '../admin/useAddContent.js';
 import { supabase } from '../lib/supabase.js';
-import { estMin, hasItems, hasProgram, programSeq, useSectionPrograms, useSectionWorkouts } from '../lib/workoutPlan.js';
+import WkCard from '../components/WkCard.jsx';
+import { usePrograms } from '../lib/wk.js';
 import { posterUrl } from '../lib/poster.js';
 
 // Розділ містить підрозділи і/або вправи (на будь-яку глибину). Закрите учень бачить із замком,
@@ -80,10 +81,8 @@ export default function Section() {
   const L = useL();
   const { byId, needed, missing, only, setOnly } = useEquipment();
   const sec = section(category);
-  const swk = useSectionWorkouts(user && user.id);
-  const wk = swk.map[category];
-  const spg = useSectionPrograms(user && user.id);
-  const pg = spg.map[category];
+  const wkp = usePrograms(user && user.id);
+  const secProgs = wkp.list.filter((x) => x.section_id === category);
   const progText = (id) => {
     const p = sec && sec.program_sets && sec.program_sets[id];
     if (p && p.m === 't' && p.t) return `${p.s ? p.s + ' × ' : ''}${p.t} ${t('wp.s')}`;
@@ -166,20 +165,7 @@ export default function Section() {
           )}
         </div>
       ) : null} />
-      {hasProgram(pg) && !pick && (
-        <Link to={`/program/${category}`} className="wp-glass wp-entry">
-          <span className="wp-entry-i" aria-hidden="true">📅</span>
-          <span className="wp-entry-t"><b>{t('wp.sectionProgram')}</b><small className="muted">{t('wp.workoutsCount', { n: programSeq(pg).length })}</small></span>
-          <span aria-hidden="true">›</span>
-        </Link>
-      )}
-      {hasItems(wk) && !pick && (
-        <Link to={`/workout/s/${category}`} className="wp-glass wp-entry">
-          <span className="wp-entry-i" aria-hidden="true">▶</span>
-          <span className="wp-entry-t"><b>{t('wp.sectionTraining')}</b><small className="muted">{t('wp.exCount', { n: wk.items.length })} · {t('wp.minAbout', { n: estMin(wk.items) })}</small></span>
-          <span aria-hidden="true">›</span>
-        </Link>
-      )}
+      {!pick && secProgs.map((x) => <WkCard key={x.id} p={x} run={wkp.runs[x.id]} />)}
       {!full && (
         <div className="card partial-note">
           <span className="muted small">{t('access.partialNote', { n: total })}</span>
