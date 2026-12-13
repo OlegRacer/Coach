@@ -33,7 +33,7 @@ export default function WkProgram() {
   return (
     <main className="page wide">
       <TopBar title={meta ? meta.title : t('wp.programs')} to="/anatomy" />
-      {meta && <span className={'wk-lv ' + meta.level} style={{ alignSelf: 'flex-start' }}>{t('tp.lv.' + meta.level)}</span>}
+      {meta && <span className={'tp-lv ' + meta.level} style={{ alignSelf: 'flex-start' }}>{t('tp.lv.' + meta.level)}</span>}
       <p className="muted small">{cal ? t('wp.modeCalHint') : t('wp.modeFreeHint')}</p>
       <div className="wp-bar" aria-label={pct + '%'}><i style={{ width: pct + '%' }} /></div>
       <p className="muted small">{t('wp.progress', { a: seq.filter((x) => done[x.idx]).length, b: seq.length })}</p>

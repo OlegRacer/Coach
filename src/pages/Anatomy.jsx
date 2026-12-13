@@ -222,12 +222,12 @@ export default function Anatomy() {
           <Link to="/wk/new" className="btn-ghost btn-small">+ {t('tp.create')}</Link>
         </div>
         {mine.list.map((m) => (
-          <div key={m.id} className="wp-glass wk-card wk-mine">
-            <b className="wk-title">{m.title}</b>
+          <div key={m.id} className="wp-glass tp-card tp-mine">
+            <b className="tp-title">{m.title}</b>
             <span className="muted small">{t('wp.exCount', { n: m.workout.items.length })}</span>
-            <div className="wk-row">
-              <Link to={`/workout/m/${m.id}`} className="btn-primary wk-btn">▶ {t('tp.start')}</Link>
-              <Link to={`/wk/edit/${m.id}`} className="btn-ghost wk-btn">{t('tp.edit')}</Link>
+            <div className="tp-row">
+              <Link to={`/workout/m/${m.id}`} className="btn-primary tp-btn">▶ {t('tp.start')}</Link>
+              <Link to={`/wk/edit/${m.id}`} className="btn-ghost tp-btn">{t('tp.edit')}</Link>
             </div>
           </div>
         ))}

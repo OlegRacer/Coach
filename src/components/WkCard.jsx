@@ -17,23 +17,23 @@ export default function WkCard({ p, run }) {
   const meta = plan ? `${t('tp.weeksN', { n: p.weeks })} · ${t('tp.workoutsN', { n: p.n })}` : p.min ? t('wp.minAbout', { n: p.min }) : '';
   const go = () => nav(plan ? `/wk/${p.id}` : `/workout/p/${p.id}~0`);
   return (
-    <div className={'wp-glass wk-card' + (locked ? ' wk-locked' : '')}>
-      <div className="wk-top">
-        <span className={'wk-lv ' + p.level}>{t('tp.lv.' + p.level)}</span>
-        {p.assigned && <span className="wk-tag">{t('tp.individual')}</span>}
-        <span className="wk-sp" />
+    <div className={'wp-glass tp-card' + (locked ? ' tp-locked' : '')}>
+      <div className="tp-top">
+        <span className={'tp-lv ' + p.level}>{t('tp.lv.' + p.level)}</span>
+        {p.assigned && <span className="tp-tag">{t('tp.individual')}</span>}
+        <span className="tp-sp" />
         <span className="muted small">{meta}</span>
       </div>
-      <b className="wk-title">{p.title}</b>
+      <b className="tp-title">{p.title}</b>
       {locked ? (
         <>
-          <span className="wk-lock">🔒 {t('tp.inSection', { n: sec ? L(sec.title) : '' })}</span>
-          <Link to={`/section/${p.section_id}`} className="btn-ghost wk-btn">{t('tp.howOpen')}</Link>
+          <span className="tp-lock">🔒 {t('tp.inSection', { n: sec ? L(sec.title) : '' })}</span>
+          <Link to={`/section/${p.section_id}`} className="btn-ghost tp-btn">{t('tp.howOpen')}</Link>
         </>
       ) : (
         <>
           {plan && done > 0 && <span className="muted small">{t('wp.progress', { a: done, b: p.n })}</span>}
-          <button type="button" className="btn-primary wk-btn" onClick={go}>{plan ? (done ? t('tp.continue') : t('tp.openProgram')) : '▶ ' + t('tp.start')}</button>
+          <button type="button" className="btn-primary tp-btn" onClick={go}>{plan ? (done ? t('tp.continue') : t('tp.openProgram')) : '▶ ' + t('tp.start')}</button>
         </>
       )}
     </div>

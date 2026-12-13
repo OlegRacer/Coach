@@ -43,17 +43,17 @@ function Library() {
       {list.map((p) => {
         const sec = p.section_id ? section(p.section_id) : null;
         return (
-          <div key={p.id} className="wp-glass wk-card">
-            <div className="wk-top">
-              <span className={'wk-lv ' + p.level}>{t('tp.lv.' + p.level)}</span>
-              {!p.published && <span className="wk-tag">{t('content.draft')}</span>}
-              <span className="wk-sp" />
+          <div key={p.id} className="wp-glass tp-card">
+            <div className="tp-top">
+              <span className={'tp-lv ' + p.level}>{t('tp.lv.' + p.level)}</span>
+              {!p.published && <span className="tp-tag">{t('content.draft')}</span>}
+              <span className="tp-sp" />
               <span className="muted small">{p.kind === 'plan' ? `${t('tp.weeksN', { n: p.n_weeks })} · ${t('tp.workoutsN', { n: p.n_workouts })}` : p.est_min ? t('wp.minAbout', { n: p.est_min }) : ''}</span>
             </div>
-            <b className="wk-title">{p.title}</b>
-            <div className="chips">{(p.zones || []).map((z) => <span key={z} className="chip wk-zchip">{t('muscle.' + z)}</span>)}</div>
+            <b className="tp-title">{p.title}</b>
+            <div className="chips">{(p.zones || []).map((z) => <span key={z} className="chip tp-zchip">{t('muscle.' + z)}</span>)}</div>
             <span className="muted small">{p.section_id ? `${t('tp.inSectionShort')}: ${sec ? L(sec.title) : '—'}` : `🔒 ${t('tp.onlyStudents', { n: stu[p.id] || 0 })}`}</span>
-            <Link to={`/admin/wk/${p.id}`} className="btn-ghost wk-btn">{t('tp.edit')}</Link>
+            <Link to={`/admin/wk/${p.id}`} className="btn-ghost tp-btn">{t('tp.edit')}</Link>
           </div>
         );
       })}
@@ -173,13 +173,13 @@ function Editor({ id }) {
           <>
             <p className="muted small">{t('tp.whoStudentsHint')}</p>
             <input className="field" value={q} placeholder={t('tp.searchStudent')} onChange={(e) => setQ(e.target.value)} />
-            <div className="wk-strips">
+            <div className="tp-strips">
               {shown.map((p) => {
                 const on = stu.includes(p.id);
                 return (
-                  <button key={p.id} type="button" className={'wk-strip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => setStu(flip(stu, p.id))}>
-                    <span className="wk-strip-n">{p.full_name || p.email}<small>{p.full_name ? p.email : ''}</small></span>
-                    <span className="wk-strip-ck">{on ? '✓' : ''}</span>
+                  <button key={p.id} type="button" className={'tp-strip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => setStu(flip(stu, p.id))}>
+                    <span className="tp-strip-n">{p.full_name || p.email}<small>{p.full_name ? p.email : ''}</small></span>
+                    <span className="tp-strip-ck">{on ? '✓' : ''}</span>
                   </button>
                 );
               })}

@@ -13,13 +13,13 @@ import PlanPicker from '../admin/PlanPicker.jsx';
 // Скляні смужки вибору замість випадного списку
 function Strips({ value, onChange, options, label }) {
   return (
-    <div className="wk-strips" role="radiogroup" aria-label={label}>
+    <div className="tp-strips" role="radiogroup" aria-label={label}>
       {options.map((o) => {
         const on = value === o.value;
         return (
-          <button key={o.value} type="button" role="radio" aria-checked={on} className={'wk-strip' + (on ? ' on' : '')} onClick={() => onChange(o.value)}>
-            <span className="wk-strip-n">{o.label}{o.sub ? <small>{o.sub}</small> : null}</span>
-            <span className="wk-strip-ck">{on ? '✓' : ''}</span>
+          <button key={o.value} type="button" role="radio" aria-checked={on} className={'tp-strip' + (on ? ' on' : '')} onClick={() => onChange(o.value)}>
+            <span className="tp-strip-n">{o.label}{o.sub ? <small>{o.sub}</small> : null}</span>
+            <span className="tp-strip-ck">{on ? '✓' : ''}</span>
           </button>
         );
       })}
