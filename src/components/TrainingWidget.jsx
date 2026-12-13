@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import WorkoutSheet from './WorkoutSheet.jsx';
@@ -9,7 +9,7 @@ import { dayStr } from '../lib/diary.js';
 import { iso, slotsOn, useSchedule } from '../lib/schedule.js';
 import { addEntry, credited, lvName, myTotals, skip, skipped, useTraining } from '../lib/workouts.js';
 import { lastSore, useSore } from '../lib/soreness.js';
-import { useFatigue, weekFatigue } from '../lib/fatigue.js';
+import { syncFatigue, useFatigue, weekFatigue } from '../lib/fatigue.js';
 
 const hm = (d) => d.getHours() * 60 + d.getMinutes();
 const toMin = (s) => { const [h, m] = String(s).split(':'); return (parseInt(h, 10) || 0) * 60 + (parseInt(m, 10) || 0); };
@@ -89,6 +89,13 @@ export default function TrainingWidget() {
   useSore();
   const [sheet, setSheet] = useState('');
   const fatToday = useFatigue();
+  useEffect(() => {
+    if (!user) return undefined;
+    syncFatigue(user.id);
+    const on = () => document.visibilityState === 'visible' && syncFatigue(user.id);
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, [user]);
   const pend = usePendingClasses(tr.tick);
   const tot = myTotals(dayStr());
   const { level, settings } = tr;
