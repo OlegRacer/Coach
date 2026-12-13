@@ -1578,5 +1578,12 @@
   "tp.whoStudents": "Selected students only",
   "tp.whoStudentsHint": "Other students won't see this program at all.",
   "tp.workoutsN": "{n} workouts",
-  "tp.zonesLabel": "Zones (where to show)"
+  "tp.zonesLabel": "Zones (where to show)",
+  "tw.days7": "7 days",
+  "tw.fatigue": "Fatigue",
+  "tw.perWeek": "weekly average",
+  "tw.noData": "no data yet",
+  "tw.today": "today",
+  "tw.yesterday": "yesterday",
+  "tw.daysAgo": "{n} days ago"
 }

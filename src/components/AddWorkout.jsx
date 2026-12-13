@@ -8,6 +8,24 @@ import { useI18n } from '../i18n/index.jsx';
 import { useContent, useL } from '../lib/content.jsx';
 import { useStudioData } from '../lib/studios.js';
 import { iso, useSchedule } from '../lib/schedule.js';
+import PlanPicker from '../admin/PlanPicker.jsx';
+
+// Скляні смужки вибору замість випадного списку
+function Strips({ value, onChange, options, label }) {
+  return (
+    <div className="wk-strips" role="radiogroup" aria-label={label}>
+      {options.map((o) => {
+        const on = value === o.value;
+        return (
+          <button key={o.value} type="button" role="radio" aria-checked={on} className={'wk-strip' + (on ? ' on' : '')} onClick={() => onChange(o.value)}>
+            <span className="wk-strip-n">{o.label}{o.sub ? <small>{o.sub}</small> : null}</span>
+            <span className="wk-strip-ck">{on ? '✓' : ''}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 const OTHER = '__other';
 const NEWC = '__newclass';
@@ -19,7 +37,7 @@ export default function AddWorkout({ onClose, onSaved }) {
   const nav = useNavigate();
   const L = useL();
   const { user, isAdmin } = useAuth();
-  const { rawSections, exercises, sectionOpen, exerciseOpen } = useContent();
+  const { rawSections, exercises, sectionOpen, exerciseOpen, openCount } = useContent();
   const sd = useStudioData(null);
   const sch = useSchedule();
   const [trainer, setTrainer] = useState('');
@@ -69,7 +87,6 @@ export default function AddWorkout({ onClose, onSaved }) {
   }, [isAdmin]);
 
   const secs = rawSections.filter((s) => s.kind === 'exercises' && s.is_program && sectionOpen(s.id));
-  const exs = exercises.filter((e) => exerciseOpen(e));
 
   // Офлайн клас: класи студії, у яких є заняття; тренер (якщо їх кілька); конкретне заняття
   const other = kind === 'class' && studio === OTHER;
@@ -243,29 +260,17 @@ export default function AddWorkout({ onClose, onSaved }) {
                 <>
                   {!secs.length && !progs.length && <p className="muted small">{t('aw.noPrograms')}</p>}
                   {(secs.length > 0 || progs.length > 0) && (
-                    <select className="field" value={pick} onChange={(e) => setPick(e.target.value)} aria-label={t('aw.program')}>
-                      <option value="" disabled>{t('aw.choose')}</option>
-                      {secs.length > 0 && (
-                        <optgroup label={t('aw.programs')}>
-                          {secs.map((x) => <option key={x.id} value={'section:' + x.id}>{L(x.title) || x.id}</option>)}
-                        </optgroup>
-                      )}
-                      {progs.length > 0 && (
-                        <optgroup label={t('aw.myPrograms')}>
-                          {progs.map((x) => <option key={x.id} value={'program:' + x.id}>{x.title}</option>)}
-                        </optgroup>
-                      )}
-                    </select>
+                    <Strips value={pick} onChange={setPick} label={t('aw.program')} options={[
+                      ...secs.map((x) => ({ value: 'section:' + x.id, label: L(x.title) || x.id, sub: t('aw.programs') })),
+                      ...progs.map((x) => ({ value: 'program:' + x.id, label: x.title, sub: t('aw.myPrograms') }))
+                    ]} />
                   )}
                 </>
               )}
               {mode === 'mine' && (
                 <div className="stack">
                   <input className="field" value={name} maxLength={120} placeholder={t('aw.programName')} onChange={(e) => setName(e.target.value)} />
-                  <select className="field" value="" onChange={(e) => e.target.value && !chosen.includes(e.target.value) && setChosen([...chosen, e.target.value])} aria-label={t('aw.addExercise')}>
-                    <option value="">{t('aw.addExercise')}</option>
-                    {exs.filter((e) => !chosen.includes(e.id)).map((e) => <option key={e.id} value={e.id}>{L(e.title) || e.id}</option>)}
-                  </select>
+                  <PlanPicker hideEmpty onPick={(e) => !chosen.includes(e.id) && setChosen([...chosen, e.id])} canSection={(x) => isAdmin || sectionOpen(x.id) || openCount(x.id) > 0} canExercise={(e) => isAdmin || !e.locked} />
                   {chosen.map((id) => {
                     const e = exercises.find((x) => x.id === id);
                     return (
@@ -295,20 +300,13 @@ export default function AddWorkout({ onClose, onSaved }) {
             <>
               {!packs.length && <p className="muted small">{t('aw.noPacks')}</p>}
               {packs.length > 0 && (
-                <select className="field" value={pick} onChange={(e) => setPick(e.target.value)} aria-label={t('aw.kind.package')}>
-                  <option value="" disabled>{t('aw.choose')}</option>
-                  {packs.map((p) => <option key={p.id} value={p.id}>{L((p.plan || {}).title) || t('pay.title')}</option>)}
-                </select>
+                <Strips value={pick} onChange={setPick} label={t('aw.kind.package')} options={packs.map((p) => ({ value: p.id, label: L((p.plan || {}).title) || t('pay.title') }))} />
               )}
             </>
           )}
           {kind === 'class' && (
             <>
-              <select className="field" value={studio} onChange={(e) => { setStudio(e.target.value); setPick(''); setTrainer(''); setSlotId(''); setManual(false); }} aria-label={t('sa.studio')}>
-                <option value="" disabled>{t('sa.pickStudio')}</option>
-                {sd.studios.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                <option value={OTHER}>{t('aw.otherStudio')}</option>
-              </select>
+              <Strips value={studio} onChange={(v) => { setStudio(v); setPick(''); setTrainer(''); setSlotId(''); setManual(false); }} label={t('sa.studio')} options={[...sd.studios.map((x) => ({ value: x.id, label: x.name })), { value: OTHER, label: t('aw.otherStudio') }]} />
               {other && (
                 <>
                   <input className="field" value={oStudio} maxLength={120} placeholder={t('sa.studioName')} onChange={(e) => setOStudio(e.target.value)} />
@@ -318,11 +316,7 @@ export default function AddWorkout({ onClose, onSaved }) {
                 </>
               )}
               {studio && !other && (
-                <select className="field" value={pick} onChange={(e) => { setPick(e.target.value); setTrainer(''); setSlotId(''); setManual(false); }} aria-label={t('sa.class')}>
-                  <option value="" disabled>{t('sa.pickClass')}</option>
-                  {classOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  <option value={NEWC}>{t('sa.newClass')}</option>
-                </select>
+                <Strips value={pick} onChange={(v) => { setPick(v); setTrainer(''); setSlotId(''); setManual(false); }} label={t('sa.class')} options={[...classOptions.map((c) => ({ value: c.id, label: c.name })), { value: NEWC, label: t('sa.newClass') }]} />
               )}
               {newCls && (
                 <>
@@ -343,26 +337,17 @@ export default function AddWorkout({ onClose, onSaved }) {
                         <input className="field" inputMode="decimal" value={privMet} placeholder={t('sa.met') + ' (' + t('sa.metOpt') + ')'} title={t('sa.metHint')} onChange={(e) => setPrivMet(e.target.value.replace(/[^\d.,]/g, '').slice(0, 4))} />
                       )}
                       {priv && (
-                        <select className="field" value={privStudent} onChange={(e) => setPrivStudent(e.target.value)} aria-label={t('sa.privateStudent')}>
-                          <option value="">{t('sa.privateStudent')}</option>
-                          {people.map((x) => <option key={x.id} value={x.id}>{x.full_name || x.email}</option>)}
-                        </select>
+                        <Strips value={privStudent} onChange={setPrivStudent} label={t('sa.privateStudent')} options={[{ value: '', label: t('sa.privateStudent') }, ...people.map((x) => ({ value: x.id, label: x.full_name || x.email }))]} />
                       )}
                     </>
                   )}
                 </>
               )}
               {pick && trainerIds.length > 1 && (
-                <select className="field" value={trainer} onChange={(e) => { setTrainer(e.target.value); setSlotId(''); }} aria-label={t('sa.trainer')}>
-                  <option value="" disabled>{t('aw.pickTrainer')}</option>
-                  {trainerIds.map((id) => <option key={id} value={id}>{trainerName(id)}</option>)}
-                </select>
+                <Strips value={trainer} onChange={(v) => { setTrainer(v); setSlotId(''); }} label={t('sa.trainer')} options={trainerIds.map((id) => ({ value: id, label: trainerName(id) }))} />
               )}
               {pick && trainerSel && timeSlots.length > 1 && (
-                <select className="field" value={slotId} onChange={(e) => chooseSlot(e.target.value)} aria-label={t('aw.pickSlot')}>
-                  <option value="" disabled>{t('aw.pickSlot')}</option>
-                  {timeSlots.map((x) => <option key={x.id} value={x.id}>{slotText(x)}</option>)}
-                </select>
+                <Strips value={slotId} onChange={chooseSlot} label={t('aw.pickSlot')} options={timeSlots.map((x) => ({ value: x.id, label: slotText(x), sub: t('common.minutes', { n: x.duration_min }) }))} />
               )}
             </>
           )}

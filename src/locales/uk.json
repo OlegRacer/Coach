@@ -1574,5 +1574,12 @@
   "tp.whoStudents": "Лише вибрані учні",
   "tp.whoStudentsHint": "Інші учні цю програму не бачать зовсім.",
   "tp.workoutsN": "{n} трен.",
-  "tp.zonesLabel": "Зони (де показувати)"
+  "tp.zonesLabel": "Зони (де показувати)",
+  "tw.days7": "7 днів",
+  "tw.fatigue": "Втома",
+  "tw.perWeek": "середнє за тиждень",
+  "tw.noData": "ще немає даних",
+  "tw.today": "сьогодні",
+  "tw.yesterday": "вчора",
+  "tw.daysAgo": "{n} дн. тому"
 }

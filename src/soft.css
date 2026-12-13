@@ -1074,3 +1074,4 @@ html[data-theme="light"] .wk-lv.mid{color:#8a5d10}html[data-theme="light"] .wk-l
 .wk-strip-n{flex:1;font-weight:700}.wk-strip-n small{display:block;font-weight:500;opacity:.6;font-size:12px}
 .wk-strip-ck{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
 .wk-strip.on .wk-strip-ck{background:var(--soft-bg);color:var(--soft-fg);border-color:var(--soft-bg)}
+.tw-num{font-size:30px;font-weight:800;line-height:1}.tw-num small{font-size:13px;font-weight:600;opacity:.6}

@@ -1578,5 +1578,12 @@
   "tp.whoStudents": "僅限指定學員",
   "tp.whoStudentsHint": "其他學員完全看不到這個課程。",
   "tp.workoutsN": "{n} 次訓練",
-  "tp.zonesLabel": "部位（顯示位置）"
+  "tp.zonesLabel": "部位（顯示位置）",
+  "tw.days7": "7 天",
+  "tw.fatigue": "疲勞",
+  "tw.perWeek": "本週平均",
+  "tw.noData": "尚無資料",
+  "tw.today": "今天",
+  "tw.yesterday": "昨天",
+  "tw.daysAgo": "{n} 天前"
 }
