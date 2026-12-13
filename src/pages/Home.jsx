@@ -146,7 +146,7 @@ export default function Home() {
                   <Icon name={open ? 'chevron' : 'lock'} size={22} />
                 </span>
               </Link>
-              {x.kind === 'exercises' && <EditFab to={`/admin/content/${x.id}`} />}
+              {(x.kind === 'exercises' || x.kind === 'anatomy') && <EditFab to={`/admin/content/${x.id}`} />}
             </div>
           );
         })}
