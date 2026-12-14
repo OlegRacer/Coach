@@ -1112,3 +1112,8 @@ html[data-ui="next"][data-bar="hide"] .tab-add { translate: 0 0; scale: 0.5; opa
 html[data-theme="light"][data-ui="next"] .tabbar .tab.active,
 html[data-theme="light"][data-ui="next"] .tabbar .tab.active :is(.tab-ic, .tab-label) { color: var(--soft-fg); }
 html[data-skin="grad"][data-theme="light"][data-ui="next"] .tabbar .tab.active :is(.tab-ic, .tab-label) { color: var(--soft-fg); }
+
+/* вікно «Додати» (розділ): плитки замість випадного меню */
+.tp-addtile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;margin:0 0 10px;border-radius:20px;border:1px solid var(--glass-border,rgba(255,255,255,.1));background:linear-gradient(160deg,color-mix(in srgb,var(--soft-bg) 40%,transparent),color-mix(in srgb,var(--card,#1c1c1e) 70%,transparent) 70%);color:inherit;font:inherit}
+.tp-addtile b{font-size:17px;font-weight:700}
+.tp-addic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--soft-bg);color:var(--soft-fg);flex:none}

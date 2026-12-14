@@ -14,6 +14,8 @@ import SectionTile from '../components/SectionIcon.jsx';
 import useSortable from '../lib/useSortable.js';
 import useAddContent from '../admin/useAddContent.js';
 import ExercisePickSheet from '../admin/ExercisePickSheet.jsx';
+import AddSheet from '../admin/AddSheet.jsx';
+import { createPortal } from 'react-dom';
 import { supabase } from '../lib/supabase.js';
 import WkCard, { SecProgCard } from '../components/WkCard.jsx';
 import { usePrograms } from '../lib/wk.js';
@@ -153,19 +155,14 @@ export default function Section() {
   };
   return (
     <main className="page wide">
-      <TopBar title={title} to={parent ? `/section/${parent.id}${q1}` : pick ? pickBack() : '/'} dropKey={isAdmin && !pick ? '__up' : undefined} hot={sortEx.hot === '__up' || sortSubs.hot === '__up'} action={isAdmin && !pick ? (
-        <div className="add-menu-wrap">
-          <button type="button" className="edit-inline" aria-label={t('content.add')} aria-expanded={sec && sec.is_program ? exPick : menu} onClick={() => (sec && sec.is_program ? setExPick(true) : setMenu(!menu))}>
-            <Icon name="plus" size={22} />
-          </button>
-          {menu && (
-            <div className="add-menu" role="menu" onClick={() => setMenu(false)}>
-              <button type="button" role="menuitem" disabled={add.busy} onClick={add.addEx}>{t('content.addExercise')}</button>
-              <button type="button" role="menuitem" disabled={add.busy} onClick={add.addSub}>{t('content.addSubsectionShort')}</button>
-            </div>
-          )}
-        </div>
-      ) : null} />
+      <TopBar title={title} to={parent ? `/section/${parent.id}${q1}` : pick ? pickBack() : '/'} dropKey={isAdmin && !pick ? '__up' : undefined} hot={sortEx.hot === '__up' || sortSubs.hot === '__up'} />
+      {isAdmin && !pick && createPortal(
+        <button type="button" className="tab-add glass" aria-label={t('content.add')} onClick={() => (sec.is_program ? setExPick(true) : setMenu(true))}>
+          <Icon name="plus" size={22} />
+        </button>,
+        document.body
+      )}
+      {isAdmin && !pick && !sec.is_program && <AddSheet open={menu} onClose={() => setMenu(false)} onNew={add.addEx} onNewSub={add.addSub} busy={add.busy} />}
       {isAdmin && !pick && sec && sec.is_program && <ExercisePickSheet open={exPick} onClose={() => setExPick(false)} sid={category} onNew={add.addEx} onNewSub={add.addSub} />}
       {!pick && sec && sec.is_program && <SecProgCard sec={sec} />}
       {!pick && secProgs.map((x) => <WkCard key={x.id} p={x} run={wkp.runs[x.id]} />)}
