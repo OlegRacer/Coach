@@ -19,7 +19,7 @@ export default function Exercise() {
   const { id } = useParams();
   const { t } = useI18n();
   const { ready, isAdmin } = useAuth();
-  const { exercise, exerciseOpen } = useContent();
+  const { exercise, exerciseOpen, section } = useContent();
   const { byId, needed, missing } = useEquipment();
   const L = useL();
   const ex = exercise(id);
@@ -41,12 +41,15 @@ export default function Exercise() {
 
   const list = (ex.muscles || []).filter(isKnown);
   const title = L(ex.title);
+  // Куди вести «Назад», якщо історії нема: домашній розділ вправи, а коли він учню недоступний, інший видимий розділ або головна.
+  const homeSec = section(ex.section_id) ? ex.section_id : (ex.also_in || []).find((x) => section(x));
+  const backTo = homeSec ? `/section/${homeSec}` : '/';
   const need = needed(ex);
   const lack = missing(ex);
 
   return (
     <main className="page wide ex-page">
-      <TopBar title={title} to={`/section/${ex.section_id}`} action={<EditFab inline to={`/admin/content/${ex.section_id}/${ex.id}`} />} />
+      <TopBar title={title} to={backTo} action={<EditFab inline to={`/admin/content/${ex.section_id}/${ex.id}`} />} />
       {!ex.published && <div className="pill draft-pill">{t('content.draft')}</div>}
 
       {ex.preview && <Media src={mediaUrl(ex.preview)} title={title} />}

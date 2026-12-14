@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import TopBar from '../components/TopBar.jsx';
 import Icon from '../components/Icon.jsx';
 import EditFab from '../components/EditFab.jsx';
@@ -78,7 +78,7 @@ export default function Section() {
   const nav = useNavigate();
   const { t, lang } = useI18n();
   const { ready, isAdmin, user } = useAuth();
-  const { section, exercisesOf, childrenOf, chainOf, sectionOpen, exerciseOpen, openCount, isFreeSection, programExercisesOf, linkedOf } = useContent();
+  const { loaded, section, exercisesOf, childrenOf, chainOf, sectionOpen, exerciseOpen, openCount, isFreeSection, programExercisesOf, linkedOf } = useContent();
   const L = useL();
   const { byId, needed, missing, only, setOnly } = useEquipment();
   const sec = section(category);
@@ -136,12 +136,11 @@ export default function Section() {
   const subsOrdered = isAdmin ? sortSubs.order.map((id) => subsById[id]).filter(Boolean) : subs;
   const title = sec ? L(sec.title) : t('section.exercises');
   if (!ready) return <main className="page" />;
-  if (!sec) return (
-    <main className="page wide">
-      <TopBar title={title} />
-      <p className="muted">{t('section.empty')}</p>
-    </main>
-  );
+  // Розділу нема в даних учня (прихований, видалений або ще не завантажився): не лишаємо порожню сторінку.
+  if (!sec) {
+    if (loaded) return <Navigate to="/" replace />;
+    return <main className="page wide"><TopBar title={title} /></main>;
+  }
   if (!full && !total) return <Locked section={category} title={title} />;
   const parent = chainOf(category).slice(-2, -1)[0];
   const pickBack = () => { try { return (JSON.parse(sessionStorage.getItem('wk:pick') || 'null') || {}).ret || '/'; } catch { return '/'; } };
