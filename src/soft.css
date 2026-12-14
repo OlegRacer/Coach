@@ -1002,7 +1002,7 @@ html[data-theme="light"] .wp-grid input,html[data-theme="light"] .wp-note,html[d
 /* плеєр */
 .wp-play{padding-bottom:130px}
 .wp-bar{height:8px;border-radius:6px;background:rgba(127,127,127,.25);overflow:hidden;margin:6px 0 10px}.wp-bar i{display:block;height:100%;background:var(--soft-bg);transition:width .3s}
-.wp-ex{margin:10px 0;overflow:hidden}.wp-ex.open{border-color:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent),0 10px 34px color-mix(in srgb,var(--accent) 18%,transparent)}
+.wp-ex{margin:10px 0;overflow:hidden}.wp-ex.open{border-color:transparent;box-shadow:none}
 .wp-ex-head{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:inherit;text-align:left;padding:12px 14px}
 .wp-ex-n{width:46px;height:46px;border-radius:14px;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none}
 html[data-theme="light"] .wp-ex-n{background:rgba(0,0,0,.07)}
@@ -1094,3 +1094,21 @@ button.tw-mini{border:0;font:inherit;text-align:left;cursor:pointer}
 @keyframes wp-hl{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 3px var(--soft-bg)}}
 .wp-rbtn.go{background:var(--soft-bg);color:var(--soft-fg)}.wp-rbtn:disabled{opacity:.35}
 .wp-prog-in.tri{grid-template-columns:1fr 1fr 1fr}
+
+/* ===== Нижня панель (next): завжди мала; «+» праворуч від неї, ховається через 5 с (логіка data-bar та сама: скрол/свайп/тап показують «+») ===== */
+html[data-ui="next"] { --bar-w: min(calc(100vw - 32px), 440px); --bw: calc(var(--bar-w) * 0.74); --pw: 54px; }
+@media (min-width: 720px) { html[data-ui="next"] { --bar-w: min(calc(100vw - 32px), 520px); } }
+html[data-ui="next"][data-bar] .tabbar { transform: translateX(-50%) scale(0.74); transform-origin: 50% 100%; }
+html[data-ui="next"][data-bar="show"]:has(.tab-add) .tabbar { transform: translateX(calc(-50% - var(--pw) / 2)) scale(0.74); }
+html[data-ui="next"] .tab-add.tab-add {
+  width: 44px; height: 44px; right: auto;
+  left: calc(50% - var(--pw) / 2 + var(--bw) / 2 + 10px);
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 3px);
+}
+html[data-ui="next"][data-bar="show"] .tab-add { translate: 0 0; scale: 1; opacity: 1; pointer-events: auto; }
+html[data-ui="next"][data-bar="hide"] .tab-add { translate: 0 0; scale: 0.5; opacity: 0; pointer-events: none; }
+
+/* світла тема: активна вкладка (білий на білому) -> темно-зелений текст */
+html[data-theme="light"][data-ui="next"] .tabbar .tab.active,
+html[data-theme="light"][data-ui="next"] .tabbar .tab.active :is(.tab-ic, .tab-label) { color: var(--soft-fg); }
+html[data-skin="grad"][data-theme="light"][data-ui="next"] .tabbar .tab.active :is(.tab-ic, .tab-label) { color: var(--soft-fg); }
