@@ -137,9 +137,10 @@ export function useMine(uid) {
 const num = (v, d) => { const m = String(v == null ? '' : v).match(/\d+/); return m ? Number(m[0]) : d; };
 export function sectionItems(sec, exs, titleOf) {
   const sets = (sec && sec.program_sets) || {};
+  const cfg = sets.__cfg || {};
   return exs.filter((e) => e && !e.locked && e.published !== false).map((e) => {
     const q = sets[e.id] || {};
     const timed = q.m === 't';
-    return normItem({ id: e.id, n: titleOf(e), mode: timed ? 'time' : 'reps', sets: num(q.s, 3), reps: num(q.r, 10), sec: num(q.t, 45), rest: 45 });
+    return normItem({ id: e.id, n: titleOf(e), mode: timed ? 'time' : 'reps', sets: num(q.s, 3), reps: num(q.r, 10), sec: num(q.t, 45), rest: num(q.rest, num(cfg.rest, 45)) });
   });
 }

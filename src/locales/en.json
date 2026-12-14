@@ -1593,5 +1593,19 @@
   "tw.fatClear": "Clear rating",
   "tp.levelLabel": "Program level (optional)",
   "tp.exercisesN": "{n} exercises",
-  "tp.zonesSecHint": "The program shows up in the Training tab when a student picks these zones."
+  "tp.zonesSecHint": "The program shows up in the Training tab when a student picks these zones.",
+  "wp.auto": "Auto-start",
+  "wp.autoHint": "The next set starts by itself",
+  "wp.restChip": "Rest {n} s",
+  "wp.restTitle": "Rest between sets",
+  "wp.scopeOne": "This exercise",
+  "wp.scopeAll": "All exercises",
+  "wp.restNote": "The change applies to this run only. The coach’s plan is not changed.",
+  "wp.restReset": "Reset to plan ({n} s)",
+  "wp.autoGo": "Starting…",
+  "wp.pause": "Pause",
+  "wp.goNow": "Start now",
+  "tp.restLabel": "Rest, s",
+  "tp.autoDefault": "Auto-start by default. Students can turn it off in the player.",
+  "tp.restAll": "Rest for the whole program, s (used where not set)"
 }

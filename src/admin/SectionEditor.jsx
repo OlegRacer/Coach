@@ -149,6 +149,7 @@ export default function SectionEditor() {
                   [a[i], a[j]] = [a[j], a[i]];
                   set('program_exercises', a);
                 };
+                const cfg = (f.program_sets && f.program_sets.__cfg) || {};
                 const ps = f.program_sets[id] || {};
                 const timed = ps.m === 't';
                 const patch = (q) => set('program_sets', { ...f.program_sets, [id]: { ...ps, ...q } });
@@ -171,17 +172,33 @@ export default function SectionEditor() {
                       <button type="button" className={!timed ? 'on' : ''} aria-pressed={!timed} onClick={() => patch({ m: 'r' })}>{t('content.progModeReps')}</button>
                       <button type="button" className={timed ? 'on' : ''} aria-pressed={timed} onClick={() => patch({ m: 't' })}>{t('content.progModeTime')}</button>
                     </div>
-                    <div className="wp-prog-in">
+                    <div className="wp-prog-in tri">
                       <label><span>{t('content.progSets')}</span><input className="field" inputMode="numeric" value={ps.s ?? ''} onChange={(ev) => patch({ s: ev.target.value.replace(/\D/g, '').slice(0, 2) })} /></label>
                       {timed ? (
                         <label><span>{t('content.progTime')}</span><input className="field" inputMode="numeric" value={ps.t ?? ''} onChange={(ev) => patch({ t: ev.target.value.replace(/\D/g, '').slice(0, 4) })} /></label>
                       ) : (
                         <label><span>{t('content.progReps')}</span><input className="field" maxLength={12} value={ps.r ?? ''} onChange={(ev) => patch({ r: ev.target.value })} /></label>
                       )}
+                      <label><span>{t('tp.restLabel')}</span><input className="field" inputMode="numeric" placeholder={String(cfg.rest != null ? cfg.rest : 45)} value={ps.rest ?? ''} onChange={(ev) => patch({ rest: ev.target.value.replace(/\D/g, '').slice(0, 3) })} /></label>
                     </div>
                   </div>
                 );
               })}
+              {(() => {
+                const cfg = (f.program_sets && f.program_sets.__cfg) || {};
+                const setCfg = (q) => set('program_sets', { ...f.program_sets, __cfg: { ...cfg, ...q } });
+                return (
+                <div className="wp-prog">
+                  <div className="row between">
+                    <span><b>{t('wp.auto')}</b><br /><small className="muted">{t('tp.autoDefault')}</small></span>
+                    <button type="button" className={'wp-sw' + (cfg.auto ? ' on' : '')} role="switch" aria-checked={!!cfg.auto} aria-label={t('wp.auto')} onClick={() => setCfg({ auto: !cfg.auto })} />
+                  </div>
+                  <label className="stack"><span className="muted small">{t('tp.restAll')}</span>
+                    <input className="field" inputMode="numeric" placeholder="45" value={cfg.rest ?? ''} onChange={(ev) => setCfg({ rest: ev.target.value.replace(/\D/g, '').slice(0, 3) })} />
+                  </label>
+                </div>
+                );
+              })()}
               <small className="muted">{t('content.programExercisesHint')}</small>
             </div>
           )}

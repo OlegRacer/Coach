@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import TopBar from '../components/TopBar.jsx';
 import Media from '../components/Media.jsx';
@@ -10,6 +11,8 @@ import { addEntry, lastSetOf, useTraining } from '../lib/workouts.js';
 import { sendSession } from '../lib/workoutSession.js';
 import { programSeq, stepsOf } from '../lib/workoutPlan.js';
 import { sectionItems, useBody, useMine, usePrograms, useRun } from '../lib/wk.js';
+import useScrollLock from '../lib/useScrollLock.js';
+import useSheetDrag from '../lib/useSheetDrag.js';
 
 const mmss = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
@@ -26,6 +29,50 @@ const tone = (f, d, v, t0 = 0) => {
 };
 const warnSound = () => tone(660, 0.18, 0.05);
 const endSound = () => { tone(660, 0.22, 0.07); tone(880, 0.35, 0.07, 0.2); try { if (navigator.vibrate) navigator.vibrate(60); } catch { /* ignore */ } };
+
+// Нижнє вікно: скільки відпочивати між підходами (лише в цьому проходженні) і автостарт.
+function RestSheet({ rs, setRs, plan, auto, onAuto, onApply, onReset, t }) {
+  const open = !!rs;
+  useScrollLock(open);
+  const [ref, drag] = useSheetDrag(open, () => setRs(null));
+  const val = rs ? rs.val : 0;
+  const set = (v) => setRs({ ...rs, val: Math.max(0, Math.min(600, v)) });
+  return createPortal(
+    <div className={'sheet-root' + (open ? ' open' : '')} aria-hidden={!open}>
+      <div className="sheet-backdrop" onClick={() => setRs(null)} />
+      <div className="sheet" ref={ref} role="dialog" aria-modal="true" aria-label={t('wp.restTitle')} style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}>
+        <div className="sheet-head"><span className="sheet-grab" aria-hidden="true" /></div>
+        <div className="sheet-body wk-sheet">
+          <h2 className="h2">{t('wp.restTitle')}</h2>
+          {open && (
+            <>
+              <div className="wp-step">
+                <button type="button" aria-label="-5" onClick={() => set(val - 5)}>−</button>
+                <b>{val} {t('wp.s')}</b>
+                <button type="button" aria-label="+5" onClick={() => set(val + 5)}>+</button>
+              </div>
+              <div className="wp-pres">{[30, 45, 60, 90].map((n) => <button key={n} type="button" className={'chip' + (val === n ? ' active' : '')} onClick={() => set(n)}>{n}</button>)}</div>
+              <div className="wp-seg">
+                <button type="button" className={rs.scope === 'one' ? 'on' : ''} onClick={() => setRs({ ...rs, scope: 'one' })}>{t('wp.scopeOne')}</button>
+                <button type="button" className={rs.scope === 'all' ? 'on' : ''} onClick={() => setRs({ ...rs, scope: 'all' })}>{t('wp.scopeAll')}</button>
+              </div>
+              <div className="wp-opts">
+                <span><b>{t('wp.auto')}</b><small className="muted">{t('wp.autoHint')}</small></span>
+                <button type="button" className={'wp-sw' + (auto ? ' on' : '')} role="switch" aria-checked={auto} aria-label={t('wp.auto')} onClick={onAuto} />
+              </div>
+              <p className="muted small">{t('wp.restNote')}</p>
+              <div className="row">
+                <button type="button" className="btn-ghost" onClick={onReset}>{t('wp.restReset', { n: plan })}</button>
+                <button type="button" className="btn-primary" onClick={onApply}>{t('ob.finish')}</button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
 
 export default function WorkoutPlayer() {
   const { kind, id } = useParams();
@@ -56,7 +103,7 @@ export default function WorkoutPlayer() {
       const sec = section(id);
       if (!sec || !sec.is_program) return null;
       const items = sectionItems(sec, [...exercisesOf(id), ...programExercisesOf(id)], (e) => L(e.title));
-      return items.length ? { title: L(sec.title), workout: { items } } : null;
+      return items.length ? { title: L(sec.title), workout: { items, auto: !!((sec.program_sets || {}).__cfg || {}).auto } } : null;
     }
     const m = mine.list.find((x) => x.id === id);
     return m ? { title: m.title, workout: m.workout } : null;
@@ -79,6 +126,33 @@ export default function WorkoutPlayer() {
   const refs = useRef({});
   const restRef = useRef(null);
   restRef.current = rest;
+  // Автостарт: після відпочинку наступний підхід починається сам (вправи на час стартують, для повторів підсвічується підхід).
+  const [auto, setAuto] = useState(() => { try { const v = localStorage.getItem('wp:auto'); return v === null ? null : v === '1'; } catch { return null; } });
+  const autoOn = auto === null ? !!(src && src.workout && src.workout.auto) : auto;
+  const [cd, setCd] = useState(0); // відлік 3-2-1 перед автостартом
+  const [hl, setHl] = useState(''); // підсвічений підхід (повтори)
+  const [rs, setRs] = useState(null); // вікно «Відпочинок»: { si, val, scope }
+  const cdRef = useRef(null);
+  const autoRef = useRef(false);
+  const openRef = useRef(0);
+  const runRef = useRef({});
+  const autoFn = useRef(() => {});
+  autoRef.current = autoOn;
+  openRef.current = open;
+  runRef.current = run;
+  const clearCd = useCallback(() => { if (cdRef.current) { clearInterval(cdRef.current.h); cdRef.current = null; } setCd(0); }, []);
+  const startCountdown = (fn) => {
+    clearCd();
+    let n = 3;
+    setCd(n); tone(660, 0.12, 0.05);
+    const h = setInterval(() => {
+      n -= 1;
+      if (n > 0) { setCd(n); tone(660, 0.12, 0.05); } else { clearInterval(h); cdRef.current = null; setCd(0); fn(); }
+    }, 1000);
+    cdRef.current = { h, fn };
+  };
+  useEffect(() => () => { if (cdRef.current) clearInterval(cdRef.current.h); }, []);
+  const restOf = (s) => { const r = runRef.current; const o = (r.rov || {})[s.key]; return o != null ? o : r.rall != null ? r.rall : s.rest; };
 
   const nameOf = (it) => { const e = it.id ? exercise(it.id) : null; return (e && !e.locked && L(e.title)) || it.n; };
   const stepName = (s) => (s.type === 'group' ? s.items.map(nameOf).join(' + ') : nameOf(s.item));
@@ -89,10 +163,11 @@ export default function WorkoutPlayer() {
   const closeRest = useCallback(() => {
     const R = restRef.current;
     if (!R) return;
-    const l = { ex: R.ex, kind: R.kind, planned: R.planned, actual: Math.round((Date.now() - R.t0) / 1000), plus: R.plus, ...(R.next ? { next: R.next } : {}) };
+    clearCd();
+    const l = { ex: R.ex, kind: R.kind, planned: R.planned, actual: Math.round((Date.now() - R.t0) / 1000), plus: Math.max(0, R.plus), ...(R.next ? { next: R.next } : {}) };
     setRun((r) => { const n = { ...r, logs: [...(r.logs || []), l] }; try { localStorage.setItem(runKey, JSON.stringify(n)); } catch { /* ignore */ } return n; });
     setRest(null);
-  }, [runKey]);
+  }, [runKey, clearCd]);
   const startRest = (planned, kindR, ex, next) => {
     closeRest();
     if (kindR === 'set' && !planned) return;
@@ -109,6 +184,8 @@ export default function WorkoutPlayer() {
       if (left <= 5 && left > 0 && R.w !== left) { R.w = left; if (left === 5) warnSound(); }
       if (left <= 0 && !R.e) { R.e = true; endSound(); }
       if (left > 5) R.e = false;
+      if (left > 0) R.a = false;
+      if (left <= 0 && !R.a && autoRef.current && !cdRef.current) { R.a = true; autoFn.current(); }
       setNow((x) => x + 1);
     }, 250);
     return () => clearInterval(h);
@@ -128,8 +205,8 @@ export default function WorkoutPlayer() {
     const all = (x) => (x === s ? true : stepDone(x));
     if (nd(s)) {
       const j = goNext(si, all);
-      startRest(s.rest, 'move', stepName(s), j >= 0 ? stepName(steps[j]) : '');
-    } else startRest(s.rest, 'set', stepName(s));
+      startRest(restOf(s), 'move', stepName(s), j >= 0 ? stepName(steps[j]) : '');
+    } else startRest(restOf(s), 'set', stepName(s));
   };
   const toggle = (si, r) => {
     unlock();
@@ -168,6 +245,19 @@ export default function WorkoutPlayer() {
       }
     }, 1000);
   };
+  autoFn.current = () => {
+    const si = openRef.current;
+    const s = steps[si];
+    if (!s) return;
+    const dn = runRef.current.done || {};
+    let r = -1;
+    for (let q = 0; q < s.sets; q++) { if (!dn[dk(s, q)]) { r = q; break; } }
+    if (r < 0) return;
+    startCountdown(() => {
+      if (s.type === 'single' && s.item.mode === 'time') runTime(si, r);
+      else { closeRest(); tone(880, 0.14, 0.07); setHl(`${si}:${r}`); setTimeout(() => setHl(''), 6000); }
+    });
+  };
   const setVal = (k, p) => save({ vals: { ...vals, [k]: { ...(vals[k] || {}), ...p } } });
   const valOf = (it, r) => {
     const v = vals[`${it.k}:${r}`] || {};
@@ -175,6 +265,20 @@ export default function WorkoutPlayer() {
     return { kg: v.kg != null ? v.kg : (it.kg || (last && last.kg) || 0), r: v.r != null ? v.r : it.reps };
   };
 
+  const applyRest = () => {
+    if (!rs) return;
+    if (rs.scope === 'all') save({ rall: rs.val, rov: {} });
+    else save({ rov: { ...(run.rov || {}), [steps[rs.si].key]: rs.val } });
+    setRs(null);
+  };
+  const resetRest = () => {
+    if (!rs) return;
+    const rov = { ...(run.rov || {}) };
+    delete rov[steps[rs.si].key];
+    save({ rov, ...(rs.scope === 'all' ? { rall: null, rov: {} } : {}) });
+    setRs(null);
+  };
+  const toggleAuto = () => { const v = !autoOn; setAuto(v); try { localStorage.setItem('wp:auto', v ? '1' : '0'); } catch { /* ignore */ } if (!v) clearCd(); };
   const finishNow = () => { closeRest(); setFin(true); };
   const result = () => {
     const out = [];
@@ -241,6 +345,10 @@ export default function WorkoutPlayer() {
     <main className="page wide wp-play">
       <TopBar title={src.title} to={back} />
       <div className="wp-bar" aria-label={pct + '%'}><i style={{ width: pct + '%' }} /></div>
+      <div className="wp-opts wp-opts-top">
+        <span className="muted small">{t('wp.auto')}</span>
+        <button type="button" className={'wp-sw' + (autoOn ? ' on' : '')} role="switch" aria-checked={autoOn} aria-label={t('wp.auto')} onClick={toggleAuto} />
+      </div>
       {steps.map((s, si) => {
         const dn = stepDone(s);
         const cur = open === si;
@@ -259,6 +367,7 @@ export default function WorkoutPlayer() {
             </button>
             {cur && (
               <div className="wp-ex-body">
+                <button type="button" className="wp-chip" onClick={() => setRs({ si, val: restOf(s), scope: 'one' })}>⏱ {t('wp.restChip', { n: restOf(s) })} ✎</button>
                 {s.type === 'single' && first.note && <p className="wp-note-t">💬 {first.note}</p>}
                 {s.type === 'single' && ex0 && !ex0.locked && ex0.preview && (
                   <div className="wp-media"><Media src={mediaUrl(ex0.preview)} title={nameOf(first)} /></div>
@@ -267,7 +376,7 @@ export default function WorkoutPlayer() {
                 {s.type === 'single' && first.mode === 'reps' && Array.from({ length: s.sets }, (_, r) => {
                   const v = valOf(first, r); const k = dk(s, r);
                   return (
-                    <div key={r} className={'wp-set' + (done[k] ? ' ok' : '')}>
+                    <div key={r} className={'wp-set' + (done[k] ? ' ok' : '') + (hl === `${si}:${r}` ? ' hl' : '')}>
                       <span className="wp-sn">{r + 1}</span>
                       <label><input inputMode="decimal" value={v.kg} onChange={(e) => setVal(k, { kg: e.target.value })} /><span>{t('wp.kgS')}</span></label>
                       <label><input inputMode="numeric" value={v.r} onChange={(e) => setVal(k, { r: e.target.value })} /><span>{t('wp.repsS')}</span></label>
@@ -291,7 +400,7 @@ export default function WorkoutPlayer() {
                     {Array.from({ length: s.sets }, (_, r) => {
                       const k = dk(s, r);
                       return (
-                        <div key={r} className={'wp-round' + (done[k] ? ' ok' : '')}>
+                        <div key={r} className={'wp-round' + (done[k] ? ' ok' : '') + (hl === `${si}:${r}` ? ' hl' : '')}>
                           <b>{t('wp.round', { a: r + 1, b: s.sets })}</b>
                           {s.items.map((it) => {
                             const v = valOf(it, r);
@@ -324,16 +433,27 @@ export default function WorkoutPlayer() {
       {R && (
         <div className={'wp-rest' + (over ? ' over' : '')} role="timer">
           <div>
-            <div className="wp-rest-t">{over ? '+' + mmss(-left) : mmss(Math.max(0, left))}</div>
-            <small>{R.kind === 'move' && R.next ? t('wp.moveTo', { n: R.next }) + (over ? ' · ' + t('wp.over') : '') : t('wp.restL') + (over ? ' · ' + t('wp.over') : '')}</small>
-            <small className="wp-rest-sub">{t('wp.pauseTotal', { t: mmss(elapsed) })}{R.plus ? ` · +15 ${t('wp.s')} × ${R.plus}` : ''}</small>
+            <div className="wp-rest-t">{cd > 0 ? cd : over ? '+' + mmss(-left) : mmss(Math.max(0, left))}</div>
+            <small>{cd > 0 ? t('wp.autoGo') : R.kind === 'move' && R.next ? t('wp.moveTo', { n: R.next }) + (over ? ' · ' + t('wp.over') : '') : t('wp.restL') + (over ? ' · ' + t('wp.over') : '')}</small>
+            <small className="wp-rest-sub">{t('wp.pauseTotal', { t: mmss(elapsed) })}{R.plus > 0 ? ` · +15 ${t('wp.s')} × ${R.plus}` : R.plus < 0 ? ` · −15 ${t('wp.s')} × ${-R.plus}` : ''}</small>
           </div>
           <span className="wp-sp" />
           <button type="button" className="wp-rbtn" aria-label={t('wp.sound')} onClick={() => { const m = !mute; setMute(m); try { localStorage.setItem('wp:mute', m ? '1' : '0'); } catch { /* ignore */ } }}>{mute ? '🔕' : '🔔'}</button>
-          <button type="button" className="wp-rbtn" onClick={() => { R.plus += 1; setNow((x) => x + 1); }}>+15 {t('wp.s')}</button>
-          <button type="button" className="wp-rbtn" onClick={closeRest}>{t('wp.skip')}</button>
+          {cd > 0 ? (
+            <>
+              <button type="button" className="wp-rbtn" onClick={clearCd}>{t('wp.pause')}</button>
+              <button type="button" className="wp-rbtn go" onClick={() => { const c = cdRef.current; if (c) { clearInterval(c.h); cdRef.current = null; setCd(0); c.fn(); } }}>{t('wp.goNow')}</button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="wp-rbtn" disabled={R.planned + (R.plus - 1) * 15 < 0} onClick={() => { R.plus -= 1; setNow((x) => x + 1); }}>−15</button>
+              <button type="button" className="wp-rbtn" onClick={() => { R.plus += 1; setNow((x) => x + 1); }}>+15 {t('wp.s')}</button>
+              <button type="button" className="wp-rbtn" onClick={closeRest}>{t('wp.skip')}</button>
+            </>
+          )}
         </div>
       )}
+      <RestSheet rs={rs} setRs={setRs} plan={rs ? steps[rs.si].rest : 0} auto={autoOn} onAuto={toggleAuto} onApply={applyRest} onReset={resetRest} t={t} />
     </main>
   );
 }

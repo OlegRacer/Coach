@@ -1593,5 +1593,19 @@
   "tw.fatClear": "清除評分",
   "tp.levelLabel": "課程等級（選填）",
   "tp.exercisesN": "{n} 個動作",
-  "tp.zonesSecHint": "學員選擇這些部位時，課程會出現在「訓練」分頁。"
+  "tp.zonesSecHint": "學員選擇這些部位時，課程會出現在「訓練」分頁。",
+  "wp.auto": "自動開始",
+  "wp.autoHint": "下一組自動開始",
+  "wp.restChip": "休息 {n} 秒",
+  "wp.restTitle": "組間休息",
+  "wp.scopeOne": "這個動作",
+  "wp.scopeAll": "所有動作",
+  "wp.restNote": "僅在本次訓練生效，不會更改教練的計畫。",
+  "wp.restReset": "還原為計畫（{n} 秒）",
+  "wp.autoGo": "即將開始…",
+  "wp.pause": "暫停",
+  "wp.goNow": "立即開始",
+  "tp.restLabel": "休息（秒）",
+  "tp.autoDefault": "預設自動開始，學員可在播放器中關閉。",
+  "tp.restAll": "整個課程的休息時間（秒，未單獨設定時使用）"
 }
