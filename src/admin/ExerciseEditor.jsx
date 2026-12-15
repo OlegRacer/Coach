@@ -19,6 +19,7 @@ import MuscleDropdown from '../components/MuscleDropdown.jsx';
 import AudiencePicker from './AudiencePicker.jsx';
 import Fold from './Fold.jsx';
 import EquipIcon from '../components/EquipIcon.jsx';
+import Switch from '../components/Switch.jsx';
 
 export { youtubeId };
 
@@ -27,10 +28,7 @@ const emptyVideo = () => ({ id: '', label: {}, blocks: [emptyBlock()] });
 
 function Toggle({ label, on, onChange }) {
   return (
-    <label className="access-row field-toggle">
-      <input type="checkbox" checked={on} onChange={onChange} />
-      <span>{label}</span>
-    </label>
+    <Switch on={!!on} onChange={onChange}>{label}</Switch>
   );
 }
 
@@ -406,21 +404,15 @@ export default function ExerciseEditor() {
         </div>
       </Fold>
       <Fold title={t('content.published')} summary={f.published ? t('content.publishedOn') : t('content.publishedOff')} defaultOpen={false}>
-          <label className="access-row">
-            <input type="checkbox" checked={f.published} onChange={(e) => set('published', e.target.checked)} />
-            <span>
+          <Switch on={!!f.published} onChange={(v) => set('published', v)}>
               {t('content.published')}
               <small>{f.published ? t('content.publishedOn') : t('content.publishedOff')}</small>
-            </span>
-          </label>
+            </Switch>
           {f.published && <AudiencePicker value={f.audience} onChange={(v) => set('audience', v)} />}
-          <label className="access-row">
-            <input type="checkbox" checked={!!f.free} onChange={(e) => set('free', e.target.checked)} />
-            <span>
+          <Switch on={!!f.free} onChange={(v) => set('free', v)}>
               {t('content.free')}
               <small>{t('content.freeExHint')}</small>
-            </span>
-          </label>
+            </Switch>
       </Fold>
       <section className="card stack">
         <button type="button" className="btn-primary" disabled={busy} onClick={save}>

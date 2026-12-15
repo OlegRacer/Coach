@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { useContent, useL } from '../lib/content.jsx';
 import { lastSetOf } from '../lib/workouts.js';
 import { normItem } from '../lib/workoutPlan.js';
+import Switch from './Switch.jsx';
 
 const num = (v) => String(v).replace(/[^0-9.,]/g, '');
 
@@ -61,10 +62,7 @@ export default function WorkoutEditor({ value, onChange }) {
           </div>
           <input className="wp-note" maxLength={200} placeholder={t('wp.note')} value={x.note} onChange={(e) => patch(i, { note: e.target.value })} />
           {i < items.length - 1 && (
-            <label className="wp-link">
-              <input type="checkbox" checked={!!x.link} onChange={() => patch(i, { link: !x.link })} />
-              <span>{t('wp.superset')}</span>
-            </label>
+            <Switch on={!!x.link} onChange={() => patch(i, { link: !x.link })}>{t('wp.superset')}</Switch>
           )}
         </div>
       ))}

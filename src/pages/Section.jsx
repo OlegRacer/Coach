@@ -20,6 +20,7 @@ import { supabase } from '../lib/supabase.js';
 import WkCard, { SecProgCard } from '../components/WkCard.jsx';
 import { usePrograms } from '../lib/wk.js';
 import { posterUrl } from '../lib/poster.js';
+import Switch from '../components/Switch.jsx';
 
 // Розділ містить підрозділи і/або вправи (на будь-яку глибину). Закрите учень бачить із замком,
 // а відкрите окремо (пакет, «безкоштовно») лишається доступним.
@@ -173,10 +174,7 @@ export default function Section() {
         </div>
       )}
       {hasEquip && (
-        <label className="access-row field-toggle equip-filter">
-          <input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} />
-          <span>{t('equip.only')}</span>
-        </label>
+        <Switch on={!!only} onChange={(v) => setOnly(v)}>{t('equip.only')}</Switch>
       )}
       {(add.err || sortErr) && <p className="err" role="alert">{add.err || sortErr}</p>}
       <div className="list">

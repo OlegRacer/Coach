@@ -11,6 +11,7 @@ import { formatMoney } from '../lib/money.js';
 import { useStudioData } from '../lib/studios.js';
 import { ConfirmButton, LangField } from './ContentCommon.jsx';
 import PlanPicker from './PlanPicker.jsx';
+import Switch from '../components/Switch.jsx';
 
 const errText = (e) => (e ? `${e.code || ''} ${e.message || ''}`.trim() : '');
 
@@ -215,15 +216,9 @@ function Plans() {
         {err && <p className="err" role="alert">{err}</p>}
         <LangField label={t('content.fieldTitle')} value={edit.title} onChange={(v) => setEdit({ ...edit, title: v })} maxLength={80} />
         <LangField label={t('content.fieldDescription')} value={edit.description} onChange={(v) => setEdit({ ...edit, description: v })} multiline maxLength={500} />
-        <label className="access-row">
-          <input type="checkbox" checked={!!edit.coaching} onChange={(e) => setEdit({ ...edit, coaching: e.target.checked })} />
-          <span>{t('coach.planOpt')}<small>{t('coach.planOptHint')}</small></span>
-        </label>
+        <Switch on={!!edit.coaching} onChange={(v) => setEdit({ ...edit, coaching: v })}>{t('coach.planOpt')}<small>{t('coach.planOptHint')}</small></Switch>
         {['ai_food', 'ai_body', 'dyn'].map((k) => (
-          <label className="access-row" key={k}>
-            <input type="checkbox" checked={!!edit[k]} onChange={(e) => setEdit({ ...edit, [k]: e.target.checked })} />
-            <span>{t('feat.' + k)}<small>{t('feat.' + k + 'Hint')}</small></span>
-          </label>
+          <Switch key={k} on={!!edit[k]} onChange={(v) => setEdit({ ...edit, [k]: v })}>{t('feat.' + k)}<small>{t('feat.' + k + 'Hint')}</small></Switch>
         ))}
         <details className="ex-pick ex-top">
           <summary>{t('pay.planPick')}{edit.sections.length + (edit.exercises || []).length > 0 ? ` · ${edit.sections.length + (edit.exercises || []).length}` : ''}</summary>
@@ -266,10 +261,7 @@ function Plans() {
           <label className="stack"><span className="muted small">{t('pay.planCurrency')}</span>
             <input className="field" maxLength={3} value={edit.currency} onChange={(e) => setEdit({ ...edit, currency: e.target.value.toUpperCase() })} /></label>
         </div>
-        <label className="access-row">
-          <input type="checkbox" checked={edit.active} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} />
-          <span>{t('pay.planActive')}<small>{edit.active ? t('pay.planActiveOn') : t('pay.planActiveOff')}</small></span>
-        </label>
+        <Switch on={!!edit.active} onChange={(v) => setEdit({ ...edit, active: v })}>{t('pay.planActive')}<small>{edit.active ? t('pay.planActiveOn') : t('pay.planActiveOff')}</small></Switch>
         {edit.active && <AudiencePicker value={edit.audience} onChange={(v) => setEdit({ ...edit, audience: v })} />}
         <button type="button" className="btn-primary" disabled={busy} onClick={save}>{t('content.save')}</button>
         <button type="button" className="btn-ghost" onClick={() => { setEdit(null); setErr(''); }}>{t('signin.cancel')}</button>

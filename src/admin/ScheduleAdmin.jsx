@@ -7,6 +7,7 @@ import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { iso, nextOf } from '../lib/schedule.js';
 import { weekdayOf } from '../lib/dates.js';
+import Switch from '../components/Switch.jsx';
 
 const NEW = '__new';
 const blank = { studio_id: '', new_studio: '', class_id: '', new_class: '', trainer_id: '', repeat: 'weekly', weekday: 1, on_date: '', start_time: '18:00', duration_min: 60, priv: false, priv_student: '' };
@@ -416,10 +417,7 @@ export default function ScheduleAdmin() {
           {(form.studio_id === NEW || form.class_id === NEW) && (
             <input className="field" value={form.new_class} maxLength={120} placeholder={t('sa.className')} onChange={(e) => setForm({ ...form, new_class: e.target.value })} />
           )}
-          <label className="access-row">
-            <input type="checkbox" checked={form.priv} onChange={(e) => setForm({ ...form, priv: e.target.checked, priv_student: e.target.checked ? form.priv_student : '' })} />
-            <span>{t('sa.private')}<br /><span className="muted small">{t('sa.privateHint')}</span></span>
-          </label>
+          <Switch on={!!form.priv} onChange={(v) => setForm({ ...form, priv: v, priv_student: v ? form.priv_student : '' })}>{t('sa.private')}<br /><span className="muted small">{t('sa.privateHint')}</span></Switch>
           {form.priv && (
             <select className="field" value={form.priv_student} onChange={(e) => setForm({ ...form, priv_student: e.target.value })} aria-label={t('sa.privateStudent')}>
               <option value="">{t('sa.privateStudent')}</option>

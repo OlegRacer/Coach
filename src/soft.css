@@ -1018,7 +1018,14 @@ html[data-theme="light"] .wp-ex-n{background:rgba(0,0,0,.07)}
 .wp-set input,.wp-round-ex input{padding-right:48px}
 .wp-tick{width:48px;height:48px;border-radius:14px;border:2px solid rgba(127,127,127,.5);background:none;color:#fff;font-size:22px;font-weight:700}.wp-tick.on{background:var(--soft-bg);border-color:var(--soft-bg);color:var(--soft-fg)}
 .wp-timer{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0}
-.wp-ring{width:104px;height:104px;border-radius:50%;border:6px solid color-mix(in srgb,var(--accent) 55%,transparent);display:flex;align-items:center;justify-content:center;font-size:30px}.wp-ring.ok{background:var(--soft-bg);color:var(--soft-fg)}
+.wp-ring{position:relative;width:156px;height:156px;border-radius:50%}
+.wp-ring::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--soft-fg) calc(var(--p,0) * 1%),color-mix(in srgb,var(--soft-bg) 55%,transparent) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
+.wp-ring-in{position:absolute;inset:14px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,color-mix(in srgb,var(--soft-bg) 42%,transparent),color-mix(in srgb,var(--card,#1c1c1e) 55%,transparent) 70%);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.18)}
+.wp-ring-in b{font-size:50px;line-height:1;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text,inherit)}
+.wp-ring-in small{margin-top:4px;font-size:12px;font-weight:600;letter-spacing:.08em;opacity:.55}
+.wp-ring.run .wp-ring-in b{font-weight:400}
+.wp-ring.ok .wp-ring-in{background:linear-gradient(160deg,color-mix(in srgb,var(--soft-bg) 70%,transparent),color-mix(in srgb,var(--soft-bg) 25%,transparent))}
+.wp-ring-ok{font-size:54px!important;font-weight:400!important;color:var(--soft-fg)!important}
 .wp-round{display:flex;flex-direction:column;gap:8px;background:rgba(127,127,127,.12);border-radius:16px;padding:10px}.wp-round.ok{opacity:.7}
 .wp-round-ex{display:grid;grid-template-columns:1fr 92px 92px;gap:8px;align-items:center}.wp-round-n{font-weight:600;overflow-wrap:anywhere}
 .wp-finish{width:100%;margin-top:6px}
@@ -1117,3 +1124,15 @@ html[data-skin="grad"][data-theme="light"][data-ui="next"] .tabbar .tab.active :
 .tp-addtile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;margin:0 0 10px;border-radius:20px;border:1px solid var(--glass-border,rgba(255,255,255,.1));background:linear-gradient(160deg,color-mix(in srgb,var(--soft-bg) 40%,transparent),color-mix(in srgb,var(--card,#1c1c1e) 70%,transparent) 70%);color:inherit;font:inherit}
 .tp-addtile b{font-size:17px;font-weight:700}
 .tp-addic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--soft-bg);color:var(--soft-fg);flex:none}
+
+/* тумблер у налаштуваннях і в редакторах: рядок з перемикачем .sw */
+.sw-row{width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+.sw-row .set-label{flex:1;min-width:0}
+.sw-row .set-label small{display:block;margin-top:2px;font-size:.8em;font-weight:400;opacity:.65}
+.sw-row:disabled{opacity:.5}
+/* нова картка пакета: той самий м'який градієнт, що в рядках заявок */
+html[data-skin="grad"] .plan-card{position:relative;overflow:hidden;isolation:isolate}
+html[data-skin="grad"] .plan-card::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(100deg,var(--g-a) 0%,transparent 60%);opacity:.16}
+html[data-skin="grad"][data-theme="light"] .plan-card::before{display:none}
+/* нижня панель: коли жодна вкладка не активна, бульбашку ховаємо (grad перекривав це і лишав тьмяну підсвітку на першій вкладці) */
+html[data-skin="grad"][data-theme][data-ui] .tabbar[data-none] .tab-bubble{opacity:0}

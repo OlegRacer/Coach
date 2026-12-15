@@ -6,6 +6,7 @@ import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { dayStr } from '../lib/diary.js';
 import { chooseLevel, entryText, getEntries, lastDays, lvName, myTotals, removeEntry, warnings, useTraining } from '../lib/workouts.js';
+import Switch from '../components/Switch.jsx';
 
 // Тренування учня: мій рівень (коридор підходів), підсумок за 7 днів і записи.
 export default function Training() {
@@ -62,10 +63,7 @@ export default function Training() {
         {w.tired && <p className="tw-warn">{t('wk.warnTired', { n: String(tot.rpe).replace('.', ',') })}</p>}
         <button type="button" className="btn-primary" onClick={() => setRec(true)}>+ {t('wk.record')}</button>
         {!tr.coachOn && (
-          <label className="access-row">
-            <input type="checkbox" checked={tr.rpeOn} onChange={toggleRpe} />
-            <span>{t('wk.rpeToggle')}</span>
-          </label>
+          <Switch on={!!tr.rpeOn} onChange={toggleRpe}>{t('wk.rpeToggle')}</Switch>
         )}
       </section>
 

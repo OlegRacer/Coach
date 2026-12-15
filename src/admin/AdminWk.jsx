@@ -11,6 +11,7 @@ import { GROUPS } from '../lib/muscles.js';
 import { supabase } from '../lib/supabase.js';
 import { hasItems, hasProgram, normProgram } from '../lib/workoutPlan.js';
 import { LEVELS, singleBody, summaryOf } from '../lib/wk.js';
+import Switch from '../components/Switch.jsx';
 
 // ---------- Бібліотека програм тренувань (тренер) ----------
 function Library() {
@@ -188,7 +189,7 @@ function Editor({ id }) {
         )}
       </section>
       {kind === 'single' ? <WorkoutEditor value={w} onChange={setW} /> : <ProgramEditor value={pg} onChange={setPg} />}
-      <label className="access-row"><input type="checkbox" checked={pub} onChange={(e) => setPub(e.target.checked)} /><span>{t('tp.published')}</span></label>
+      <Switch on={!!pub} onChange={(v) => setPub(v)}>{t('tp.published')}</Switch>
       {msg && <p className="tw-warn">{msg}</p>}
       <button type="button" className="btn-primary" disabled={!ok} onClick={save}>{t('wp.save')}</button>
       {!isNew && <button type="button" className="btn-danger" disabled={busy} onClick={del}>{t('tp.delete')}</button>}

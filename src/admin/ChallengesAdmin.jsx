@@ -11,6 +11,7 @@ import { itemDate } from '../lib/challenges.js';
 import { iso } from '../lib/schedule.js';
 import { ConfirmButton, LangField } from './ContentCommon.jsx';
 import RefPicker from './RefPicker.jsx';
+import Switch from '../components/Switch.jsx';
 
 const errText = (e) => (e ? `${e.code || ''} ${e.message || ''}`.trim() : '');
 const blank = () => ({ id: null, title: {}, description: {}, mode: 'fixed', start_date: iso(new Date()), price: 0, currency: 'TWD', active: false, position: 0 });
@@ -232,11 +233,7 @@ function Editor({ start, onClose }) {
           </div>
           <p className="muted small">{t('chal.priceHint')}</p>
 
-          <label className="chal-switch">
-            <input type="checkbox" checked={c.active} onChange={(e) => set('active', e.target.checked)} />
-            <span className="chal-switch-ui" aria-hidden="true" />
-            <span>{t('chal.f.active')}</span>
-          </label>
+          <Switch on={!!c.active} onChange={(v) => set('active', v)}>{t('chal.f.active')}</Switch>
         </section>
           <section className="chal-sec tone-purple">
           <h3 className="chal-sec-h"><span className="chal-sec-ico" aria-hidden="true">☰</span>{t('chal.f.items')}</h3>

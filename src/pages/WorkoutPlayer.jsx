@@ -13,6 +13,7 @@ import { programSeq, stepsOf } from '../lib/workoutPlan.js';
 import { sectionItems, useBody, useMine, usePrograms, useRun } from '../lib/wk.js';
 import useScrollLock from '../lib/useScrollLock.js';
 import useSheetDrag from '../lib/useSheetDrag.js';
+import Switch from '../components/Switch.jsx';
 
 const mmss = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
@@ -56,10 +57,7 @@ function RestSheet({ rs, setRs, plan, auto, onAuto, onApply, onReset, t }) {
                 <button type="button" className={rs.scope === 'one' ? 'on' : ''} onClick={() => setRs({ ...rs, scope: 'one' })}>{t('wp.scopeOne')}</button>
                 <button type="button" className={rs.scope === 'all' ? 'on' : ''} onClick={() => setRs({ ...rs, scope: 'all' })}>{t('wp.scopeAll')}</button>
               </div>
-              <div className="wp-opts">
-                <span><b>{t('wp.auto')}</b><small className="muted">{t('wp.autoHint')}</small></span>
-                <button type="button" className={'wp-sw' + (auto ? ' on' : '')} role="switch" aria-checked={auto} aria-label={t('wp.auto')} onClick={onAuto} />
-              </div>
+              <Switch on={auto} onChange={() => onAuto()}><b>{t('wp.auto')}</b><small>{t('wp.autoHint')}</small></Switch>
               <p className="muted small">{t('wp.restNote')}</p>
               <div className="row">
                 <button type="button" className="btn-ghost" onClick={onReset}>{t('wp.restReset', { n: plan })}</button>
@@ -345,10 +343,7 @@ export default function WorkoutPlayer() {
     <main className="page wide wp-play">
       <TopBar title={src.title} to={back} />
       <div className="wp-bar" aria-label={pct + '%'}><i style={{ width: pct + '%' }} /></div>
-      <div className="wp-opts wp-opts-top">
-        <span className="muted small">{t('wp.auto')}</span>
-        <button type="button" className={'wp-sw' + (autoOn ? ' on' : '')} role="switch" aria-checked={autoOn} aria-label={t('wp.auto')} onClick={toggleAuto} />
-      </div>
+      <Switch on={autoOn} onChange={() => toggleAuto()}>{t('wp.auto')}</Switch>
       {steps.map((s, si) => {
         const dn = stepDone(s);
         const cur = open === si;
@@ -384,16 +379,21 @@ export default function WorkoutPlayer() {
                     </div>
                   );
                 })}
-                {s.type === 'single' && first.mode === 'time' && Array.from({ length: s.sets }, (_, r) => {
-                  const k = dk(s, r); const on = tm && tm.key === k;
+                {s.type === 'single' && first.mode === 'time' && (() => {
+                  const fr = Array.from({ length: s.sets }, (_, r) => r).find((r) => !done[dk(s, r)]);
+                  const r = fr == null ? s.sets - 1 : fr;
+                  const k = dk(s, r); const on = tm && tm.key === k; const fin = fr == null;
+                  const p = fin ? 100 : on ? Math.round(((first.sec - tm.left) / Math.max(1, first.sec)) * 100) : 0;
                   return (
-                    <div key={r} className="wp-timer">
+                    <div className="wp-timer">
                       <span className="muted small">{t('wp.setOf', { a: r + 1, b: s.sets })}</span>
-                      <div className={'wp-ring' + (done[k] ? ' ok' : '')}><b>{done[k] ? '✓' : on ? tm.left : first.sec}</b></div>
-                      <button type="button" className={done[k] ? 'btn-ghost' : 'btn-primary'} disabled={!!tm && !on} onClick={() => runTime(si, r)}>{done[k] ? t('wp.done') : on ? t('wp.running') : t('wp.go')}</button>
+                      <div className={'wp-ring' + (fin ? ' ok' : '') + (on ? ' run' : '')} style={{ '--p': p }}>
+                        <div className="wp-ring-in">{fin ? <b className="wp-ring-ok">✓</b> : <><b>{on ? tm.left : first.sec}</b><small>{t('wp.s')}</small></>}</div>
+                      </div>
+                      <button type="button" className={fin ? 'btn-ghost' : 'btn-primary'} disabled={fin || (!!tm && !on)} onClick={() => runTime(si, r)}>{fin ? t('wp.done') : on ? t('wp.running') : t('wp.go')}</button>
                     </div>
                   );
-                })}
+                })()}
                 {s.type === 'group' && (
                   <>
                     <p className="muted small">{t('wp.superLabel')}</p>

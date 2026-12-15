@@ -9,6 +9,7 @@ import { useContent, useL } from '../lib/content.jsx';
 import { useStudioData } from '../lib/studios.js';
 import { iso, useSchedule } from '../lib/schedule.js';
 import PlanPicker from '../admin/PlanPicker.jsx';
+import Switch from './Switch.jsx';
 
 // Скляні смужки вибору замість випадного списку
 function Strips({ value, onChange, options, label }) {
@@ -329,10 +330,7 @@ export default function AddWorkout({ onClose, onSaved }) {
                   )}
                   {isAdmin && (
                     <>
-                      <label className="access-row">
-                        <input type="checkbox" checked={priv} onChange={(e) => { setPriv(e.target.checked); if (!e.target.checked) setPrivStudent(''); }} />
-                        <span>{t('sa.private')}<br /><span className="muted small">{t('sa.privateHint')}</span></span>
-                      </label>
+                      <Switch on={!!priv} onChange={(v) => { setPriv(v); if (!v) setPrivStudent(''); }}>{t('sa.private')}<br /><span className="muted small">{t('sa.privateHint')}</span></Switch>
                       {priv && (
                         <input className="field" inputMode="decimal" value={privMet} placeholder={t('sa.met') + ' (' + t('sa.metOpt') + ')'} title={t('sa.metHint')} onChange={(e) => setPrivMet(e.target.value.replace(/[^\d.,]/g, '').slice(0, 4))} />
                       )}

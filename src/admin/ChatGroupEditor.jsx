@@ -5,6 +5,7 @@ import TopBar from '../components/TopBar.jsx';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
+import Switch from '../components/Switch.jsx';
 
 const MODES = ['studios', 'classes', 'students'];
 
@@ -104,10 +105,7 @@ export default function ChatGroupEditor() {
       <div className="bc-wrap" style={{ paddingInline: 16 }}>
         <span className="muted small">{t('chat.groupName')}</span>
         <input className="field" value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} />
-        <label className="also-row">
-          <input type="checkbox" checked={!write} onChange={(e) => setWrite(!e.target.checked)} />
-          <span>{t('chat.onlyCoach')}</span>
-        </label>
+        <Switch on={!write} onChange={(v) => setWrite(!v)}>{t('chat.onlyCoach')}</Switch>
 
         <span className="muted small">{t('chat.members', { n: members.length })}</span>
         <div className="also-list">

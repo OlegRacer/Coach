@@ -14,6 +14,7 @@ import { ConfirmButton, COLORS, LangField } from './ContentCommon.jsx';
 import Fold from './Fold.jsx';
 import { useUi } from '../lib/ui.jsx';
 import { SECTION_ICONS, iconKey, iconUrl } from '../components/SectionIcon.jsx';
+import Switch from '../components/Switch.jsx';
 
 // Редактор розділу: назва, підпис, іконка, колір, публікація, а також вправи розділу.
 export default function SectionEditor() {
@@ -102,30 +103,21 @@ export default function SectionEditor() {
 
       </Fold>
       <Fold title={t('content.published')} summary={f.published ? t('content.publishedOn') : t('content.publishedOff')} defaultOpen={false}>
-          <label className="access-row">
-            <input type="checkbox" checked={f.published} onChange={(e) => set('published', e.target.checked)} />
-            <span>
+          <Switch on={!!f.published} onChange={(v) => set('published', v)}>
               {t('content.published')}
               <small>{f.published ? t('content.publishedOn') : t('content.publishedOff')}</small>
-            </span>
-          </label>
+            </Switch>
           {f.published && <AudiencePicker value={f.audience} onChange={(v) => set('audience', v)} />}
-          <label className="access-row">
-            <input type="checkbox" checked={f.free} onChange={(e) => set('free', e.target.checked)} />
-            <span>
+          <Switch on={!!f.free} onChange={(v) => set('free', v)}>
               {t('content.free')}
               <small>{t('content.freeSectionHint')}</small>
-            </span>
-          </label>
+            </Switch>
       </Fold>
       <Fold title={t('content.program')} summary={f.is_program ? '✓' : ''} defaultOpen={false}>
-          <label className="access-row">
-            <input type="checkbox" checked={f.is_program} onChange={(e) => set('is_program', e.target.checked)} />
-            <span>
+          <Switch on={!!f.is_program} onChange={(v) => set('is_program', v)}>
               {t('content.program')}
               <small>{t('content.programHint')}</small>
-            </span>
-          </label>
+            </Switch>
           {f.is_program && (
             <div className="stack">
               <span className="muted small">{t('content.programExercises')}{f.program_exercises.length > 0 ? ` · ${f.program_exercises.length}` : ''}</span>
@@ -189,10 +181,7 @@ export default function SectionEditor() {
                 const setCfg = (q) => set('program_sets', { ...f.program_sets, __cfg: { ...cfg, ...q } });
                 return (
                 <div className="wp-prog">
-                  <div className="row between">
-                    <span><b>{t('wp.auto')}</b><br /><small className="muted">{t('tp.autoDefault')}</small></span>
-                    <button type="button" className={'wp-sw' + (cfg.auto ? ' on' : '')} role="switch" aria-checked={!!cfg.auto} aria-label={t('wp.auto')} onClick={() => setCfg({ auto: !cfg.auto })} />
-                  </div>
+                  <Switch on={!!cfg.auto} onChange={(v) => setCfg({ auto: v })}><b>{t('wp.auto')}</b><small>{t('tp.autoDefault')}</small></Switch>
                   <label className="stack"><span className="muted small">{t('tp.restAll')}</span>
                     <input className="field" inputMode="numeric" placeholder="45" value={cfg.rest ?? ''} onChange={(ev) => setCfg({ rest: ev.target.value.replace(/\D/g, '').slice(0, 3) })} />
                   </label>
