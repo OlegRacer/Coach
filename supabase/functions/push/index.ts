@@ -28,6 +28,8 @@ const TXT = {
   chal: { uk: 'Челендж: час тренування', en: 'Challenge: workout time', 'zh-TW': '挑戰：該訓練了' },
   sore: { uk: 'Як м\'язи після тренування?', en: 'How are your muscles?', 'zh-TW': '肌肉痠痛程度如何？' },
   soreBody: { uk: 'Оціни крепатуру і втому від 1 до 10', en: 'Rate your soreness and fatigue from 1 to 10', 'zh-TW': '請以 1 到 10 評分痠痛與疲勞程度' },
+  steps: { uk: 'Внеси кроки за сьогодні', en: 'Log your steps for today', 'zh-TW': '記錄今天的步數' },
+  stepsBody: { uk: 'Це займе кілька секунд', en: 'It only takes a few seconds', 'zh-TW': '只需幾秒鐘' },
   rate: { uk: 'Як пройшов клас?', en: 'How was your class?', 'zh-TW': '課程如何？' },
   test: { uk: 'Сповіщення працюють', en: 'Notifications work', 'zh-TW': '通知正常' }
 };
@@ -157,6 +159,17 @@ Deno.serve(async (req) => {
       url: './',
       tag: 'rate-' + r.slot_id + r.day
     }));
+    return json({ sent });
+  }
+
+  // Нагадування про кроки. Викликає step_reminders_tick(): спершу пише queued_at, тож без свіжого рядка (до 10 хв) нічого не надсилаємо.
+  if (body.type === 'steps') {
+    if (!body.student_id) return json({ error: 'no_id' }, 400);
+    const { data: n } = await db.from('step_reminders').select('*').eq('user_id', body.student_id).maybeSingle();
+    if (!n || !n.enabled || !n.queued_at || Date.now() - new Date(n.queued_at).getTime() > 10 * 60 * 1000) return json({ skipped: true });
+    if (n.sent_at && new Date(n.sent_at).getTime() >= new Date(n.queued_at).getTime()) return json({ skipped: true });
+    await db.from('step_reminders').update({ sent_at: new Date().toISOString() }).eq('user_id', n.user_id);
+    const sent = await send([body.student_id], (l) => ({ title: TXT.steps[l], body: TXT.stepsBody[l], url: './#/training', tag: 'steps' }));
     return json({ sent });
   }
 

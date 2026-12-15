@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
+import StepReminder from './StepReminder.jsx';
 import { currentSubscription, disablePush, enablePush, isIosBrowserTab, pushSupported, swReady, testPush } from '../lib/push.js';
 
 // Перемикач пуш-сповіщень у профілі: дозвіл, підписка, тест.
@@ -95,6 +96,7 @@ export default function PushToggle() {
         {!ready ? <span className="muted small">{t('push.preparing')}</span> : <span className={'sw' + (on ? ' on' : '')} aria-hidden="true"><i /></span>}
       </button>
       {on && <button type="button" className="btn-ghost" onClick={test} disabled={busy}>{t('push.test')}</button>}
+      {on && <StepReminder />}
       {!ready && slow && <p className="muted small">{t('push.slow')}</p>}
       {msg && <p className="muted small" role="status">{msg}</p>}
     </div>
