@@ -15,6 +15,9 @@ import Fold from './Fold.jsx';
 import { useUi } from '../lib/ui.jsx';
 import { SECTION_ICONS, iconKey, iconUrl } from '../components/SectionIcon.jsx';
 import Switch from '../components/Switch.jsx';
+import TempoFields from '../components/TempoFields.jsx';
+
+const num = (v, d) => { const m = String(v == null ? '' : v).match(/\d+/); return m ? Number(m[0]) : d; };
 
 // Редактор розділу: назва, підпис, іконка, колір, публікація, а також вправи розділу.
 export default function SectionEditor() {
@@ -173,6 +176,7 @@ export default function SectionEditor() {
                       )}
                       <label><span>{t('tp.restLabel')}</span><input className="field" inputMode="numeric" placeholder={String(cfg.rest != null ? cfg.rest : 45)} value={ps.rest ?? ''} onChange={(ev) => patch({ rest: ev.target.value.replace(/\D/g, '').slice(0, 3) })} /></label>
                     </div>
+                    <TempoFields value={ps} sets={num(ps.s, 3)} mode={timed ? 'time' : 'reps'} reps={num(ps.r, 10)} sec={num(ps.t, 45)} onChange={patch} />
                   </div>
                 );
               })}

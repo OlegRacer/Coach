@@ -110,7 +110,7 @@ html[data-bar="show"] .tab-add { translate: 0 0; scale: 1; opacity: 1; transitio
 html[data-bar="hide"] .tab-add { translate: calc(42px - 50vw) 62px; scale: 0.3; opacity: 0; pointer-events: none; }
 /* підписи вкладок завжди вміщуються */
 html[data-ui="next"] .tab { min-width: 0; padding: 0 2px; }
-html[data-ui="next"] .tab-label { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.6rem; letter-spacing: -0.01em; }
+html[data-ui="next"] .tab-label { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: min(0.6rem, 10.2px); letter-spacing: -0.01em; }
 /* підказка про свайп у віджеті */
 .swipe-hint { text-align: center; font-size: 0.75rem; color: var(--muted); margin: 0; animation: hintNudge 1.8s ease-in-out infinite; }
 @keyframes hintNudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
@@ -534,9 +534,9 @@ html[data-tour] .tabbar, html[data-tour] .tab-add { translate: 0 0 !important; o
 
 /* Калорії: вертикальна карусель активності — видно один стан */
 .cal-car-wrap { position: relative; }
-.cal-car { height: 60px; overflow-y: hidden; transition: box-shadow .2s ease; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; border-radius: 14px; }
+.cal-car { height: var(--car-h, 60px); overflow-y: hidden; transition: box-shadow .2s ease; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; border-radius: 14px; }
 .cal-car::-webkit-scrollbar { display: none; }
-.cal-car-item { height: 60px; scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: stretch; box-sizing: border-box; }
+.cal-car-item { height: var(--car-h, 60px); scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: stretch; box-sizing: border-box; }
 .cal-car-item .also-row { height: 100%; padding: 6px 36px 6px 14px; border-radius: 18px; line-height: 1.25; }
 .cal-dot.mark::after { background: var(--soft-fg, currentColor); opacity: .8; }
 .cal-dots { position: absolute; right: 12px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
@@ -1136,3 +1136,24 @@ html[data-skin="grad"] .plan-card::before{content:"";position:absolute;inset:0;z
 html[data-skin="grad"][data-theme="light"] .plan-card::before{display:none}
 /* нижня панель: коли жодна вкладка не активна, бульбашку ховаємо (grad перекривав це і лишав тьмяну підсвітку на першій вкладці) */
 html[data-skin="grad"][data-theme][data-ui] .tabbar[data-none] .tab-bubble{opacity:0}
+
+/* контроль темпу і сторони */
+.tmp{display:flex;flex-direction:column;gap:8px}
+.tmp-body{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:16px;background:rgba(255,255,255,.05)}html[data-theme="light"] .tmp-body{background:rgba(0,0,0,.04)}
+.tmp-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tmp-tabs button{min-width:38px;border:0;border-radius:11px;padding:8px 10px;font-weight:700;color:inherit;background:rgba(255,255,255,.08)}html[data-theme="light"] .tmp-tabs button{background:rgba(0,0,0,.06)}
+.tmp-tabs .on{background:var(--soft-bg);color:var(--soft-fg)}
+.tmp-presets{margin:0}
+.tmp-row{display:flex;align-items:center;gap:6px}
+.tmp-name{flex:1;min-width:0;text-align:left;border:0;border-radius:12px;padding:10px 12px;font-weight:700;color:inherit;background:rgba(255,255,255,.08)}html[data-theme="light"] .tmp-name{background:rgba(0,0,0,.06)}
+.tmp-s{min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+.tmp-add{align-self:flex-start}
+.tmp-sum{margin:0}
+.wp-tempo{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 10px;padding:12px;border-radius:18px;background:linear-gradient(160deg,color-mix(in srgb,var(--soft-bg) 30%,transparent),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.1)}
+.wp-tempo .btn-primary{align-self:stretch}
+.wp-tchip{font-weight:700;font-size:14px;text-align:center;overflow-wrap:anywhere}
+.wp-tempo.run{padding:16px 12px}
+.wp-tw{font-size:clamp(28px,9vw,42px);line-height:1.1;font-weight:800;letter-spacing:.02em;text-transform:uppercase;text-align:center}
+.wp-tn{font-size:clamp(46px,16vw,76px);line-height:1;font-weight:300;font-variant-numeric:tabular-nums}
+.wp-tempo .row{width:100%;display:flex;gap:8px}.wp-tempo .row .btn-ghost{flex:1}
+.wp-side{display:inline-block;padding:5px 12px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.06em;background:var(--soft-bg);color:var(--soft-fg)}

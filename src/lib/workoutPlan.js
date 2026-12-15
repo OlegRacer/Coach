@@ -7,6 +7,19 @@ export const newKey = () => Math.random().toString(36).slice(2, 8);
 const int = (v, d, lo, hi) => { const n = Math.round(Number(String(v).replace(',', '.'))); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 const dec = (v) => { const n = Number(String(v).replace(',', '.')); return Number.isFinite(n) && n > 0 ? Math.min(999, Math.round(n * 10) / 10) : 0; };
 
+// Контроль темпу: фази d(вниз) u(вгору) p(пауза внизу) h(утримання вгорі) i(вдих) e(видих), секунди 1..30.
+export const TEMPO_KEYS = ['d', 'u', 'p', 'h', 'i', 'e'];
+export const normPhases = (a) => (Array.isArray(a) ? a : [])
+  .map((f) => ({ k: TEMPO_KEYS.includes(f && f.k) ? f.k : 'd', s: int(f && f.s, 2, 1, 30) }))
+  .slice(0, 6);
+export const tempoLen = (ph) => (ph || []).reduce((a, f) => a + f.s, 0);
+// фази для підходу si (0-based): окремі для підходу чи спільні
+export const tempoOf = (it, si) => {
+  const per = it && Array.isArray(it.tps) ? it.tps[si] : null;
+  const ph = per && per.length ? per : it && it.tp;
+  return ph && ph.length ? ph : null;
+};
+
 export const normItem = (x = {}) => ({
   k: x.k || newKey(),
   ...(x.id ? { id: x.id } : {}),
@@ -18,7 +31,10 @@ export const normItem = (x = {}) => ({
   sec: int(x.sec, 45, 5, 3600),
   rest: int(x.rest, 45, 0, 600),
   link: !!x.link,
-  note: String(x.note || '').slice(0, 200)
+  note: String(x.note || '').slice(0, 200),
+  ...(normPhases(x.tp).length ? { tp: normPhases(x.tp) } : {}),
+  ...(Array.isArray(x.tps) && x.tps.some((a) => normPhases(a).length) ? { tps: x.tps.slice(0, 12).map(normPhases) } : {}),
+  ...(x.sd ? { sd: true } : {})
 });
 export const normWorkout = (w) => {
   const items = (w && Array.isArray(w.items) ? w.items : []).map(normItem);
@@ -34,7 +50,12 @@ export function stepsOf(items) {
     const grp = [items[i]];
     while (items[i].link && items[i + 1]) { i++; grp.push(items[i]); }
     if (grp.length > 1) out.push({ type: 'group', key: grp[0].k, items: grp, sets: grp[0].sets, rest: grp[grp.length - 1].rest });
-    else out.push({ type: 'single', key: grp[0].k, item: grp[0], sets: grp[0].sets, rest: grp[0].rest });
+    else {
+      const it = grp[0];
+      const sides = !!it.sd;
+      // сторони: кожна сторона — окремий підхід (Л1, П1, Л2, П2…)
+      out.push({ type: 'single', key: it.k, item: it, sets: sides ? it.sets * 2 : it.sets, rest: it.rest, ...(sides ? { sides: true } : {}) });
+    }
   }
   return out;
 }

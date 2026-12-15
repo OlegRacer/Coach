@@ -6,6 +6,7 @@ import { useContent, useL } from '../lib/content.jsx';
 import { lastSetOf } from '../lib/workouts.js';
 import { normItem } from '../lib/workoutPlan.js';
 import Switch from './Switch.jsx';
+import TempoFields from './TempoFields.jsx';
 
 const num = (v) => String(v).replace(/[^0-9.,]/g, '');
 
@@ -60,6 +61,7 @@ export default function WorkoutEditor({ value, onChange }) {
             )}
             <label><span>{t('wp.rest')}</span><input inputMode="numeric" value={x.rest} onChange={(e) => patch(i, { rest: num(e.target.value) })} /></label>
           </div>
+          {!x.link && !(i > 0 && items[i - 1].link) && <TempoFields value={x} sets={x.sets} mode={x.mode} reps={x.reps} sec={x.sec} onChange={(p) => patch(i, p)} />}
           <input className="wp-note" maxLength={200} placeholder={t('wp.note')} value={x.note} onChange={(e) => patch(i, { note: e.target.value })} />
           {i < items.length - 1 && (
             <Switch on={!!x.link} onChange={() => patch(i, { link: !x.link })}>{t('wp.superset')}</Switch>

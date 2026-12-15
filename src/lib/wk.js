@@ -141,6 +141,6 @@ export function sectionItems(sec, exs, titleOf) {
   return exs.filter((e) => e && !e.locked && e.published !== false).map((e) => {
     const q = sets[e.id] || {};
     const timed = q.m === 't';
-    return normItem({ id: e.id, n: titleOf(e), mode: timed ? 'time' : 'reps', sets: num(q.s, 3), reps: num(q.r, 10), sec: num(q.t, 45), rest: num(q.rest, num(cfg.rest, 45)) });
+    return normItem({ id: e.id, n: titleOf(e), mode: timed ? 'time' : 'reps', sets: num(q.s, 3), reps: num(q.r, 10), sec: num(q.t, 45), rest: num(q.rest, num(cfg.rest, 45)), tp: q.tp, tps: q.tps, sd: !!q.sd });
   });
 }

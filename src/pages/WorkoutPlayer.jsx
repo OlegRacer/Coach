@@ -9,7 +9,7 @@ import { useContent, useL, mediaUrl } from '../lib/content.jsx';
 import { dayStr } from '../lib/diary.js';
 import { addEntry, lastSetOf, useTraining } from '../lib/workouts.js';
 import { sendSession } from '../lib/workoutSession.js';
-import { programSeq, stepsOf } from '../lib/workoutPlan.js';
+import { programSeq, stepsOf, tempoLen, tempoOf } from '../lib/workoutPlan.js';
 import { sectionItems, useBody, useMine, usePrograms, useRun } from '../lib/wk.js';
 import useScrollLock from '../lib/useScrollLock.js';
 import useSheetDrag from '../lib/useSheetDrag.js';
@@ -29,6 +29,9 @@ const tone = (f, d, v, t0 = 0) => {
   o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.05);
 };
 const warnSound = () => tone(660, 0.18, 0.05);
+// Контроль темпу: коротка підказка тоном (пауза й утримання тихі).
+const PH_HZ = { d: 330, u: 520, i: 400, e: 300 };
+const phaseTone = (k) => { if (PH_HZ[k]) tone(PH_HZ[k], 0.16, 0.06); };
 const endSound = () => { tone(660, 0.22, 0.07); tone(880, 0.35, 0.07, 0.2); try { if (navigator.vibrate) navigator.vibrate(60); } catch { /* ignore */ } };
 
 // Нижнє вікно: скільки відпочивати між підходами (лише в цьому проходженні) і автостарт.
@@ -130,6 +133,10 @@ export default function WorkoutPlayer() {
   const [cd, setCd] = useState(0); // відлік 3-2-1 перед автостартом
   const [hl, setHl] = useState(''); // підсвічений підхід (повтори)
   const [rs, setRs] = useState(null); // вікно «Відпочинок»: { si, val, scope }
+  const [tp, setTp] = useState(null); // темп для повторів: { k, si, r, ph, total, rep, pi, left, pause }
+  const tpRef = useRef(null);
+  tpRef.current = tp;
+  const tpDone = useRef(() => {});
   const cdRef = useRef(null);
   const autoRef = useRef(false);
   const openRef = useRef(0);
@@ -155,6 +162,11 @@ export default function WorkoutPlayer() {
   const nameOf = (it) => { const e = it.id ? exercise(it.id) : null; return (e && !e.locked && L(e.title)) || it.n; };
   const stepName = (s) => (s.type === 'group' ? s.items.map(nameOf).join(' + ') : nameOf(s.item));
   const dk = (s, r) => (s.type === 'group' ? `g:${s.key}:${r}` : `${s.item.k}:${r}`);
+  const setIdxOf = (s, r) => (s.sides ? Math.floor(r / 2) : r);
+  const sideOf = (s, r) => (s.sides ? (r % 2 === 0 ? 'L' : 'R') : '');
+  const sideName = (s, r) => (sideOf(s, r) === 'L' ? t('wp.sideL') : sideOf(s, r) === 'R' ? t('wp.sideR') : '');
+  const slotLabel = (s, r) => (s.sides ? t(sideOf(s, r) === 'L' ? 'sd.l' : 'sd.r') + (Math.floor(r / 2) + 1) : String(r + 1));
+  const firstOpen = (s) => { for (let q = 0; q < s.sets; q++) { if (!done[dk(s, q)]) return q; } return -1; };
   const stepDone = (s) => Array.from({ length: s.sets }, (_, r) => !!done[dk(s, r)]).every(Boolean);
   const doneCount = steps.filter(stepDone).length;
 
@@ -162,6 +174,7 @@ export default function WorkoutPlayer() {
     const R = restRef.current;
     if (!R) return;
     clearCd();
+    if (R.kind === 'side') { clearCd(); setRest(null); return; }
     const l = { ex: R.ex, kind: R.kind, planned: R.planned, actual: Math.round((Date.now() - R.t0) / 1000), plus: Math.max(0, R.plus), ...(R.next ? { next: R.next } : {}) };
     setRun((r) => { const n = { ...r, logs: [...(r.logs || []), l] }; try { localStorage.setItem(runKey, JSON.stringify(n)); } catch { /* ignore */ } return n; });
     setRest(null);
@@ -183,12 +196,33 @@ export default function WorkoutPlayer() {
       if (left <= 0 && !R.e) { R.e = true; endSound(); }
       if (left > 5) R.e = false;
       if (left > 0) R.a = false;
-      if (left <= 0 && !R.a && autoRef.current && !cdRef.current) { R.a = true; autoFn.current(); }
+      if (left <= 0 && !R.a && autoRef.current && !cdRef.current) { R.a = true; autoFn.current(R.kind); }
       setNow((x) => x + 1);
     }, 250);
     return () => clearInterval(h);
   }, [!!rest]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { if (restRef.current) closeRest(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // темп для повторів: крок раз на секунду; наприкінці підхід відмічається сам
+  useEffect(() => {
+    if (!tp || tp.pause) return undefined;
+    const h = setInterval(() => {
+      const c = tpRef.current;
+      if (!c || c.pause) return;
+      let { rep, pi, left } = c;
+      left -= 1;
+      if (left <= 0) {
+        pi += 1;
+        if (pi >= c.ph.length) { rep += 1; pi = 0; }
+        if (rep > c.total) { clearInterval(h); tpRef.current = null; setTp(null); endSound(); tpDone.current(c); return; }
+        left = c.ph[pi].s;
+        phaseTone(c.ph[pi].k);
+      }
+      const n = { ...c, rep, pi, left };
+      tpRef.current = n;
+      setTp(n);
+    }, 1000);
+    return () => clearInterval(h);
+  }, [tp && tp.k, tp && tp.pause]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const goNext = (idx, nextDone) => {
     const i = steps.findIndex((s, j) => j > idx && !nextDone(s));
@@ -198,10 +232,13 @@ export default function WorkoutPlayer() {
     setTimeout(() => { const el = refs.current[j]; if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
     return j;
   };
-  const onDone = (si, nd) => {
+  const onDone = (si, nd, r) => {
     const s = steps[si];
     const all = (x) => (x === s ? true : stepDone(x));
-    if (nd(s)) {
+    if (s.sides && r != null && r % 2 === 0 && !nd(s)) {
+      // після лівої сторони: коротка пауза «Зміни сторону» (5 с)
+      startRest(5, 'side', stepName(s), sideName(s, r + 1));
+    } else if (nd(s)) {
       const j = goNext(si, all);
       startRest(restOf(s), 'move', stepName(s), j >= 0 ? stepName(steps[j]) : '');
     } else startRest(restOf(s), 'set', stepName(s));
@@ -214,7 +251,7 @@ export default function WorkoutPlayer() {
     const nd = { ...done, [k]: on };
     save({ done: nd, ...(run.t0 ? {} : { t0: Date.now() }) });
     if (!on) { closeRest(); return; }
-    onDone(si, (x) => Array.from({ length: x.sets }, (_, q) => !!nd[dk(x, q)]).every(Boolean));
+    onDone(si, (x) => Array.from({ length: x.sets }, (_, q) => !!nd[dk(x, q)]).every(Boolean), r);
   };
   const runTime = (si, r) => {
     unlock();
@@ -237,13 +274,29 @@ export default function WorkoutPlayer() {
           const nd = { ...(rr.done || {}), [k]: true };
           const n = { ...rr, done: nd };
           try { localStorage.setItem(runKey, JSON.stringify(n)); } catch { /* ignore */ }
-          setTimeout(() => onDone(si, (x) => Array.from({ length: x.sets }, (_, q) => !!nd[dk(x, q)]).every(Boolean)), 0);
+          setTimeout(() => onDone(si, (x) => Array.from({ length: x.sets }, (_, q) => !!nd[dk(x, q)]).every(Boolean), r), 0);
           return n;
         });
       }
     }, 1000);
   };
-  autoFn.current = () => {
+  const startTempo = (si, r) => {
+    unlock();
+    const s = steps[si];
+    const it = s && s.item;
+    const ph = it && tempoOf(it, setIdxOf(s, r));
+    if (!ph || tm) return;
+    clearCd();
+    closeRest();
+    if (!run.t0) save({ t0: Date.now() });
+    const total = Math.max(1, Math.round(num(valOf(it, r).r)) || it.reps);
+    const c = { k: dk(s, r), si, r, ph, total, rep: 1, pi: 0, left: ph[0].s, pause: false };
+    tpRef.current = c;
+    setTp(c);
+    phaseTone(ph[0].k);
+  };
+  tpDone.current = (c) => { if (!done[c.k]) toggle(c.si, c.r); };
+  autoFn.current = (kindR) => {
     const si = openRef.current;
     const s = steps[si];
     if (!s) return;
@@ -251,10 +304,12 @@ export default function WorkoutPlayer() {
     let r = -1;
     for (let q = 0; q < s.sets; q++) { if (!dn[dk(s, q)]) { r = q; break; } }
     if (r < 0) return;
-    startCountdown(() => {
+    const go = () => {
       if (s.type === 'single' && s.item.mode === 'time') runTime(si, r);
+      else if (s.type === 'single' && tempoOf(s.item, setIdxOf(s, r))) startTempo(si, r);
       else { closeRest(); tone(880, 0.14, 0.07); setHl(`${si}:${r}`); setTimeout(() => setHl(''), 6000); }
-    });
+    };
+    if (kindR === 'side') go(); else startCountdown(go);
   };
   const setVal = (k, p) => save({ vals: { ...vals, [k]: { ...(vals[k] || {}), ...p } } });
   const valOf = (it, r) => {
@@ -309,6 +364,25 @@ export default function WorkoutPlayer() {
   };
   const restart = () => { try { localStorage.removeItem(runKey); } catch { /* ignore */ } setRun({}); setRest(null); setFin(false); setOpen(0); };
 
+  // темп для вправ на час: слово фази під кільцем і тон при зміні фази
+  const timeTempo = () => {
+    if (!tm) return null;
+    const si = steps.findIndex((x) => x.type === 'single' && tm.key.startsWith(x.item.k + ':'));
+    if (si < 0) return null;
+    const s = steps[si];
+    const r = parseInt(tm.key.split(':').pop(), 10) || 0;
+    const ph = tempoOf(s.item, setIdxOf(s, r));
+    if (!ph) return null;
+    const cyc = tempoLen(ph);
+    const el = Math.max(0, s.item.sec - tm.left);
+    let pos = el % cyc;
+    let pi = 0;
+    while (pi < ph.length - 1 && pos >= ph[pi].s) { pos -= ph[pi].s; pi++; }
+    return { key: Math.floor(el / cyc) + ':' + pi, k: ph[pi].k, cycle: Math.floor(el / cyc) + 1 };
+  };
+  const tt = timeTempo();
+  useEffect(() => { if (tt) phaseTone(tt.k); }, [tt && tt.key]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!src) {
     return <main className="page"><TopBar title={t('wp.title')} to={back} /><p className="muted">{t('wp.noWorkout')}</p></main>;
   }
@@ -348,9 +422,10 @@ export default function WorkoutPlayer() {
         const dn = stepDone(s);
         const cur = open === si;
         const list = s.type === 'group' ? s.items : [s.item];
+        const mk = s.type === 'single' ? (s.sides ? ' · ◀▶' : '') + (tempoOf(s.item, 0) ? ' · ⏱' : '') : '';
         const sub = s.type === 'group'
           ? `${list.map(nameOf).join(' + ')} · ${s.sets}`
-          : s.item.mode === 'time' ? `${s.sets} × ${s.item.sec} ${t('wp.s')}` : `${s.sets} × ${s.item.reps}${s.item.kg ? ' · ' + s.item.kg + ' ' + t('wp.kgS') : ''}`;
+          : s.item.mode === 'time' ? `${s.item.sets} × ${s.item.sec} ${t('wp.s')}${mk}` : `${s.item.sets} × ${s.item.reps}${s.item.kg ? ' · ' + s.item.kg + ' ' + t('wp.kgS') : ''}${mk}`;
         const first = list[0];
         const ex0 = first.id ? exercise(first.id) : null;
         return (
@@ -368,11 +443,37 @@ export default function WorkoutPlayer() {
                   <div className="wp-media"><Media src={mediaUrl(ex0.preview)} title={nameOf(first)} /></div>
                 )}
                 {s.type === 'single' && first.id && ex0 && !ex0.locked && <Link className="link-btn small" to={`/exercise/${first.id}`}>{t('wp.details')}</Link>}
+                {s.type === 'single' && first.mode === 'reps' && (() => {
+                  const fr = firstOpen(s);
+                  const ph = fr >= 0 ? tempoOf(first, setIdxOf(s, fr)) : null;
+                  const act = tp && tp.si === si ? tp : null;
+                  if (!ph && !act) return null;
+                  if (act) {
+                    return (
+                      <div className="wp-tempo run" role="timer">
+                        {s.sides && <span className="wp-side">{act.r % 2 === 0 ? '◀ ' + t('wp.sideL') : t('wp.sideR') + ' ▶'}</span>}
+                        <b className="wp-tw">{t('tmp.' + act.ph[act.pi].k)}</b>
+                        <span className="wp-tn">{act.left}</span>
+                        <small>{t('wp.repOf', { a: act.rep, b: act.total })}</small>
+                        <div className="row">
+                          <button type="button" className="btn-ghost" onClick={() => setTp({ ...act, pause: !act.pause })}>{act.pause ? t('wp.tempoResume') : t('wp.tempoPause')}</button>
+                          <button type="button" className="btn-ghost" onClick={() => { tpRef.current = null; setTp(null); }}>{t('wp.tempoStop')}</button>
+                        </div>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div className="wp-tempo">
+                      <span className="wp-tchip">{t('wp.tempoChip', { t: ph.map((f) => t('tmp.' + f.k) + ' ' + f.s).join(' · ') })}</span>
+                      <button type="button" className="btn-primary" disabled={!!tm || !!tp} onClick={() => startTempo(si, fr)}>{t('wp.tempoStart')}</button>
+                    </div>
+                  );
+                })()}
                 {s.type === 'single' && first.mode === 'reps' && Array.from({ length: s.sets }, (_, r) => {
                   const v = valOf(first, r); const k = dk(s, r);
                   return (
                     <div key={r} className={'wp-set' + (done[k] ? ' ok' : '') + (hl === `${si}:${r}` ? ' hl' : '')}>
-                      <span className="wp-sn">{r + 1}</span>
+                      <span className="wp-sn">{slotLabel(s, r)}</span>
                       <label><input inputMode="decimal" value={v.kg} onChange={(e) => setVal(k, { kg: e.target.value })} /><span>{t('wp.kgS')}</span></label>
                       <label><input inputMode="numeric" value={v.r} onChange={(e) => setVal(k, { r: e.target.value })} /><span>{t('wp.repsS')}</span></label>
                       <button type="button" className={'wp-tick' + (done[k] ? ' on' : '')} aria-label={t('wp.done')} aria-pressed={!!done[k]} onClick={() => toggle(si, r)}>{done[k] ? '✓' : ''}</button>
@@ -386,11 +487,14 @@ export default function WorkoutPlayer() {
                   const p = fin ? 100 : on ? Math.round(((first.sec - tm.left) / Math.max(1, first.sec)) * 100) : 0;
                   return (
                     <div className="wp-timer">
-                      <span className="muted small">{t('wp.setOf', { a: r + 1, b: s.sets })}</span>
+                      {s.sides && !fin && <span className="wp-side">{r % 2 === 0 ? '◀ ' + t('wp.sideL') : t('wp.sideR') + ' ▶'}</span>}
+                      <span className="muted small">{t('wp.setOf', { a: setIdxOf(s, r) + 1, b: first.sets })}</span>
                       <div className={'wp-ring' + (fin ? ' ok' : '') + (on ? ' run' : '')} style={{ '--p': p }}>
-                        <div className="wp-ring-in">{fin ? <b className="wp-ring-ok">✓</b> : <><b>{on ? tm.left : first.sec}</b><small>{t('wp.s')}</small></>}</div>
+                        <div className="wp-ring-in">{fin ? <b className="wp-ring-ok">✓</b> : <><b>{on ? tm.left : first.sec}</b><small>{on && tt ? t('tmp.' + tt.k) : t('wp.s')}</small></>}</div>
                       </div>
-                      <button type="button" className={fin ? 'btn-ghost' : 'btn-primary'} disabled={fin || (!!tm && !on)} onClick={() => runTime(si, r)}>{fin ? t('wp.done') : on ? t('wp.running') : t('wp.go')}</button>
+                      {on && tt && <small className="muted">{t('wp.cycle', { n: tt.cycle })}</small>}
+                      {s.sides && !fin && r % 2 === 0 && <small className="muted">{t('wp.sideNext', { n: t('wp.sideR') })}</small>}
+                      <button type="button" className={fin ? 'btn-ghost' : 'btn-primary'} disabled={fin || (!!tm && !on) || !!tp} onClick={() => runTime(si, r)}>{fin ? t('wp.done') : on ? t('wp.running') : t('wp.go')}</button>
                     </div>
                   );
                 })()}
@@ -434,7 +538,7 @@ export default function WorkoutPlayer() {
         <div className={'wp-rest' + (over ? ' over' : '')} role="timer">
           <div>
             <div className="wp-rest-t">{cd > 0 ? cd : over ? '+' + mmss(-left) : mmss(Math.max(0, left))}</div>
-            <small>{cd > 0 ? t('wp.autoGo') : R.kind === 'move' && R.next ? t('wp.moveTo', { n: R.next }) + (over ? ' · ' + t('wp.over') : '') : t('wp.restL') + (over ? ' · ' + t('wp.over') : '')}</small>
+            <small>{cd > 0 ? t('wp.autoGo') : R.kind === 'side' ? t('wp.sideSwap') + (R.next ? ' · ' + R.next : '') : R.kind === 'move' && R.next ? t('wp.moveTo', { n: R.next }) + (over ? ' · ' + t('wp.over') : '') : t('wp.restL') + (over ? ' · ' + t('wp.over') : '')}</small>
             <small className="wp-rest-sub">{t('wp.pauseTotal', { t: mmss(elapsed) })}{R.plus > 0 ? ` · +15 ${t('wp.s')} × ${R.plus}` : R.plus < 0 ? ` · −15 ${t('wp.s')} × ${-R.plus}` : ''}</small>
           </div>
           <span className="wp-sp" />
