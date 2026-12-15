@@ -13,6 +13,7 @@ import { programSeq, stepsOf, tempoLen, tempoOf } from '../lib/workoutPlan.js';
 import { sectionItems, useBody, useMine, usePrograms, useRun } from '../lib/wk.js';
 import useScrollLock from '../lib/useScrollLock.js';
 import useSheetDrag from '../lib/useSheetDrag.js';
+import useWakeLock from '../lib/useWakeLock.js';
 import Switch from '../components/Switch.jsx';
 
 const mmss = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
@@ -123,6 +124,7 @@ export default function WorkoutPlayer() {
   const [tm, setTm] = useState(null); // таймер вправи на час: { key, left }
   const [fin, setFin] = useState(false);
   const [rpe, setRpe] = useState(0);
+  useWakeLock(!fin); // екран не гасне, поки тренування відкрите
   const [mute, setMute] = useState(() => localStorage.getItem('wp:mute') === '1');
   const refs = useRef({});
   const restRef = useRef(null);
