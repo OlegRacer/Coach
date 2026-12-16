@@ -1157,3 +1157,16 @@ html[data-skin="grad"][data-theme][data-ui] .tabbar[data-none] .tab-bubble{opaci
 .wp-tn{font-size:clamp(46px,16vw,76px);line-height:1;font-weight:300;font-variant-numeric:tabular-nums}
 .wp-tempo .row{width:100%;display:flex;gap:8px}.wp-tempo .row .btn-ghost{flex:1}
 .wp-side{display:inline-block;padding:5px 12px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.06em;background:var(--soft-bg);color:var(--soft-fg)}
+
+/* One UI (classic), світла тема: вибрана вкладка — світло-зелена плашка (як кнопки інтерфейсу), «+» — кольору нижньої панелі */
+html[data-skin][data-theme="light"][data-ui="classic"] .tabbar .tab.active {
+  background: var(--soft-bg) !important; border-radius: 14px; margin: 3px 6px;
+}
+html[data-skin][data-theme="light"][data-ui="classic"] .tabbar .tab.active :is(.tab-ic, .tab-label) { color: var(--soft-fg); }
+html[data-skin][data-theme="light"][data-ui="classic"] .tab-add {
+  background: color-mix(in srgb, var(--m-surface, #fff) 72%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px);
+  color: var(--m-on-surface, #1c1c1e);
+  border: 0.5px solid color-mix(in srgb, var(--m-on-surface, #000) 18%, transparent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
