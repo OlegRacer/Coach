@@ -34,21 +34,7 @@ export default function Training() {
         <span className="wp-entry-t"><b>{t('wp.title')}</b><small className="muted">{t('wp.entryHint')}</small></span>
         <span aria-hidden="true">›</span>
       </Link>
-
-      <section className="card stack">
-        <h2 className="h2">{t('wk.level')}</h2>
-        <p className="muted small">{t('wk.levelHint')}</p>
-        <div className="wk-levels">
-          {levels.map((l, i) => (
-            <button key={l.id} type="button" className={'wk-lv' + (l.id === level.id ? ' on' : '')} aria-pressed={l.id === level.id} onClick={() => chooseLevel(user, l.id)}>
-              <span className="wk-lv-e">{l.emoji}</span>
-              <span className="wk-lv-t"><b>{i + 1} · {lvName(l, locale)}</b><small className="muted">{t('wk.perWeek', { a: l.min_sets, b: l.max_sets })}</small></span>
-            </button>
-          ))}
-        </div>
-        {tr.setBy === 'coach' && <p className="muted small">{t('wk.byCoach')}</p>}
-        {!tr.chosen && tr.setBy !== 'coach' && <p className="muted small">{t('wk.chooseHint')}</p>}
-      </section>
+      <button type="button" className="btn-primary" onClick={() => setRec(true)}>+ {t('wk.record')}</button>
 
       <section className="card stack">
         <h2 className="h2">{t('wk.last7')}</h2>
@@ -61,7 +47,6 @@ export default function Training() {
         </div>
         {w.over && <p className="tw-warn">{t('wk.warnOver', { n: tot.sets, lv: lvName(level, locale) })}</p>}
         {w.tired && <p className="tw-warn">{t('wk.warnTired', { n: String(tot.rpe).replace('.', ',') })}</p>}
-        <button type="button" className="btn-primary" onClick={() => setRec(true)}>+ {t('wk.record')}</button>
         {!tr.coachOn && (
           <Switch on={!!tr.rpeOn} onChange={toggleRpe}>{t('wk.rpeToggle')}</Switch>
         )}
@@ -81,6 +66,21 @@ export default function Training() {
             ))}
           </div>
         ))}
+      </section>
+
+      <section className="card stack">
+        <h2 className="h2">{t('wk.level')}</h2>
+        <p className="muted small">{t('wk.levelHint')}</p>
+        <div className="wk-levels">
+          {levels.map((l, i) => (
+            <button key={l.id} type="button" className={'wk-lv' + (l.id === level.id ? ' on' : '')} aria-pressed={l.id === level.id} onClick={() => chooseLevel(user, l.id)}>
+              <span className="wk-lv-e">{l.emoji}</span>
+              <span className="wk-lv-t"><b>{i + 1} · {lvName(l, locale)}</b><small className="muted">{t('wk.perWeek', { a: l.min_sets, b: l.max_sets })}</small></span>
+            </button>
+          ))}
+        </div>
+        {tr.setBy === 'coach' && <p className="muted small">{t('wk.byCoach')}</p>}
+        {!tr.chosen && tr.setBy !== 'coach' && <p className="muted small">{t('wk.chooseHint')}</p>}
       </section>
       <WorkoutSheet open={rec} onClose={() => setRec(false)} />
     </main>
