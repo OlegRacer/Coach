@@ -49,6 +49,7 @@ const touch = (d) => {
 // ---------- розрахунок ----------
 export const setsOf = (e) => (e.kind === 's' ? (e.n != null ? Number(e.n) || 0 : (e.ex || []).reduce((s, x) => s + (x.sets || []).filter((y) => !y.w).length, 0)) : 0);
 export const minutesOf = (e) => (e.kind === 'a' ? (Number(e.min) || 0) * (e.int === 'h' ? 2 : 1) : 0);
+export const allDays = () => Object.keys(load().days).filter((d) => load().days[d].t.length).sort();
 export const getEntries = (day) => (load().days[day] ? load().days[day].t : []);
 export const addDays = (day, n) => {
   const d = new Date(day + 'T12:00:00');

@@ -10,6 +10,8 @@ import useSheetDrag from '../lib/useSheetDrag.js';
 import { dayStr } from '../lib/diary.js';
 import { readLife } from '../lib/calories.js';
 import { useSchedule, slotsOn } from '../lib/schedule.js';
+import ZonePicker from './ZonePicker.jsx';
+import { memZones, rememberZones, zonesOf } from '../lib/zones.js';
 import { addEntry, credited, getEntries, updateEntry, removeEntry, lastSetOf, recentNames, setSteps, todaySteps, useTraining } from '../lib/workouts.js';
 
 // Мій рівень у груповому занятті (запам'ятовується для кожного класу): веду (0 ккал: уже в денній нормі), легко, як у класі, важко
@@ -28,7 +30,7 @@ export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '',
   const L = useL();
   const { user, isAdmin } = useAuth();
   const { rpeOn } = useTraining(user);
-  const { exercises, exerciseOpen, sections, sectionOpen, openCount } = useContent();
+  const { exercises, exerciseOpen, sections, sectionOpen, openCount, exercise: exerciseById } = useContent();
   const [chooser, setChooser] = useState(false);
   useScrollLock(open);
   const [sheetRef, drag] = useSheetDrag(open, onClose);
@@ -134,7 +136,7 @@ export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '',
   const addEx = (name, id) => {
     if (!name.trim()) return;
     const last = lastSetOf(name, id);
-    setExs((l) => [...l.map((x) => ({ ...x, open: false })), { key: Math.random().toString(36).slice(2), id: id || undefined, name: name.trim(), open: true, sets: [{ r: last ? String(last.r) : '10', kg: last && last.kg ? String(last.kg) : '', w: false }] }]);
+    setExs((l) => [...l.map((x) => ({ ...x, open: false })), { key: Math.random().toString(36).slice(2), id: id || undefined, name: name.trim(), z: id ? undefined : memZones(name), open: true, sets: [{ r: last ? String(last.r) : '10', kg: last && last.kg ? String(last.kg) : '', w: false }] }]);
     setAdding(false); setQ(''); setOwn('');
   };
   const patchEx = (key, fn) => setExs((l) => l.map((x) => (x.key === key ? fn(x) : x)));
@@ -150,9 +152,10 @@ export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '',
   const save = () => {
     if (tab === 's') {
       if (!okS) return;
+      exs.forEach((x) => { if (!x.id) rememberZones(x.name, x.z || []); });
       addEntry(day, {
         kind: 's',
-        ex: exs.filter((x) => x.sets.length).map((x) => ({ ...(x.id ? { id: x.id } : {}), name: x.name, sets: x.sets.map((s) => ({ r: Math.round(num(s.r)), kg: num(s.kg), ...(s.w ? { w: 1 } : {}) })) })),
+        ex: exs.filter((x) => x.sets.length).map((x) => ({ ...(x.id ? { id: x.id } : {}), ...(!x.id && x.z && x.z.length ? { z: x.z } : {}), name: x.name, sets: x.sets.map((s) => ({ r: Math.round(num(s.r)), kg: num(s.kg), ...(s.w ? { w: 1 } : {}) })) })),
         ...(rpeOn && rpe ? { rpe } : {})
       });
     } else {
@@ -189,6 +192,15 @@ export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '',
                   </button>
                   {x.open && (
                     <div className="wk-sets">
+                      {x.id ? (() => {
+                        const z = zonesOf(x, exerciseById);
+                        return z.none ? null : <p className="muted small wk-zone">{t('td.zonesAuto')}: <b>{z.ids.map((i) => t('muscle.' + i)).join(' · ')}</b></p>;
+                      })() : (
+                        <div className="wk-zone stack">
+                          <span className="muted small">{t('td.zonesOwn')}</span>
+                          <ZonePicker value={x.z || []} onChange={(z) => patchEx(x.key, (y) => ({ ...y, z }))} />
+                        </div>
+                      )}
                       {x.sets.map((s, i) => (
                         <div key={i} className={'wk-set' + (s.w ? ' warm' : '')}>
                           <span className="small">{s.w ? t('wk.warm') : t('wk.set', { n: x.sets.slice(0, i + 1).filter((y) => !y.w).length })}</span>
