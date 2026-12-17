@@ -1697,5 +1697,8 @@
   "st.edit": "Schedule tabs",
   "st.hint": "Turn tabs on or off: macros, training log or a particular trainer. Use the arrows to reorder.",
   "st.lastOne": "At least one tab must stay on.",
-  "st.reset": "Reset"
+  "st.reset": "Reset",
+  "td.exVol": "Volume: {n} kg",
+  "td.exReps": "Total reps: {n}",
+  "td.repsN": "reps"
 }

@@ -16,6 +16,7 @@ import { OTHER, ZONE_COLORS, matchZone, partsOf, rememberZones, zonesOf } from '
 const r1 = (n) => Math.round(n * 10) / 10;
 const pad = (n) => String(n).padStart(2, '0');
 const work = (sets) => (sets || []).filter((s) => !s.w);
+const setTxt = (s, t) => (s.sec && !s.r ? `${s.sec} ${t('td.sec')}` : s.kg > 0 ? `${s.r}×${s.kg}` : `${s.r} ${t('td.rep')}`);
 const secOnly = (sets) => work(sets).length > 0 && work(sets).every((s) => !(s.r > 0) && s.sec > 0);
 
 // Нижнє вікно: зони вправи, що вже в записі (для «без зони» і щоб змінити)
@@ -205,13 +206,14 @@ export default function TrainDiaryBody() {
               const acts = getEntries(sel).filter((e) => e.kind === 'a');
               const sets = list.reduce((s, r) => s + work(r.x.sets).length, 0);
               const vol = list.reduce((s, r) => s + work(r.x.sets).reduce((a, b) => a + (b.r || 0) * (b.kg || 0), 0), 0);
+              const repsAll = list.reduce((s, r) => s + work(r.x.sets).reduce((a, b) => a + (b.r || 0), 0), 0);
               return (
                 <>
                   {list.length > 0 && (
                     <div className="td-sum">
                       <div><b>{list.length}</b><small>{t('td.exN')}</small></div>
                       <div><b>{sets}</b><small>{t('td.setsN')}</small></div>
-                      <div><b>{vol ? Math.round(vol).toLocaleString(locale) : '—'}</b><small>{t('td.vol')}</small></div>
+                      <div><b>{vol ? Math.round(vol).toLocaleString(locale) : repsAll || '—'}</b><small>{vol ? t('td.vol') : t('td.repsN')}</small></div>
                     </div>
                   )}
                   {list.map((r) => {
@@ -230,10 +232,17 @@ export default function TrainDiaryBody() {
                         <div className="td-sets">
                           {r.x.sets.map((s, i) => (
                             <span key={i} className={'td-set' + (s.w ? ' w' : '') + (!s.w && best > 0 && s.kg === best ? ' pr' : '')}>
-                              {s.w ? 'W ' : ''}{s.sec && !s.r ? `${s.sec} ${t('td.sec')}` : `${s.r}×${s.kg || 0}`}
+                              {s.w ? 'W ' : ''}{setTxt(s, t)}
                             </span>
                           ))}
                         </div>
+                        {(() => {
+                          const w = work(r.x.sets);
+                          const v = w.reduce((a, b) => a + (b.r || 0) * (b.kg || 0), 0);
+                          const reps = w.reduce((a, b) => a + (b.r || 0), 0);
+                          if (v > 0) return <p className="muted small td-tot">{t('td.exVol', { n: Math.round(v).toLocaleString(locale) })}</p>;
+                          return reps > 0 ? <p className="muted small td-tot">{t('td.exReps', { n: reps })}</p> : null;
+                        })()}
                       </div>
                     );
                   })}
@@ -285,7 +294,7 @@ export default function TrainDiaryBody() {
                     </svg>
                   ) : <p className="muted">{t('td.noData')}</p>}
                   <div className="td-hist">
-                    {ser.slice(-5).reverse().map((p) => <div key={p.day} className="td-hrow"><span className="muted">{p.day.slice(5)}</span><span>{p.sets.map((s) => (s.sec && !s.r ? `${s.sec}${t('td.sec')}` : `${s.r}×${s.kg || 0}`)).join('  ')}</span></div>)}
+                    {ser.slice(-5).reverse().map((p) => <div key={p.day} className="td-hrow"><span className="muted">{p.day.slice(5)}</span><span>{p.sets.map((s) => setTxt(s, t)).join('  ')}</span></div>)}
                   </div>
                 </section>
                 <input className="field" placeholder={t('td.search')} value={q} onChange={(e) => setQ(e.target.value)} />

@@ -1216,3 +1216,4 @@ html[data-theme="light"] .td-strip{border-color:rgba(0,0,0,.08)}
 .td-lag{margin:0;border-radius:14px;padding:10px 12px;font-size:14px;background:color-mix(in srgb,#d98a7a 20%,transparent)}
 .st-row .sw{border:0;padding:0}
 .st-row{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid rgba(127,127,127,.18)}.st-row.off .st-name{opacity:.5}.st-name{flex:1;min-width:0;font-weight:600}
+.td-tot{margin:6px 0 0}
