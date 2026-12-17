@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import AddWorkout from '../components/AddWorkout.jsx';
 import { useAuth } from '../auth/index.jsx';
@@ -117,26 +116,74 @@ export default function Schedule() {
       <SessionList items={slotsOn(list, day, { cancelled: true }).map((x) => { let o = x; if (x.sub_for) o = { ...o, title: `${t('sub.badge')} · ${x.title}` }; return o; })} trainers={trainers} studios={studios} classes={classes} showStudio={k !== 'mine'} onDelete={removeItem} />
     );
 
+  const tiles = (
+    <div className="sched-tiles">
+      <section className="card sched-tile">
+        <h2 className="h2">{t('home.schedule')}</h2>
+        <div className="sched-tile-cal">{calendar(mine)}</div>
+        <h3 className="sched-daylabel">{dayLabel}</h3>
+        <div className="w-sessions">{sessions('mine', mine)}</div>
+      </section>
+      <section className="card sched-tile">
+        <h2 className="h2">{t('sched.trainers')}</h2>
+        {!othersW.length ? (
+          <p className="muted small">{t('sched.noTrainers')}</p>
+        ) : (
+          <>
+            <div className="chips">
+              {othersW.map((x) => (
+                <button key={x.id} type="button" className={'chip' + (x.id === activeTr ? ' active' : '')} onClick={() => setTrainerId(x.id)}>
+                  {x.name}
+                </button>
+              ))}
+            </div>
+            <SwipePager
+              index={tri}
+              count={othersW.length}
+              onIndex={(i) => setTrainerId(othersW[i].id)}
+              renderPanel={(i) => {
+                const list = listOf(othersW[i].id);
+                return (
+                  <>
+                    <div className="sched-tile-cal">{calendar(list)}</div>
+                    <h3 className="sched-daylabel">{dayLabel}</h3>
+                    <div className="w-sessions">{sessions(othersW[i].id, list)}</div>
+                  </>
+                );
+              }}
+            />
+          </>
+        )}
+      </section>
+    </div>
+  );
+
+  // Широкий вигляд: вкладки «Розклад (плитки)», БЖВ і щоденник; тренери лишаються в правій плитці
+  const wtabs = (() => { const l = tabs.filter((k) => k === 'mine' || k === 'bzhv' || k === 'tdiary'); return l.length ? l : ['mine']; })();
+  const wwho = wtabs.includes(who) ? who : wtabs[0];
+  const wi = wtabs.indexOf(wwho);
+  useEffect(() => {
+    if (!wide) return undefined;
+    const el = document.documentElement;
+    if (wwho === 'bzhv' || wwho === 'tdiary') el.dataset.schedView = 'bzhv'; else delete el.dataset.schedView;
+    return () => { delete el.dataset.schedView; };
+  }, [wide, wwho]);
+  const tabChips = (list) => (
+    <div className="chips sched-tabs">
+      {list.map((k) => (
+        <button key={k} type="button" className={'chip' + ((wide ? wwho : who) === k ? ' active' : '')} onClick={() => setWho(k)}>{tabName(k)}</button>
+      ))}
+      <button type="button" className="chip chip-edit" aria-label={t('st.edit')} onClick={() => setEditTabs(true)}><Icon name="edit" size={16} /></button>
+    </div>
+  );
+
   return (
     <main className="page wide sched-page">
-      <TopBar
-        title={t('schedule.title')}
-        action={wide ? (
-          <Link to="/diary" className="diary-pill" aria-label={t('diary.title')}>
-            <Icon name="calendar" size={18} />
-            <span>{t('diary.macro')}</span>
-          </Link>
-        ) : undefined}
-      />
+      <TopBar title={t('schedule.title')} />
 
       {!wide ? (
         <>
-          <div className="chips sched-tabs">
-            {tabs.map((k) => (
-              <button key={k} type="button" className={'chip' + (who === k ? ' active' : '')} onClick={() => setWho(k)}>{tabName(k)}</button>
-            ))}
-            <button type="button" className="chip chip-edit" aria-label={t('st.edit')} onClick={() => setEditTabs(true)}><Icon name="edit" size={16} /></button>
-          </div>
+          {tabChips(tabs)}
           <SwipePager
             index={Math.max(0, ti)}
             count={tabs.length}
@@ -159,45 +206,15 @@ export default function Schedule() {
           />
         </>
       ) : (
-        <div className="sched-tiles">
-          <section className="card sched-tile">
-            <h2 className="h2">{t('home.schedule')}</h2>
-            <div className="sched-tile-cal">{calendar(mine)}</div>
-            <h3 className="sched-daylabel">{dayLabel}</h3>
-            <div className="w-sessions">{sessions('mine', mine)}</div>
-          </section>
-          <section className="card sched-tile">
-            <h2 className="h2">{t('sched.trainers')}</h2>
-            {!othersW.length ? (
-              <p className="muted small">{t('sched.noTrainers')}</p>
-            ) : (
-              <>
-                <div className="chips">
-                  {othersW.map((x) => (
-                    <button key={x.id} type="button" className={'chip' + (x.id === activeTr ? ' active' : '')} onClick={() => setTrainerId(x.id)}>
-                      {x.name}
-                    </button>
-                  ))}
-                </div>
-                <SwipePager
-                  index={tri}
-                  count={othersW.length}
-                  onIndex={(i) => setTrainerId(othersW[i].id)}
-                  renderPanel={(i) => {
-                    const list = listOf(othersW[i].id);
-                    return (
-                      <>
-                        <div className="sched-tile-cal">{calendar(list)}</div>
-                        <h3 className="sched-daylabel">{dayLabel}</h3>
-                        <div className="w-sessions">{sessions(othersW[i].id, list)}</div>
-                      </>
-                    );
-                  }}
-                />
-              </>
-            )}
-          </section>
-        </div>
+        <>
+          {tabChips(wtabs)}
+          <SwipePager
+            index={Math.max(0, wi)}
+            count={wtabs.length}
+            onIndex={(i) => setWho(wtabs[i])}
+            renderPanel={(i) => (wtabs[i] === 'bzhv' ? <div className="sched-wbody"><DiaryBody /></div> : wtabs[i] === 'tdiary' ? <div className="sched-wbody"><TrainDiaryBody /></div> : tiles)}
+          />
+        </>
       )}
       <SchedTabsSheet open={editTabs} onClose={() => setEditTabs(false)} items={names} ordered={st.ordered} off={st.off} setOff={st.setOff} move={st.move} reset={st.reset} />
       {adding && <AddWorkout onClose={() => setAdding(false)} onSaved={reload} />}

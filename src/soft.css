@@ -126,7 +126,9 @@ html[data-ui="next"] .tab-label { max-width: 100%; white-space: nowrap; overflow
 
 
 /* Вкладка «Розклад» на широкому екрані / телефон набік: дві плитки «Мій розклад» і «Тренери» */
-.sched-page > .sched-tiles { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.sched-page > .swp { grid-column: 1 / -1; }
+.sched-tiles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.sched-wbody { width: 100%; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .sched-tile { min-width: 0; }
 .sched-tile .swp-panel { gap: 14px; }
 .sched-tile-cal { display: flex; flex-direction: column; gap: 10px; }
@@ -138,7 +140,6 @@ html[data-ui="next"] .tab-label { max-width: 100%; white-space: nowrap; overflow
 /* Тінь вибраного дня не повинна просвічувати з сусідньої панелі пейджера */
 .swp { margin: -6px; }
 .swp-panel { padding: 6px; box-sizing: border-box; overflow: clip; }
-.sched-page > .sched-tiles { align-items: stretch; }
 
 /* Челенджі */
 .chal-card { display: flex; flex-direction: column; gap: 12px; }
