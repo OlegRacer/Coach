@@ -1702,5 +1702,16 @@
   "td.exReps": "Total reps: {n}",
   "td.repsN": "reps",
   "wk.backdate": "Entry for {d}",
-  "wk.stepsDay": "Steps for this day"
+  "wk.stepsDay": "Steps for this day",
+  "tw.vol": "Volume, 7 days",
+  "tw.kg": "kg",
+  "tw.tonnes": "t",
+  "tw.volUp": "▲ {p}% vs last week",
+  "tw.volDown": "▼ {p}% vs last week",
+  "tw.volSame": "same as last week",
+  "tw.volNew": "none last week",
+  "td.zmSets": "Sets",
+  "td.zmVol": "Volume",
+  "td.zonesTitleVol": "Volume by zone (reps × kg)",
+  "td.zonesNoteVol": "An exercise for several zones counts in each. Bodyweight exercises and warm-up (W) sets are not included in volume."
 }

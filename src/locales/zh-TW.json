@@ -1702,5 +1702,16 @@
   "td.exReps": "總次數：{n}",
   "td.repsN": "次",
   "wk.backdate": "補記：{d}",
-  "wk.stepsDay": "這一天的步數"
+  "wk.stepsDay": "這一天的步數",
+  "tw.vol": "7天總量",
+  "tw.kg": "公斤",
+  "tw.tonnes": "噸",
+  "tw.volUp": "▲ 較上週多 {p}%",
+  "tw.volDown": "▼ 較上週少 {p}%",
+  "tw.volSame": "與上週相同",
+  "tw.volNew": "上週沒有紀錄",
+  "td.zmSets": "組數",
+  "td.zmVol": "總量",
+  "td.zonesTitleVol": "各部位總量（次數 × 公斤）",
+  "td.zonesNoteVol": "針對多個部位的動作會分別計入。徒手動作與熱身組（W）不計入總量。"
 }

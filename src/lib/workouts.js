@@ -57,6 +57,14 @@ export const addDays = (day, n) => {
   return dayStr(d);
 };
 export const lastDays = (n = 7, end = dayStr()) => Array.from({ length: n }, (_, i) => addDays(end, i - (n - 1)));
+// Тоннаж (повтори × кг) робочих підходів силових записів. Розминка (W) і вправи без ваги не рахуються.
+export const volOfSets = (sets) => (sets || []).filter((y) => !y.w).reduce((b, y) => b + (Number(y.r) || 0) * (Number(y.kg) || 0), 0);
+export const volOfDay = (day) => getEntries(day).reduce((s, e) => (e.kind === 's' ? s + (e.ex || []).reduce((a, x) => a + volOfSets(x.sets), 0) : s), 0);
+// Тоннаж за останні 7 днів і за 7 днів перед ними
+export const weekVol = (end = dayStr()) => ({
+  cur: lastDays(7, end).reduce((s, d) => s + volOfDay(d), 0),
+  prev: lastDays(7, addDays(end, -7)).reduce((s, d) => s + volOfDay(d), 0),
+});
 
 // Підсумок за 7 днів (разом із сьогодні); src — власні записи або вже завантажені чужі {day:[entries]}
 export function totals(src, end = dayStr()) {

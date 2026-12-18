@@ -7,7 +7,7 @@ import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { dayStr } from '../lib/diary.js';
 import { iso, slotsOn, useSchedule } from '../lib/schedule.js';
-import { addEntry, credited, lvName, myTotals, skip, skipped, useTraining } from '../lib/workouts.js';
+import { addEntry, credited, lvName, myTotals, skip, skipped, useTraining, weekVol } from '../lib/workouts.js';
 import { lastSore, useSore } from '../lib/soreness.js';
 import { syncFatigue, useFatigue, weekFatigue } from '../lib/fatigue.js';
 
@@ -103,6 +103,10 @@ export default function TrainingWidget() {
   const sore = lastSore();
   const wf = weekFatigue(tot);
   const fat = wf > 0 ? String(wf).replace('.', ',') : '';
+  const vol = weekVol();
+  const volBig = vol.cur >= 10000 ? (vol.cur / 1000).toFixed(1).replace('.', ',') : Math.round(vol.cur).toLocaleString(locale);
+  const volPct = vol.prev > 0 ? Math.round(((vol.cur - vol.prev) / vol.prev) * 100) : null;
+  const volSub = !vol.cur ? t('tw.noData') : volPct == null ? t('tw.volNew') : volPct > 0 ? t('tw.volUp', { p: volPct }) : volPct < 0 ? t('tw.volDown', { p: Math.abs(volPct) }) : t('tw.volSame');
   const fatSub = fatToday > 0 ? `${t('tw.today')}: ${fatToday}` : fat ? t('tw.perWeek') : t('tw.noData');
   const ago = (d) => {
     const n = Math.round((new Date(dayStr()) - new Date(d)) / 86400000);
@@ -133,6 +137,10 @@ export default function TrainingWidget() {
           <span className="tw-mini-in tw-col"><span className="tw-num">{fat || '—'}<small> / 10</small></span><span className="muted small">{fatSub}</span></span></button>
         <Link to="/soreness" className="tw-mini"><b>{t('sore.title')}</b>
           <span className="tw-mini-in tw-col"><span className="tw-num">{sore ? sore.level : '—'}<small> / 10</small></span><span className="muted small">{sore ? ago(sore.day) : t('tw.noData')}</span></span></Link>
+      </div>
+      <div className="tw-pair">
+        <div className="tw-mini"><b>{t('tw.vol')}</b>
+          <span className="tw-mini-in tw-col"><span className="tw-num">{vol.cur ? volBig : '—'}<small> {vol.cur >= 10000 ? t('tw.tonnes') : t('tw.kg')}</small></span><span className="muted small">{volSub}</span></span></div>
       </div>
       {pend.map((c) => <ClassConfirm key={c.key} c={c} />)}
       <WorkoutSheet open={sheet === 'a'} onClose={() => setSheet('')} tab0="a" />

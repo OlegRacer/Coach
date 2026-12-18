@@ -10,7 +10,7 @@ import { dayStr } from '../lib/diary.js';
 import { GROUPS } from '../lib/muscles.js';
 import useScrollLock from '../lib/useScrollLock.js';
 import useSheetDrag from '../lib/useSheetDrag.js';
-import { EV, addDays, allDays, getEntries, updateEntry } from '../lib/workouts.js';
+import { EV, addDays, allDays, getEntries, updateEntry, volOfSets } from '../lib/workouts.js';
 import { OTHER, ZONE_COLORS, matchZone, partsOf, rememberZones, zonesOf } from '../lib/zones.js';
 
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -67,6 +67,7 @@ export default function TrainDiaryBody() {
   const [per, setPer] = useState('all');
   const [q, setQ] = useState('');
   const [zd, setZd] = useState(30);
+  const [zm, setZm] = useState('s');
 
   // усі вправи всіх силових записів
   const recs = useMemo(() => {
@@ -136,6 +137,14 @@ export default function TrainDiaryBody() {
     const from = addDays(today, -(zd - 1));
     const c = {};
     recs.filter((r) => r.day >= from).forEach((r) => { const n = work(r.x.sets).length; r.z.groups.forEach((g) => { c[g] = (c[g] || 0) + n; }); });
+    return c;
+  }, [recs, zd, today]);
+
+  // об'єм (повтори × кг) по зонах за період
+  const zvol = useMemo(() => {
+    const from = addDays(today, -(zd - 1));
+    const c = {};
+    recs.filter((r) => r.day >= from).forEach((r) => { const v = volOfSets(r.x.sets); if (v > 0) r.z.groups.forEach((g) => { c[g] = (c[g] || 0) + v; }); });
     return c;
   }, [recs, zd, today]);
 
@@ -318,21 +327,24 @@ export default function TrainDiaryBody() {
       {view === 'z' && (
         <section className="card stack">
           <div className="wk-tabs td-seg">{[7, 30].map((d) => <button key={d} type="button" className={zd === d ? 'on' : ''} onClick={() => setZd(d)}>{t(d === 7 ? 'td.z7' : 'td.z30')}</button>)}</div>
-          <h2 className="h2">{t('td.zonesTitle')}</h2>
+          <div className="wk-tabs td-seg">{[['s', 'td.zmSets'], ['v', 'td.zmVol']].map(([k, key]) => <button key={k} type="button" className={zm === k ? 'on' : ''} onClick={() => setZm(k)}>{t(key)}</button>)}</div>
+          <h2 className="h2">{t(zm === 'v' ? 'td.zonesTitleVol' : 'td.zonesTitle')}</h2>
           {(() => {
-            const ids = [...GROUPS.map((g) => g.id), OTHER].filter((g) => zstat[g]);
+            const st = zm === 'v' ? zvol : zstat;
+            const fmt = (n) => (zm === 'v' ? Math.round(n).toLocaleString(locale) : n);
+            const ids = [...GROUPS.map((g) => g.id), OTHER].filter((g) => st[g]);
             if (!ids.length) return <p className="muted">{t('td.noData')}</p>;
-            const mx = Math.max(...ids.map((g) => zstat[g]));
+            const mx = Math.max(...ids.map((g) => st[g]));
             const core = ids.filter((g) => g !== OTHER);
-            const lag = core.length > 1 ? core.reduce((a, g) => (zstat[g] < zstat[a] ? g : a), core[0]) : '';
-            const top = core.length ? core.reduce((a, g) => (zstat[g] > zstat[a] ? g : a), core[0]) : '';
+            const lag = core.length > 1 ? core.reduce((a, g) => (st[g] < st[a] ? g : a), core[0]) : '';
+            const top = core.length ? core.reduce((a, g) => (st[g] > st[a] ? g : a), core[0]) : '';
             return (
               <>
                 {ids.map((g) => (
-                  <div key={g} className="td-zbar"><span>{label(g)}</span><div className="td-tr"><i style={{ width: (zstat[g] / mx) * 100 + '%', background: ZONE_COLORS[g] }} /></div><b>{zstat[g]}</b></div>
+                  <div key={g} className={'td-zbar' + (zm === 'v' ? ' v' : '')}><span>{label(g)}</span><div className="td-tr"><i style={{ width: (st[g] / mx) * 100 + '%', background: ZONE_COLORS[g] }} /></div><b>{fmt(st[g])}</b></div>
                 ))}
-                {lag && zstat[lag] * 2 < zstat[top] && <p className="td-lag">{t('td.lag', { a: label(lag), n: zstat[lag], b: label(top), m: zstat[top] })}</p>}
-                <p className="muted small">{t('td.zonesNote')}</p>
+                {lag && st[lag] * 2 < st[top] && <p className="td-lag">{t('td.lag', { a: label(lag), n: fmt(st[lag]), b: label(top), m: fmt(st[top]) })}</p>}
+                <p className="muted small">{t(zm === 'v' ? 'td.zonesNoteVol' : 'td.zonesNote')}</p>
               </>
             );
           })()}
