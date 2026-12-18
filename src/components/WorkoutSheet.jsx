@@ -12,7 +12,7 @@ import { readLife } from '../lib/calories.js';
 import { useSchedule, slotsOn } from '../lib/schedule.js';
 import ZonePicker from './ZonePicker.jsx';
 import { memZones, rememberZones, zonesOf } from '../lib/zones.js';
-import { addEntry, credited, getEntries, updateEntry, removeEntry, lastSetOf, recentNames, setSteps, todaySteps, useTraining } from '../lib/workouts.js';
+import { addEntry, credited, getEntries, updateEntry, removeEntry, lastSetOf, recentNames, setSteps, useTraining } from '../lib/workouts.js';
 
 // Мій рівень у груповому занятті (запам'ятовується для кожного класу): веду (0 ккал: уже в денній нормі), легко, як у класі, важко
 const LV = { teach: 0, light: 2.5, hard: 6 };
@@ -26,9 +26,12 @@ const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return N
 
 // «Записати тренування»: силові (кілька вправ, у кожної свої підходи) або активність + кроки.
 export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '', only = '' }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const L = useL();
   const { user, isAdmin } = useAuth();
+  const past = day !== dayStr();
+  const dayTxt = new Date(day + 'T12:00:00').toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  const stepsOfDay = () => { const k = getEntries(day).filter((e) => e.kind === 'k'); return k.length ? Number(k[k.length - 1].n) || 0 : 0; };
   const { rpeOn } = useTraining(user);
   const { exercises, exerciseOpen, sections, sectionOpen, openCount, exercise: exerciseById } = useContent();
   const [chooser, setChooser] = useState(false);
@@ -58,9 +61,9 @@ export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '',
         if (p.rpe) setRpe(p.rpe);
       }
     } catch { /* без сховища чернетки немає */ }
-    const s = todaySteps();
+    const s = stepsOfDay();
     setStepsV(s ? String(s) : '');
-  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, day]); // eslint-disable-line react-hooks/exhaustive-deps
   // Групові заняття з розкладу: свої (учень) або всі (тренер/адмін), сьогодні й учора
   const sch = useSchedule();
   const [, bump] = useState(0);
@@ -69,23 +72,23 @@ export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '',
     if (!open) return [];
     const base = (isAdmin ? sch.slots : sch.slots.filter((x) => sch.mine.some((m) => m.id === x.id))).filter((x) => !x.personal || x.kind === 'class');
     const out = [];
-    [0, -1].forEach((n) => {
-      const d = new Date();
-      d.setDate(d.getDate() + n);
+    (past ? [0] : [0, -1]).forEach((n) => {
+      const d = past ? new Date(day + 'T12:00:00') : new Date();
+      if (!past) d.setDate(d.getDate() + n);
       const dd = dayStr(d);
       slotsOn(base, d).forEach((sl) => {
         const cls = sch.classes.find((c) => c.id === sl.class_id);
         const st = sch.studios.find((c) => c.id === sl.studio_id);
-        out.push({ ck: sl.class_id || sl.title || sl.id, key: `${sl.id}:${dd}`, day: dd, today: n === 0, time: sl.start_time, name: (cls && cls.name) || sl.title || (st && st.name) || t('wk.tabG'), min: Number(sl.duration_min) || 60, met: Number(sl.met) || (cls && Number(cls.met)) || (cls && cls.intensity === 'h' ? 6 : cls && cls.intensity === 'm' ? 3 : 4) });
+        out.push({ ck: sl.class_id || sl.title || sl.id, key: `${sl.id}:${dd}`, day: dd, today: !past && n === 0, past, time: sl.start_time, name: (cls && cls.name) || sl.title || (st && st.name) || t('wk.tabG'), min: Number(sl.duration_min) || 60, met: Number(sl.met) || (cls && Number(cls.met)) || (cls && cls.intensity === 'h' ? 6 : cls && cls.intensity === 'm' ? 3 : 4) });
       });
     });
     // власні заняття (інша студія): завжди на сьогодні
     ownCls.forEach((o) => {
-      const dd = dayStr();
-      out.push({ ck: 'own:' + o.id, key: `own:${o.id}:${dd}`, day: dd, today: true, time: '', name: o.name, min: o.min, met: o.met, own: o.id });
+      const dd = day;
+      out.push({ ck: 'own:' + o.id, key: `own:${o.id}:${dd}`, day: dd, today: !past, past, time: '', name: o.name, min: o.min, met: o.met, own: o.id });
     });
     return out;
-  }, [open, sch.slots, sch.mine, sch.classes, sch.studios, isAdmin, t, ownCls]);
+  }, [open, day, past, sch.slots, sch.mine, sch.classes, sch.studios, isAdmin, t, ownCls]);
   const [lv, setLv] = useState(readLv);
   // Рівень можна змінити й після запису: калорії цього запису перераховуються
   const pickLv = (g, v) => {
@@ -148,7 +151,7 @@ export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '',
   const baseSteps = Number(readLife().set.base_steps) || 0;
   const overSteps = Math.max(0, num(steps) - baseSteps);
   const okS = exs.some((x) => work(x) > 0);
-  const okA = (an.trim() && num(min) > 0) || (num(steps) > 0 && num(steps) !== todaySteps());
+  const okA = (an.trim() && num(min) > 0) || (num(steps) > 0 && num(steps) !== stepsOfDay());
   const save = () => {
     if (tab === 's') {
       if (!okS) return;
@@ -161,7 +164,7 @@ export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '',
     } else {
       if (!okA) return;
       if (an.trim() && num(min) > 0) addEntry(day, { kind: 'a', name: an.trim(), min: Math.round(num(min)), int: inten });
-      if (num(steps) !== todaySteps()) setSteps(dayStr(), num(steps));
+      if (num(steps) !== stepsOfDay()) setSteps(day, num(steps));
     }
     onClose();
   };
@@ -173,6 +176,7 @@ export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '',
         <div className="sheet-head"><span className="sheet-grab" aria-hidden="true" /></div>
         <div className="sheet-body macro-food wk-sheet">
           <h2 className="h2">{t('wk.newRecord')}</h2>
+          {past && <p className="wk-back">🗓 {t('wk.backdate', { d: dayTxt })}</p>}
           {!only && (
           <div className="wk-tabs" role="tablist">
             {['s', 'a', 'g'].map((k) => (
@@ -265,7 +269,7 @@ export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '',
                 <button type="button" className={'chip' + (inten === 'm' ? ' active' : '')} onClick={() => setInten('m')}>{t('wk.intM')}</button>
                 <button type="button" className={'chip' + (inten === 'h' ? ' active' : '')} onClick={() => setInten('h')}>{t('wk.intH')}</button>
               </div>
-              <b>{t('wk.stepsToday')}</b>
+              <b>{past ? t('wk.stepsDay') : t('wk.stepsToday')}</b>
               <label className="drink-amt"><input type="number" inputMode="numeric" min="0" max="100000" value={steps} placeholder="0" onChange={(e) => setStepsV(e.target.value)} onFocus={(e) => e.target.select()} /></label>
               {baseSteps > 0 && <span className="muted small">{t('wk.stepsBase', { b: baseSteps.toLocaleString(), n: Math.round(overSteps).toLocaleString() })}</span>}
             </>
@@ -278,7 +282,7 @@ export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '',
                 const done = credited(g.day, g.key);
                 return (
                   <div key={g.key} className={'wk-pick' + (done ? ' on' : '')} style={{ display: 'grid', gap: 8 }}>
-                    <span><b>{g.name}</b><small className="muted"> · {g.own ? `${g.min} ${t('wk.min')} · MET ${g.met}` : `${g.today ? t('wk.today') : t('wk.yesterday')} ${g.time}`}</small></span>
+                    <span><b>{g.name}</b><small className="muted"> · {g.own ? `${g.min} ${t('wk.min')} · MET ${g.met}` : `${g.past ? dayTxt : g.today ? t('wk.today') : t('wk.yesterday')} ${g.time}`}</small></span>
                     <div className="chips" role="group" aria-label={t('wk.myLevel')}>
                       {[['teach', 'wk.lvTeach'], ['light', 'wk.lvLight'], ['def', 'wk.lvDef'], ['hard', 'wk.lvHard']].map(([k, lb]) => (
                         <button key={k} type="button" className={'chip' + ((lv[g.ck] || 'def') === k ? ' active' : '')} aria-pressed={(lv[g.ck] || 'def') === k} onClick={() => pickLv(g, k)}>{t(lb)}</button>

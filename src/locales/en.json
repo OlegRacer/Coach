@@ -1700,5 +1700,7 @@
   "st.reset": "Reset",
   "td.exVol": "Volume: {n} kg",
   "td.exReps": "Total reps: {n}",
-  "td.repsN": "reps"
+  "td.repsN": "reps",
+  "wk.backdate": "Entry for {d}",
+  "wk.stepsDay": "Steps for this day"
 }

@@ -339,7 +339,7 @@ export default function TrainDiaryBody() {
         </section>
       )}
 
-      <WorkoutSheet open={rec} onClose={() => setRec(false)} day={sel} tab0="s" only="s" />
+      <WorkoutSheet open={rec} onClose={() => setRec(false)} day={sel} tab0="s" />
       <ZoneSheet ed={ed} onClose={() => setEd(null)} onSave={saveZones} t={t} />
     </div>
   );

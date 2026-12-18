@@ -1700,5 +1700,7 @@
   "st.reset": "重設",
   "td.exVol": "總量：{n} 公斤",
   "td.exReps": "總次數：{n}",
-  "td.repsN": "次"
+  "td.repsN": "次",
+  "wk.backdate": "補記：{d}",
+  "wk.stepsDay": "這一天的步數"
 }
