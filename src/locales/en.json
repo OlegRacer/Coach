@@ -1742,7 +1742,7 @@
   "look.tileSect": "Different (per section)",
   "look.tileOne": "Same for all",
   "look.tileSectHint": "Each tile takes its section colour, set in the section editor. Choose \"Same for all\" for one colour.",
-  "look.accHint": "Buttons, active chips and tabs, today, rings and switches. Gradients set to \"use accent colour\" follow it.",
+  "look.accHint": "Buttons, active chips and tabs, today, rings and switches, the Calories and Water cards, avatar, icons, the student card, badges and anatomy. Gradients set to \"use accent colour\" follow it.",
   "look.resetAcc": "Reset accent",
   "look.resetGrp": "Reset this tab",
   "look.save": "Save",

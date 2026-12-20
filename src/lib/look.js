@@ -124,6 +124,14 @@ export function gradient(c, kind) {
   return `radial-gradient(ellipse ${size} at ${x}% ${y}%, ${c1} 0%${mid}, transparent 100%)`;
 }
 
+// hsl (градуси, %, %) -> "r,g,b" для змінних на кшталт --cw
+function rgbOf(h, sat, lig) {
+  const S = Math.min(100, Math.max(0, sat)) / 100, L = Math.min(100, Math.max(0, lig)) / 100;
+  const k = (n) => (n + (((h % 360) + 360) % 360) / 30) % 12;
+  const f = (n) => L - S * Math.min(L, 1 - L) * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  return [f(0), f(8), f(4)].map((v) => Math.round(v * 255)).join(',');
+}
+
 // ---------- акценти ----------
 function accentCss(t, A) {
   const dk = t === 'dark';
@@ -154,6 +162,27 @@ function accentCss(t, A) {
     out.push(`html[data-theme="light"] .cw-lv{background:${pale} !important;}`);
     out.push(`html[data-theme="light"] .cw-lv.on{background:${strong} !important;}`);
     out.push(`html[data-skin="grad"][data-theme="light"] .sheet{background:linear-gradient(180deg, var(--card) 0%, var(--card) 52%, color-mix(in srgb, var(--g-a) 34%, var(--card)) 100%) !important;}`);
+  }
+  // решта місць із зашитим зеленим: «Калорії»/«Вода», аватар/іконки, картка учня, анатомія, бейджі
+  const th = `html[data-theme="${t}"]`;
+  const gs = `html[data-skin="grad"][data-theme="${t}"][data-ui]`;
+  out.push(`${th} .cw-card:not(.cw-water){--cw:${rgbOf(h, s, l - 3)} !important;}`);
+  out.push(`${th} .cw-mc:not(.cw-mc-fat):not(.cw-mc-carbs){--mc:${rgbOf(h, s, dk ? l - 6 : l - 3)} !important;}`);
+  out.push(`${th} .muscle-group.some{border-color:color-mix(in srgb, var(--accent) 45%, transparent) !important;}`);
+  out.push(`${th} .muscle-group.all{box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 0 16px color-mix(in srgb, var(--accent) 35%, transparent) !important;}`);
+  out.push(`${th} .bd-tag{background:color-mix(in srgb, var(--g-a) 15%, transparent) !important;}`);
+  out.push(`${th} .fc-lv.ok{background:var(--g-a) !important;}`);
+  out.push(`${th} :is(.badge-free,.badge-new){background:color-mix(in srgb, var(--accent) 14%, transparent) !important;color:${dk ? 'var(--accent)' : 'color-mix(in srgb, var(--accent) 88%, #000)'} !important;}`);
+  out.push(`${gs} .card.sd{background:linear-gradient(180deg, var(--card) 0%, var(--card) 55%, color-mix(in srgb, var(--g-a) ${dk ? 20 : 28}%, var(--card)) 100%) !important;}`);
+  if (dk) {
+    const base = `linear-gradient(180deg, ${hsl(h, s * 0.28, 22)}, #2a2a2d)`;
+    out.push(`${th} .cw-lv:not(.on){background:${base} !important;}`);
+    out.push(`${th} .cw-mc{background:${base} !important;}`);
+    out.push(`${gs} :is(.ob-icon,.avatar,.yt-play){background:linear-gradient(135deg, ${hsl(h, s * 1.1, 76)} 0%, ${hsl(h, s * 0.8, 58)} 100%) !important;color:${hsl(h, 50, 10)} !important;}`);
+  } else {
+    const pale = hsl(h, s, 90);
+    out.push(`${th} .cw-mc{background:${pale} !important;}`);
+    out.push(`${gs} :is(.ob-icon,.avatar,.yt-play){background:linear-gradient(135deg, ${hsl(h, s * 1.1, 66)} 0%, ${hsl(h, s * 0.9, 52)} 100%) !important;color:#fff !important;}`);
   }
   return out;
 }
