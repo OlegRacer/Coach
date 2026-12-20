@@ -19,6 +19,7 @@ const PayWatcher = lazy(() => import('./components/PayWatcher.jsx'));
 const WkEdit = lazy(() => import('./pages/WkEdit.jsx'));
 const WkProgram = lazy(() => import('./pages/WkProgram.jsx'));
 const AdminWk = lazy(() => import('./admin/AdminWk.jsx'));
+const AdminLook = lazy(() => import('./admin/AdminLook.jsx'));
 const WorkoutPlayer = lazy(() => import('./pages/WorkoutPlayer.jsx'));
 
 function useAfterPaint() {
@@ -62,7 +63,7 @@ export default function App() {
       {late && <Suspense fallback={null}><PayWatcher /><DiarySync /></Suspense>}
       <PushOpen />
       {late && <Suspense fallback={null}><PushBanner /><Tour /></Suspense>}
-      <AppRoutes extra={<><Route path="/" element={<NextHome />} /><Route path="/profile" element={<ProfilePage />} /><Route path="/wk/new" element={<Suspense fallback={null}><WkEdit /></Suspense>} /><Route path="/wk/edit/:id" element={<Suspense fallback={null}><WkEdit /></Suspense>} /><Route path="/wk/:id" element={<Suspense fallback={null}><WkProgram /></Suspense>} /><Route path="/workout/:kind/:id" element={<Suspense fallback={null}><WorkoutPlayer /></Suspense>} /><Route path="/admin/wk" element={<Suspense fallback={null}><AdminWk /></Suspense>} /><Route path="/admin/wk/:id" element={<Suspense fallback={null}><AdminWk /></Suspense>} /></>} />
+      <AppRoutes extra={<><Route path="/" element={<NextHome />} /><Route path="/profile" element={<ProfilePage />} /><Route path="/wk/new" element={<Suspense fallback={null}><WkEdit /></Suspense>} /><Route path="/wk/edit/:id" element={<Suspense fallback={null}><WkEdit /></Suspense>} /><Route path="/wk/:id" element={<Suspense fallback={null}><WkProgram /></Suspense>} /><Route path="/workout/:kind/:id" element={<Suspense fallback={null}><WorkoutPlayer /></Suspense>} /><Route path="/admin/wk" element={<Suspense fallback={null}><AdminWk /></Suspense>} /><Route path="/admin/look" element={<Suspense fallback={null}><AdminLook /></Suspense>} /><Route path="/admin/wk/:id" element={<Suspense fallback={null}><AdminWk /></Suspense>} /></>} />
       <TabBar />
     </div>
   );

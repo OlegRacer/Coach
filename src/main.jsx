@@ -9,11 +9,14 @@ import { UpdateProvider } from './lib/update.jsx';
 import { ContentProvider } from './lib/content.jsx';
 import { EquipmentProvider } from './lib/equipment.jsx';
 import { UiProvider } from './lib/ui.jsx';
+import { applyLook } from './lib/look.js';
 import './styles.css';
 import './oneui.css';
 import './motion.css';
 import './soft.css';
 import './grad.css';
+
+applyLook();
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
