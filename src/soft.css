@@ -1223,7 +1223,8 @@ html[data-theme="light"] .td-strip{border-color:rgba(0,0,0,.08)}
 /* ---- Сторінка «Вигляд» (керування градієнтами й акцентами) ---- */
 .lk-page{gap:12px}
 .lk-sticky{position:sticky;top:0;z-index:6;background:var(--bg);padding:max(6px,env(safe-area-inset-top)) 0 8px;margin:0 -16px;padding-left:16px;padding-right:16px}
-html .lk-pv.page{padding:12px;gap:10px;border-radius:26px;box-shadow:0 0 0 1px rgba(127,127,127,.22);pointer-events:none}
+html .lk-pv.page{padding:12px;gap:10px;border-radius:26px;box-shadow:0 0 0 1px rgba(127,127,127,.22);pointer-events:none;position:relative;isolation:isolate;overflow:hidden;background:none !important}
+.lk-pvglow{position:absolute;inset:0;z-index:-1;pointer-events:none}
 html[data-skin][data-ui] .lk-pv.page{padding:12px;min-height:0}
 .lk-pv .week{gap:4px}.lk-pv .day{min-height:0;padding:6px 0}
 .lk-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1264,3 +1265,10 @@ html[data-skin][data-ui] .lk-pv.page{padding:12px;min-height:0}
 .lk-exc{padding:12px 14px}
 /* «Вигляд»: верхня панель не липне й просто прокручується вгору, щоб превʼю зайняло місце угорі */
 html[data-ui] .lk-page > .topbar{position:relative;top:auto;z-index:auto;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Рядок стану: розмиття під годинником плавно згасає, без чорної смуги з різким краєм */
+html[data-skin="grad"][data-theme]::before {
+  height: calc(env(safe-area-inset-top) + 26px);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m-surface, var(--bg, #000)) 70%, transparent) 0%, color-mix(in srgb, var(--m-surface, var(--bg, #000)) 38%, transparent) 60%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 50%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 50%, transparent 100%);
+}
