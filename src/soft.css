@@ -1262,3 +1262,5 @@ html[data-skin][data-ui] .lk-pv.page{padding:12px;min-height:0}
 .lk-exg{position:absolute;left:0;right:0;bottom:0;z-index:-1;-webkit-mask-image:linear-gradient(0deg,#000 0%,#000 40%,transparent 100%);mask-image:linear-gradient(0deg,#000 0%,#000 40%,transparent 100%)}
 .lk-exvid{height:96px;border-radius:18px;background:rgba(127,127,127,.28);display:grid;place-items:center;color:var(--text)}
 .lk-exc{padding:12px 14px}
+/* «Вигляд»: верхня панель не липне й просто прокручується вгору, щоб превʼю зайняло місце угорі */
+html[data-ui] .lk-page > .topbar{position:relative;top:auto;z-index:auto;-webkit-backdrop-filter:none;backdrop-filter:none}
