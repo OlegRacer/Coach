@@ -6,7 +6,7 @@ import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useUi } from '../lib/ui.jsx';
 import {
-  ANCHORS, ANCHOR_ORDER, DEFAULTS, PAGE_ANCHORS, applyLook, clearLook, gradient, hasSaved, normalize, readLook, saveLook,
+  ANCHORS, ANCHOR_ORDER, DEFAULTS, applyLook, clearLook, gradient, hasSaved, normalize, readLook, saveLook,
 } from '../lib/look.js';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -108,7 +108,7 @@ export default function AdminLook() {
   const A = d[th].acc;
   const sect = grp === 'tile' && C.mode === 'sect';
   const glow = ['page', 'train', 'ex'].includes(grp);
-  const anchors = grp === 'page' || grp === 'train' ? PAGE_ANCHORS : ANCHOR_ORDER;
+  const PG = d[th][grp === 'train' ? 'train' : 'page'];
   const posName = (k) => t('look.p.' + k);
 
   const save = () => { const n = normalize(d); saveLook(n); setSaved(n); setMsg(t('look.saved')); setTimeout(() => setMsg(''), 2500); };
@@ -138,6 +138,7 @@ export default function AdminLook() {
         </div>
       ) : (
       <div className={'page lk-pv' + (grp === 'train' ? ' wp-play' : '')} aria-hidden="true">
+        {PG.int > 0 && <i className="lk-pvglow" style={{ background: gradient({ ...PG, h: PG.h * 0.42 }, 'page') }} />}
         <div className="week">
           {[1, 2, 3, 4, 5, 6, 7].map((n) => (
             <span key={n} className={'day' + (n === 3 ? ' today' : '') + (n === 5 ? ' sel' : '')}>
@@ -190,7 +191,7 @@ export default function AdminLook() {
         </div>
       ) : (
         <div className="lk-box">
-          {['cal', 'water', 'card', 'ex', 'train'].includes(grp) && <p className="muted small">{t('look.h.' + grp)}</p>}
+          {['page', 'cal', 'water', 'card', 'ex', 'train'].includes(grp) && <p className="muted small">{t('look.h.' + grp)}</p>}
           {grp === 'tile' && (
             <>
               <div className="lk-lbl"><span>{t('look.tileMode')}</span></div>
@@ -223,14 +224,14 @@ export default function AdminLook() {
               <div className="lk-lbl"><span>{t('look.from')}</span><output>{C.pos === 'C' ? t('look.fromCenter') : t('look.fromEdge')} · {posName(C.pos)}</output></div>
               <div className="lk-anch">
                 {ANCHOR_ORDER.map((k) => {
-                  const ok = anchors.includes(k);
+                  const ok = true;
                   return <button key={k} type="button" disabled={!ok} aria-label={posName(k)} className={C.pos === k ? 'on' : ''} onClick={() => upd(grp, { pos: k })} style={{ gridColumn: ANCHORS[k][0] / 50 + 1, gridRow: ANCHORS[k][1] / 50 + 1 }} />;
                 })}
               </div>
             </>
           )}
           <Range label={t('look.reach')} value={C.reach} min={20} max={160} onChange={(v) => upd(grp, { reach: v })} />
-          {glow && <Range label={t('look.height')} value={C.h} min={200} max={800} unit=" px" onChange={(v) => upd(grp, { h: v })} />}
+          {glow && (grp === 'ex' || C.shape === 'radial') && <Range label={t('look.height')} value={C.h} min={200} max={800} unit=" px" onChange={(v) => upd(grp, { h: v })} />}
           <button type="button" className="btn-ghost lk-sm" onClick={() => upd(grp, clone(DEFAULTS[th][grp]))}>{t('look.resetGrp')}</button>
         </div>
       )}
