@@ -1791,5 +1791,6 @@
   "look.pvMl": "ml of 2,150",
   "look.pvCard": "Food quality",
   "look.pvCardH": "Not enough fibre",
-  "look.pvDesc": "Start the movement by pushing your hips back, as if sitting on a chair."
+  "look.pvDesc": "Start the movement by pushing your hips back, as if sitting on a chair.",
+  "look.h.page": "The glow is fixed to the screen and does not scroll with the tiles. \"Center\" means the center of the screen."
 }
