@@ -213,26 +213,22 @@ export function buildCss(look) {
     // колір градієнтів «за акцентом» залежить від --g-a, тому якщо акцент змінено, перебудовуємо й їх,
     // а решту груп - лише якщо вони відрізняються від стандартних
     const accChanged = !same(P.acc, D.acc);
-    // Сяйво сторінки малюється фоном самого .page, тому на короткій сторінці воно обривалося б по низу блока.
-    // Щоб краю не було, сторінка не нижча за сяйво (на екрані чату висоту не чіпаємо).
-    const glowCss = (k, target) => {
+    // Сяйво сторінки: окремий шар, прикріплений до екрана (body::before). Він не їде разом із плитками,
+    // а «центр» і «край» рахуються від екрана, а не від першої плитки. Країв шару немає: градієнт сам згасає до прозорого.
+    const fixedGlow = (k, scope) => {
       const c = P[k];
-      if (c.int <= 0) return `${target}{background:none !important;}`;
-      const hh = `100% ${Math.round(c.h)}px`;
-      return `${target}{background:linear-gradient(180deg, transparent 0%, transparent 45%, var(--bg) 100%) top / ${hh} no-repeat, ${gradient(c, k)} top / ${hh} no-repeat !important;}`;
+      const root = `html[data-skin="grad"][data-theme="${t}"]:not([data-chat])${scope}`;
+      css.push(`${root} .page{background:none !important;}`);
+      if (c.int <= 0) {
+        if (scope) css.push(`${root} body::before{display:none !important;}`);
+        return;
+      }
+      css.push(`${root} body{background:transparent !important;}`);
+      css.push(`${root} body::before{content:"";display:block !important;position:fixed;top:0;left:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:${gradient(c, k)};}`);
     };
-    const pageMin = (target, c) => (c.int > 0 ? `${target}:not(.lk-pv){min-height:min(${Math.round(c.h)}px,100vh);}` : '');
-    if (!same(P.page, D.page) || (accChanged && P.page.src === 'acc' && P.page.int > 0)) {
-      const tg = `html[data-skin="grad"][data-theme="${t}"]:not([data-chat]) .page`;
-      css.push(glowCss('page', tg));
-      const m1 = pageMin(tg, P.page); if (m1) css.push(m1);
-    }
-    // сторінки тренувань: плеєр і вкладка «Тренування» (мають власні налаштування сяйва)
-    if (!same(P.train, D.train)) {
-      const tg = `html[data-skin="grad"][data-theme="${t}"]:not([data-chat]) .page:is(.wp-play,.anatomy-page)`;
-      css.push(glowCss('train', tg));
-      const m2 = pageMin(tg, P.train); if (m2) css.push(m2);
-    }
+    if (!same(P.page, D.page) || (accChanged && P.page.src === 'acc' && P.page.int > 0)) fixedGlow('page', '');
+    // сторінки тренувань: плеєр і вкладка «Тренування» мають власні налаштування сяйва
+    if (!same(P.train, D.train)) fixedGlow('train', ':has(.page:is(.wp-play,.anatomy-page))');
     // сторінка вправи (відео): сяйво від низу екрана; зверху плавно зникає завдяки масці
     if (!same(P.ex, D.ex)) {
       const c = P.ex;
