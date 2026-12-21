@@ -14,6 +14,10 @@ export const ANCHORS = {
 export const ANCHOR_ORDER = ['TL', 'T', 'TR', 'L', 'C', 'R', 'BL', 'B', 'BR'];
 // Сяйво сторінки лежить угорі, тому нижній ряд для нього не має сенсу
 export const PAGE_ANCHORS = ['TL', 'T', 'TR', 'L', 'C', 'R'];
+// Усі групи градієнтів: сторінка, плитки розділів, рядки, картки (Калорії, Вода, решта), сторінка вправи, сторінки тренувань
+export const GROUPS = ['page', 'tile', 'list', 'cal', 'water', 'card', 'ex', 'train'];
+// Групи, що малюються як сяйво сторінки (висота в px, привʼязка до верху)
+const GLOW = ['page', 'train', 'ex'];
 
 const g = (o) => ({ src: 'acc', hue: 88, sat: 50, lig: 68, int: 30, two: false, hue2: 210, shape: 'radial', ang: 100, pos: 'T', reach: 70, h: 420, mode: 'sect', ...o });
 
@@ -24,12 +28,22 @@ export const DEFAULTS = {
     page: g({ int: 30, two: true, hue2: 210, pos: 'T', reach: 110, h: 420 }),
     tile: g({ mode: 'sect', int: 30, pos: 'TL', reach: 70 }),
     list: g({ int: 16, shape: 'linear', ang: 100, reach: 60 }),
+    cal: g({ shape: 'linear', ang: 0, int: 22, reach: 60, pos: 'B' }),
+    water: g({ src: 'custom', hue: 213, sat: 100, lig: 74, shape: 'linear', ang: 0, int: 22, reach: 60, pos: 'B' }),
+    card: g({ shape: 'linear', ang: 0, int: 22, reach: 55, pos: 'B' }),
+    ex: g({ shape: 'linear', ang: 0, int: 38, reach: 100, h: 440, pos: 'B' }),
+    train: g({ int: 30, two: true, hue2: 210, pos: 'T', reach: 110, h: 420 }),
   },
   light: {
     acc: { hue: 93, sat: 40, lig: 55 },
     page: g({ int: 0, two: true, hue2: 215, pos: 'T', reach: 120, h: 440 }),
     tile: g({ src: 'custom', hue: 0, sat: 0, lig: 0, mode: 'one', int: 10, pos: 'BR', reach: 71 }),
     list: g({ src: 'custom', hue: 0, sat: 0, lig: 0, int: 10, pos: 'BR', reach: 71 }),
+    cal: g({ src: 'custom', hue: 0, sat: 0, lig: 0, shape: 'linear', ang: 0, int: 7, reach: 55, pos: 'B' }),
+    water: g({ src: 'custom', hue: 0, sat: 0, lig: 0, shape: 'linear', ang: 0, int: 7, reach: 55, pos: 'B' }),
+    card: g({ src: 'custom', hue: 0, sat: 0, lig: 0, shape: 'linear', ang: 0, int: 7, reach: 55, pos: 'B' }),
+    ex: g({ src: 'custom', hue: 0, sat: 0, lig: 0, shape: 'linear', ang: 0, int: 10, reach: 100, h: 440, pos: 'B' }),
+    train: g({ int: 0, two: true, hue2: 215, pos: 'T', reach: 120, h: 440 }),
   },
 };
 
@@ -50,7 +64,7 @@ export function normalize(raw, base = DEFAULTS) {
       a.sat = num(r.acc.sat, 0, 100, a.sat);
       a.lig = num(r.acc.lig, 30, 85, a.lig);
     }
-    ['page', 'tile', 'list'].forEach((k) => {
+    GROUPS.forEach((k) => {
       const c = out[t][k];
       const s = r[k];
       if (!s) return;
@@ -119,7 +133,7 @@ export function gradient(c, kind) {
   const [x, y] = ANCHORS[c.pos] || ANCHORS.T;
   const fy = y / 100;
   const ry = fy === 0 || fy === 1 ? c.h * 0.81 : Math.min(c.h * 0.81, Math.min(fy, 1 - fy) * c.h);
-  const size = kind === 'page' ? `${Math.round(c.reach)}% ${Math.round(ry)}px` : `${Math.round(c.reach)}% ${Math.round(c.reach * 1.2)}%`;
+  const size = GLOW.includes(kind) ? `${Math.round(c.reach)}% ${Math.round(ry)}px` : `${Math.round(c.reach)}% ${Math.round(c.reach * 1.2)}%`;
   const mid = c2 ? `, ${c2} 55%` : '';
   return `radial-gradient(ellipse ${size} at ${x}% ${y}%, ${c1} 0%${mid}, transparent 100%)`;
 }
@@ -199,13 +213,33 @@ export function buildCss(look) {
     // колір градієнтів «за акцентом» залежить від --g-a, тому якщо акцент змінено, перебудовуємо й їх,
     // а решту груп - лише якщо вони відрізняються від стандартних
     const accChanged = !same(P.acc, D.acc);
+    // Сяйво сторінки малюється фоном самого .page, тому на короткій сторінці воно обривалося б по низу блока.
+    // Щоб краю не було, сторінка не нижча за сяйво (на екрані чату висоту не чіпаємо).
+    const glowCss = (k, target) => {
+      const c = P[k];
+      if (c.int <= 0) return `${target}{background:none !important;}`;
+      const hh = `100% ${Math.round(c.h)}px`;
+      return `${target}{background:linear-gradient(180deg, transparent 0%, transparent 45%, var(--bg) 100%) top / ${hh} no-repeat, ${gradient(c, k)} top / ${hh} no-repeat !important;}`;
+    };
+    const pageMin = (target, c) => (c.int > 0 ? `${target}:not(.lk-pv){min-height:min(${Math.round(c.h)}px,100vh);}` : '');
     if (!same(P.page, D.page) || (accChanged && P.page.src === 'acc' && P.page.int > 0)) {
-      const c = P.page;
-      if (c.int <= 0) css.push(`${sel} .page{background:none !important;}`);
-      else {
-        const hh = `100% ${Math.round(c.h)}px`;
-        css.push(`${sel} .page{background:linear-gradient(180deg, transparent 0%, transparent 45%, var(--bg) 100%) top / ${hh} no-repeat, ${gradient(c, 'page')} top / ${hh} no-repeat !important;}`);
-      }
+      const tg = `html[data-skin="grad"][data-theme="${t}"]:not([data-chat]) .page`;
+      css.push(glowCss('page', tg));
+      const m1 = pageMin(tg, P.page); if (m1) css.push(m1);
+    }
+    // сторінки тренувань: плеєр і вкладка «Тренування» (мають власні налаштування сяйва)
+    if (!same(P.train, D.train)) {
+      const tg = `html[data-skin="grad"][data-theme="${t}"]:not([data-chat]) .page:is(.wp-play,.anatomy-page)`;
+      css.push(glowCss('train', tg));
+      const m2 = pageMin(tg, P.train); if (m2) css.push(m2);
+    }
+    // сторінка вправи (відео): сяйво від низу екрана; зверху плавно зникає завдяки масці
+    if (!same(P.ex, D.ex)) {
+      const c = P.ex;
+      const s = `${sel} .ex-page::after`;
+      css.push(c.int <= 0
+        ? `${s}{display:none !important;}`
+        : `${s}{height:min(${Math.round(c.h)}px,100vh) !important;background:${gradient(c, 'ex')} !important;-webkit-mask-image:linear-gradient(0deg,#000 0%,#000 40%,transparent 100%);mask-image:linear-gradient(0deg,#000 0%,#000 40%,transparent 100%);}`);
     }
     if (!same(P.tile, D.tile)) {
       const c = P.tile;
@@ -217,6 +251,17 @@ export function buildCss(look) {
       const s = `${sel} .list-item:not(:has(.ex-thumb))::before`;
       css.push(c.int <= 0 ? `${s}{display:none !important;}` : `${s}{display:block !important;opacity:1 !important;background:${gradient(c, 'list')} !important;}`);
     }
+    // картки: підсвітка малюється фоном самої картки (її краї скруглені, тому різкої лінії немає); стара підсвітка ::after вимикається
+    const cardCss = (k, targets) => {
+      if (same(P[k], D[k])) return;
+      const c = P[k];
+      const T = targets.map((x) => `${sel} ${x}`);
+      css.push(`${T.map((x) => `${x}::after`).join(',')}{display:none !important;}`);
+      css.push(`${T.join(',')}{background-image:${c.int <= 0 ? 'none' : gradient(c, k)} !important;}`);
+    };
+    cardCss('cal', ['.cw-card.cw-cal']);
+    cardCss('water', ['.cw-card.cw-water']);
+    cardCss('card', ['.card:not(.cw-cal):not(.cw-water):not(.sd):not(.widget)']);
   });
   return css.join('\n');
 }

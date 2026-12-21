@@ -6,7 +6,7 @@ import { useAuth } from '../auth/index.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useUi } from '../lib/ui.jsx';
 import {
-  ANCHORS, ANCHOR_ORDER, DEFAULTS, PAGE_ANCHORS, applyLook, clearLook, hasSaved, normalize, readLook, saveLook,
+  ANCHORS, ANCHOR_ORDER, DEFAULTS, PAGE_ANCHORS, applyLook, clearLook, gradient, hasSaved, normalize, readLook, saveLook,
 } from '../lib/look.js';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -87,7 +87,9 @@ export default function AdminLook() {
   const th = light ? 'light' : 'dark';
   const [saved, setSaved] = useState(readLook);
   const [d, setD] = useState(() => clone(saved));
-  const [grp, setGrp] = useState('page');
+  const [main, setMain] = useState('page');
+  const [csub, setCsub] = useState('cal');
+  const [esub, setEsub] = useState('ex');
   const [armed, setArmed] = useState(false);
   const [msg, setMsg] = useState('');
 
@@ -101,10 +103,12 @@ export default function AdminLook() {
 
   if (!isAdmin) return <main className="page"><TopBar title={t('look.title')} to="/profile" /></main>;
 
+  const grp = main === 'cards' ? csub : main === 'exg' ? esub : main;
   const C = d[th][grp];
   const A = d[th].acc;
   const sect = grp === 'tile' && C.mode === 'sect';
-  const anchors = grp === 'page' ? PAGE_ANCHORS : ANCHOR_ORDER;
+  const glow = ['page', 'train', 'ex'].includes(grp);
+  const anchors = grp === 'page' || grp === 'train' ? PAGE_ANCHORS : ANCHOR_ORDER;
   const posName = (k) => t('look.p.' + k);
 
   const save = () => { const n = normalize(d); saveLook(n); setSaved(n); setMsg(t('look.saved')); setTimeout(() => setMsg(''), 2500); };
@@ -120,7 +124,20 @@ export default function AdminLook() {
 
       {/* превʼю зі справжніх компонентів: те саме бачиш і по всьому додатку */}
       <div className="lk-sticky">
-      <div className="page lk-pv" aria-hidden="true">
+      {main === 'cards' ? (
+        <div className="page lk-pv lk-pvc" aria-hidden="true">
+          <section className="card cw-card cw-cal"><div className="cw-head"><h3 className="cw-title">{t('cw.title')}</h3></div><div className="lk-big">2 610 <small className="muted">{t('look.pvKcal')}</small></div></section>
+          <section className="card cw-card cw-water"><div className="cw-head"><h3 className="cw-title">{t('water.title')}</h3></div><div className="lk-big">885 <small className="muted">{t('look.pvMl')}</small></div></section>
+          <section className="card"><b>{t('look.pvCard')}</b><span className="muted small">{t('look.pvCardH')}</span></section>
+        </div>
+      ) : main === 'exg' && grp === 'ex' ? (
+        <div className="lk-exv" aria-hidden="true">
+          {C.int > 0 && <i className="lk-exg" style={{ height: Math.min(100, C.h / 8) + '%', background: gradient(C, 'ex') }} />}
+          <div className="lk-exvid"><Icon name="play" size={26} /></div>
+          <section className="card lk-exc"><span className="muted small">{t('look.pvDesc')}</span></section>
+        </div>
+      ) : (
+      <div className={'page lk-pv' + (grp === 'train' ? ' wp-play' : '')} aria-hidden="true">
         <div className="week">
           {[1, 2, 3, 4, 5, 6, 7].map((n) => (
             <span key={n} className={'day' + (n === 3 ? ' today' : '') + (n === 5 ? ' sel' : '')}>
@@ -149,6 +166,7 @@ export default function AdminLook() {
           <span className="sw on" aria-hidden="true"><i /></span>
         </div>
       </div>
+      )}
       </div>
 
       <div className="lk-presets">
@@ -158,9 +176,11 @@ export default function AdminLook() {
       <Seg value={th} options={[['dark', t('look.dark')], ['light', t('look.light')]]} onChange={setTheme} />
       <p className="muted small lk-note">{t('look.themeNote', { th: th === 'dark' ? t('look.dark') : t('look.light') })}</p>
 
-      <Seg value={grp} options={[['page', t('look.g.page')], ['tile', t('look.g.tile')], ['list', t('look.g.list')], ['acc', t('look.g.acc')]]} onChange={setGrp} />
+      <Seg value={main} options={[['page', t('look.g.page')], ['tile', t('look.g.tile')], ['list', t('look.g.list')], ['cards', t('look.g.cards')], ['exg', t('look.g.exg')], ['acc', t('look.g.acc')]]} onChange={setMain} />
+      {main === 'cards' && <Seg value={csub} options={[['cal', t('look.g.cal')], ['water', t('look.g.water')], ['card', t('look.g.card')]]} onChange={setCsub} />}
+      {main === 'exg' && <Seg value={esub} options={[['ex', t('look.g.exp')], ['train', t('look.g.train')]]} onChange={setEsub} />}
 
-      {grp === 'acc' ? (
+      {main === 'acc' ? (
         <div className="lk-box">
           <p className="muted small">{t('look.accHint')}</p>
           <Range label={t('look.hue')} value={A.hue} min={0} max={360} unit="°" hue onChange={(v) => upd('acc', { hue: v })} />
@@ -170,6 +190,7 @@ export default function AdminLook() {
         </div>
       ) : (
         <div className="lk-box">
+          {['cal', 'water', 'card', 'ex', 'train'].includes(grp) && <p className="muted small">{t('look.h.' + grp)}</p>}
           {grp === 'tile' && (
             <>
               <div className="lk-lbl"><span>{t('look.tileMode')}</span></div>
@@ -209,7 +230,7 @@ export default function AdminLook() {
             </>
           )}
           <Range label={t('look.reach')} value={C.reach} min={20} max={160} onChange={(v) => upd(grp, { reach: v })} />
-          {grp === 'page' && <Range label={t('look.height')} value={C.h} min={200} max={800} unit=" px" onChange={(v) => upd(grp, { h: v })} />}
+          {glow && <Range label={t('look.height')} value={C.h} min={200} max={800} unit=" px" onChange={(v) => upd(grp, { h: v })} />}
           <button type="button" className="btn-ghost lk-sm" onClick={() => upd(grp, clone(DEFAULTS[th][grp]))}>{t('look.resetGrp')}</button>
         </div>
       )}

@@ -1774,5 +1774,22 @@
   "look.p.R": "右邊緣",
   "look.p.BL": "左下角",
   "look.p.B": "下邊緣",
-  "look.p.BR": "右下角"
+  "look.p.BR": "右下角",
+  "look.g.cards": "卡片",
+  "look.g.exg": "動作",
+  "look.g.cal": "熱量",
+  "look.g.water": "飲水",
+  "look.g.card": "其他卡片",
+  "look.g.exp": "動作頁面",
+  "look.g.train": "訓練",
+  "look.h.cal": "首頁「熱量」卡片的光暈。",
+  "look.h.water": "首頁「飲水」卡片的光暈。",
+  "look.h.card": "其他所有卡片：飲食品質、訓練、痠痛、動作卡片等。",
+  "look.h.ex": "動作（影片）頁面底部的光暈，頂部會平滑淡出。",
+  "look.h.train": "訓練頁面的光暈：播放器與「訓練」分頁。",
+  "look.pvKcal": "大卡／天",
+  "look.pvMl": "毫升／2,150",
+  "look.pvCard": "飲食品質",
+  "look.pvCardH": "纖維不足",
+  "look.pvDesc": "動作從臀部向後推開始，像坐到椅子上一樣。"
 }

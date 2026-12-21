@@ -1774,5 +1774,22 @@
   "look.p.R": "right edge",
   "look.p.BL": "bottom-left corner",
   "look.p.B": "bottom edge",
-  "look.p.BR": "bottom-right corner"
+  "look.p.BR": "bottom-right corner",
+  "look.g.cards": "Cards",
+  "look.g.exg": "Exercise",
+  "look.g.cal": "Calories",
+  "look.g.water": "Water",
+  "look.g.card": "Other cards",
+  "look.g.exp": "Exercise page",
+  "look.g.train": "Workouts",
+  "look.h.cal": "Glow of the Calories card on the home screen.",
+  "look.h.water": "Glow of the Water card on the home screen.",
+  "look.h.card": "All other cards: Food quality, Workouts, Soreness, exercise cards and the rest.",
+  "look.h.ex": "Glow from the bottom of the exercise (video) page. It fades out smoothly at the top.",
+  "look.h.train": "Glow of the workout pages: the player and the Workouts tab.",
+  "look.pvKcal": "kcal per day",
+  "look.pvMl": "ml of 2,150",
+  "look.pvCard": "Food quality",
+  "look.pvCardH": "Not enough fibre",
+  "look.pvDesc": "Start the movement by pushing your hips back, as if sitting on a chair."
 }
