@@ -61,6 +61,11 @@ export default function TrainDiaryBody() {
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const [sel, setSel] = useState(today);
   const [rec, setRec] = useState(false);
+  useEffect(() => {
+    const open = () => setRec(true);
+    window.addEventListener('diary:add', open);
+    return () => window.removeEventListener('diary:add', open);
+  }, []);
   const [ed, setEd] = useState(null);
   const [pick, setPick] = useState('');
   const [metric, setMetric] = useState('top');
@@ -208,16 +213,16 @@ export default function TrainDiaryBody() {
             <div className="td-legend"><span><i className="td-lb" />{t('td.legend')}</span><span><i className="td-ld" />{t('td.legendDots')}</span></div>
           </section>
 
-          <section className="card stack">
-            <h2 className="h2">{dayLabel(sel)}</h2>
-            {(() => {
+          {(() => {
               const list = byDay(sel);
               const acts = getEntries(sel).filter((e) => e.kind === 'a');
+              if (!list.length && !acts.length) return null;
               const sets = list.reduce((s, r) => s + work(r.x.sets).length, 0);
               const vol = list.reduce((s, r) => s + work(r.x.sets).reduce((a, b) => a + (b.r || 0) * (b.kg || 0), 0), 0);
               const repsAll = list.reduce((s, r) => s + work(r.x.sets).reduce((a, b) => a + (b.r || 0), 0), 0);
               return (
-                <>
+                <section className="card stack">
+                  <h2 className="h2">{dayLabel(sel)}</h2>
                   {list.length > 0 && (
                     <div className="td-sum">
                       <div><b>{list.length}</b><small>{t('td.exN')}</small></div>
@@ -258,12 +263,9 @@ export default function TrainDiaryBody() {
                   {acts.map((e) => (
                     <div key={e.id} className="td-ex"><div className="td-ex-h"><b>{e.name || t('td.act')}</b><span className="muted small">{e.min} {t('td.min')}</span></div></div>
                   ))}
-                  {!list.length && !acts.length && <p className="muted">{zf && recs.some((r) => r.day === sel) ? t('td.noZoneDay') : t('td.noTrain')}</p>}
-                  <button type="button" className="btn-ghost" onClick={() => setRec(true)}>+ {t('td.add')}</button>
-                </>
+                </section>
               );
             })()}
-          </section>
         </>
       )}
 

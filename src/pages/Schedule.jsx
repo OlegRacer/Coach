@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import AddWorkout from '../components/AddWorkout.jsx';
+import { setPlus } from '../lib/plusAction.js';
 import { useAuth } from '../auth/index.jsx';
 import TopBar from '../components/TopBar.jsx';
 import Icon from '../components/Icon.jsx';
@@ -162,6 +163,13 @@ export default function Schedule() {
   const wtabs = (() => { const l = tabs.filter((k) => k === 'mine' || k === 'bzhv' || k === 'tdiary'); return l.length ? l : ['mine']; })();
   const wwho = wtabs.includes(who) ? who : wtabs[0];
   const wi = wtabs.indexOf(wwho);
+  // у щоденнику кнопка «+» додає тренування за обраний у календарі день
+  const activeKey = wide ? wwho : (ti >= 0 ? who : tabs[0]);
+  useEffect(() => {
+    if (activeKey !== 'tdiary') return undefined;
+    setPlus(() => window.dispatchEvent(new Event('diary:add')));
+    return () => setPlus(null);
+  }, [activeKey]);
   useEffect(() => {
     if (!wide) return undefined;
     const el = document.documentElement;

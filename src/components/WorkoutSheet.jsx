@@ -30,7 +30,7 @@ export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '',
   const L = useL();
   const { user, isAdmin } = useAuth();
   const past = day !== dayStr();
-  const dayTxt = new Date(day + 'T12:00:00').toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  const dayShort = new Date(day + 'T12:00:00').toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'long' });
   const stepsOfDay = () => { const k = getEntries(day).filter((e) => e.kind === 'k'); return k.length ? Number(k[k.length - 1].n) || 0 : 0; };
   const { rpeOn } = useTraining(user);
   const { exercises, exerciseOpen, sections, sectionOpen, openCount, exercise: exerciseById } = useContent();
@@ -175,8 +175,7 @@ export default function WorkoutSheet({ open, onClose, day = dayStr(), tab0 = '',
       <div className="sheet" ref={sheetRef} role="dialog" aria-modal="true" aria-label={t('wk.newRecord')} style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}>
         <div className="sheet-head"><span className="sheet-grab" aria-hidden="true" /></div>
         <div className="sheet-body macro-food wk-sheet">
-          <h2 className="h2">{t('wk.newRecord')}</h2>
-          {past && <p className="wk-back">🗓 {t('wk.backdate', { d: dayTxt })}</p>}
+          <h2 className="h2">{t('wk.newRecord')} <span className={'wk-day' + (past ? ' past' : '')}>· {dayShort}</span></h2>
           {!only && (
           <div className="wk-tabs" role="tablist">
             {['s', 'a', 'g'].map((k) => (

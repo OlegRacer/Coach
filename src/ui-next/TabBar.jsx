@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useEditing } from '../lib/widgets.js';
 import WidgetSheet from './WidgetSheet.jsx';
 import AddWorkout from '../components/AddWorkout.jsx';
+import { runPlus } from '../lib/plusAction.js';
 import { useAuth } from '../auth/index.jsx';
 import { flushSync } from 'react-dom';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -200,7 +201,7 @@ export default function TabBar() {
       })}
     </nav>
     {showAdd && (
-      <button type="button" className="tab-add glass" aria-label={t('aw.add')} aria-haspopup="dialog" onClick={() => setSheet(true)}>
+      <button type="button" className="tab-add glass" aria-label={t('aw.add')} aria-haspopup="dialog" onClick={() => { if (!runPlus()) setSheet(true); }}>
         <Icon name="plus" size={24} />
       </button>
     )}

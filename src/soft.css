@@ -1267,3 +1267,6 @@ html[data-skin][data-ui] .lk-pv.page{padding:12px;min-height:0}
 html[data-ui] .lk-page > .topbar{position:relative;top:auto;z-index:auto;-webkit-backdrop-filter:none;backdrop-filter:none}
 /* Рядок стану: розмиття під годинником прибрано зовсім */
 html[data-skin="grad"]::before, html[data-skin="grad"][data-theme]::before { display: none !important; content: none !important; }
+/* Верхня панель із кнопкою «назад» не липне: прокручується вгору разом зі сторінкою, без фону й лінії */
+html[data-ui][data-skin] .topbar { position: relative !important; top: auto !important; z-index: auto !important; background: none !important; border-bottom: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.wk-day{font-weight:600;color:var(--soft-fg, var(--accent));white-space:nowrap}
