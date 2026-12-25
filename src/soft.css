@@ -1270,3 +1270,7 @@ html[data-skin="grad"]::before, html[data-skin="grad"][data-theme]::before { dis
 /* Верхня панель із кнопкою «назад» не липне: прокручується вгору разом зі сторінкою, без фону й лінії */
 html[data-ui][data-skin] .topbar { position: relative !important; top: auto !important; z-index: auto !important; background: none !important; border-bottom: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .wk-day{font-weight:600;color:var(--soft-fg, var(--accent));white-space:nowrap}
+/* «Додати їжу»: кнопка «Додати» завжди під рукою, і є підтвердження після додавання */
+.fd-add { position: sticky; bottom: 10px; z-index: 3; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38); }
+.fd-added { margin: 0; padding: 12px 16px; border-radius: 16px; font-weight: 700; background: var(--soft-bg, rgba(143, 191, 106, 0.28)); color: var(--soft-fg, var(--text)); animation: fdIn 0.25s ease-out; }
+@keyframes fdIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }

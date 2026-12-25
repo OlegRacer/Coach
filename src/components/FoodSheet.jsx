@@ -33,6 +33,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
   const [pct, setPct] = useState(100);
   const [fromDish, setFromDish] = useState(false); // обрана збережена страва: блок опису/фото ховаємо
   const [real, setReal] = useState('');
+  const [added, setAdded] = useState(null); // підтвердження «Додано» угорі шторки
   const aiOk = useFeature('ai_food');
   useDiaryTick();
   useScrollLock(open);
@@ -135,18 +136,30 @@ export default function FoodSheet({ open, day, goals, onClose }) {
   const kcal = n0(f.kcal) || auto;
   const dmeta = dk && DRINKS.find((d) => d.id === dk.id);
   const dml = dk && dk.on ? Math.round(n0(dk.ml)) : 0;
+  useEffect(() => {
+    if (!added) return undefined;
+    const id = setTimeout(() => setAdded(null), 3500);
+    return () => clearTimeout(id);
+  }, [added]);
+  const toTop = () => {
+    const el = sheetRef.current;
+    if (el && el.scrollTo) el.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const add = () => {
     if (!kcal && !dml) return;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     if (shot && shot.plate && base && pct !== 100) noteAdjust(shot.plate.id, pct / 100);
     if (f.name.trim()) touchDish(f.name);
     if (kcal) addFood({ day, name: f.name.trim(), kcal, p: n0(f.p), f: n0(f.f), c: n0(f.c), fib: String(f.fib).trim() === '' ? null : n0(f.fib), nv: f.nv });
     if (dml && dmeta) addWater({ day, drink: dmeta.id, raw_ml: dml, ml: Math.round(dml * dmeta.k) });
+    setAdded({ name: f.name.trim() || t('food.meal'), kcal: kcal || 0 });
     setF(BLANK);
     setDk(null);
     setBase(null);
     setPct(100);
     setReal('');
     setFromDish(false);
+    toTop();
   };
   const pick = (d) => {
     setFromDish(true);
@@ -160,8 +173,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
     setDk(null);
     setBase(null);
     setPct(100);
-    const body = sheetRef.current && sheetRef.current.querySelector('.sheet-body');
-    if (body && body.scrollTo) body.scrollTo({ top: 0, behavior: 'smooth' });
+    toTop();
   };
   const saved = f.name.trim() ? findDish(f.name) : null;
   const doSave = () => saveDish({ name: f.name, kcal, p: n0(f.p), f: n0(f.f), c: n0(f.c), ...(String(f.fib).trim() !== '' ? { fib: n0(f.fib) } : {}), ...(f.nv ? { nv: f.nv } : {}), ...(dmeta ? { drink: dmeta.id, ml: Math.round(n0(dk.ml)) } : {}) });
@@ -182,6 +194,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
         <div className="sheet-head"><span className="sheet-grab" aria-hidden="true" /></div>
         <div className="sheet-body macro-food">
           <h2 className="h2">{t('food.add')}</h2>
+          {added && <p className="fd-added" role="status">✓ {t('food.addedMsg', { name: added.name, kcal: added.kcal })}</p>}
           <div className="fd-bals">
             {row('k', t('food.kcal'), tot.kcal, goals.kcal, t('cw.unit'))}
             {row('p', t('cal.macro.protein'), tot.p, goals.protein, t('cal.gram'))}
@@ -262,7 +275,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
               {saved && saved.kcal === kcal ? '✓ ' + t('dish.saved') : '☆ ' + (saved ? t('dish.update') : t('dish.save'))}
             </button>
           )}
-          <button type="button" className="btn-primary fd-add" disabled={!kcal && !dml} onClick={add}>{t('food.addBtn')}</button>
+          <button type="button" className="btn-primary fd-add" disabled={!kcal && !dml} onMouseDown={(e) => e.preventDefault()} onClick={add}>{t('food.addBtn')}</button>
           {list.length > 0 && (
             <>
               <h3 className="h3 drink-today">{t('food.today')}</h3>
