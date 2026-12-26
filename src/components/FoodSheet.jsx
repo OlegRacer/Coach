@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n/index.jsx';
 import useScrollLock from '../lib/useScrollLock.js';
+import useFastTap from '../lib/useFastTap.js';
 import useSheetDrag from '../lib/useSheetDrag.js';
 import { analyzeFood, shrinkPhoto } from '../lib/ai.js';
 import FeatureLock from './FeatureLock.jsx';
@@ -141,6 +142,14 @@ export default function FoodSheet({ open, day, goals, onClose }) {
     const id = setTimeout(() => setAdded(null), 3500);
     return () => clearTimeout(id);
   }, [added]);
+  const lastScroll = useRef(0);
+  useEffect(() => {
+    const el = sheetRef.current;
+    if (!open || !el) return undefined;
+    const f = () => { lastScroll.current = Date.now(); };
+    el.addEventListener('scroll', f, { passive: true });
+    return () => el.removeEventListener('scroll', f);
+  }, [open, sheetRef]);
   const toTop = () => {
     const el = sheetRef.current;
     if (el && el.scrollTo) el.scrollTo({ top: 0, behavior: 'smooth' });
@@ -161,6 +170,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
     setFromDish(false);
     toTop();
   };
+  const addTap = useFastTap(add, lastScroll);
   const pick = (d) => {
     setFromDish(true);
     setF({ name: d.name, kcal: String(d.kcal || ''), p: String(d.p || ''), f: String(d.f || ''), c: String(d.c || ''), fib: d.fib != null ? String(d.fib) : '', nv: d.nv || 0 });
@@ -275,7 +285,7 @@ export default function FoodSheet({ open, day, goals, onClose }) {
               {saved && saved.kcal === kcal ? '✓ ' + t('dish.saved') : '☆ ' + (saved ? t('dish.update') : t('dish.save'))}
             </button>
           )}
-          <button type="button" className="btn-primary fd-add" disabled={!kcal && !dml} onMouseDown={(e) => e.preventDefault()} onClick={add}>{t('food.addBtn')}</button>
+          <button type="button" className="btn-primary fd-add" disabled={!kcal && !dml} onMouseDown={(e) => e.preventDefault()} {...addTap}>{t('food.addBtn')}</button>
           {list.length > 0 && (
             <>
               <h3 className="h3 drink-today">{t('food.today')}</h3>
