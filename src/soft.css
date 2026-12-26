@@ -1274,3 +1274,5 @@ html[data-ui][data-skin] .topbar { position: relative !important; top: auto !imp
 .fd-add { position: sticky; bottom: 10px; z-index: 3; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38); }
 .fd-added { margin: 0; padding: 12px 16px; border-radius: 16px; font-weight: 700; background: var(--soft-bg, rgba(143, 191, 106, 0.28)); color: var(--soft-fg, var(--text)); animation: fdIn 0.25s ease-out; }
 @keyframes fdIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+/* Кнопка «Додати» в шторці їжі: без ефекту натискання зменшенням, щоб дотик не «промахувався» при зсуві верстки */
+.fd-add, .fd-add:active { transform: none !important; transition: none !important; }
