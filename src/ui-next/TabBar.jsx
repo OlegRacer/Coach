@@ -54,6 +54,10 @@ export default function TabBar() {
       return;
     }
     const el = document.documentElement;
+    // перед каруселлю панель завжди повна: «стара» й «нова» картинки панелі мають однаковий розмір (інакше посеред переходу вона ламається)
+    clearTimeout(hideTimer.current);
+    small.current = false;
+    el.dataset.bar = 'show';
     el.dataset.vt = i > cur ? 'fwd' : 'back';
     const tr = document.startViewTransition(() => {
       flushSync(() => navigate(TABS[i].to));

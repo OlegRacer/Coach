@@ -1276,3 +1276,5 @@ html[data-ui][data-skin] .topbar { position: relative !important; top: auto !imp
 @keyframes fdIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 /* Кнопка «Додати» в шторці їжі: без ефекту натискання зменшенням, щоб дотик не «промахувався» при зсуві верстки */
 .fd-add, .fd-add:active { transform: none !important; transition: none !important; }
+/* Під час каруселі вкладок панель і «+» не анімують розмір: знімки до і після однакові */
+html[data-vt] .tabbar, html[data-vt] .tab-add { transition: none !important; }
